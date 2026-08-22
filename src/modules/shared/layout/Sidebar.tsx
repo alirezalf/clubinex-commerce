@@ -33,11 +33,11 @@ const navItems = [
   { path: "/dashboard/cart", label: "سبد خرید", icon: ShoppingCart },
   { path: "/dashboard/users", label: "کاربران", icon: Users },
   { path: "/dashboard/discounts", label: "تخفیف‌ها", icon: Tag },
-  { path: "/dashboard/shipping", label: "ارسال", icon: Truck },
-  { path: "/dashboard/tickets", label: "تیکت‌ها", icon: LifeBuoy },
+  { path: "/dashboard/shipping", label: "ارسال کالا", icon: Truck },
+  { path: "/dashboard/tickets", label: "پشتیبانی", icon: LifeBuoy },
   { path: "/dashboard/notifications", label: "اعلانات", icon: Bell },
   { path: "/dashboard/reports", label: "گزارش‌ها", icon: BarChart3 },
-  { path: "/dashboard/roles", label: "نقش‌ها", icon: Shield },
+  { path: "/dashboard/roles", label: "نقش‌ها و دسترسی", icon: Shield },
   { path: "/dashboard/templates", label: "قالب ایمیل", icon: FileText },
   { path: "/dashboard/settings", label: "تنظیمات", icon: Settings },
 ];
@@ -56,17 +56,13 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       {/* Logo */}
       <div className="flex h-16 items-center justify-between border-b px-4">
         {isOpen && (
-          <span className="text-lg font-bold text-primary">Clay Commerce</span>
+          <span className="text-base font-bold text-primary tracking-tight">Clubinex</span>
         )}
         <button
           onClick={onToggle}
           className="clay-icon flex h-8 w-8 items-center justify-center rounded-lg bg-muted hover:bg-accent transition-colors"
         >
-          {isOpen ? (
-            <ChevronRight className="h-4 w-4" />
-          ) : (
-            <ChevronLeft className="h-4 w-4" />
-          )}
+          {isOpen ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
       </div>
 
@@ -74,14 +70,14 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       {isOpen && user && (
         <div className="border-b px-4 py-3">
           <p className="text-sm font-medium truncate">{user.name || "کاربر"}</p>
-          <p className="text-xs text-muted-foreground truncate">
+          <p className="text-[11px] text-muted-foreground truncate">
             {user.email || user.role || "user"}
           </p>
         </div>
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-1">
+      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
         {navItems.map((item) => {
           const isActive =
             location.pathname === item.path ||
@@ -99,7 +95,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
               )}
               title={item.label}
             >
-              <item.icon className="h-5 w-5 shrink-0" />
+              <item.icon className="h-4.5 w-4.5 shrink-0" />
               {isOpen && <span className="truncate">{item.label}</span>}
             </Link>
           );
@@ -108,8 +104,8 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
       {/* Footer */}
       {isOpen && (
-        <div className="border-t px-4 py-3 text-xs text-muted-foreground text-center">
-          Clay Commerce v1.0
+        <div className="border-t px-4 py-3 text-[10px] text-muted-foreground text-center tracking-wide">
+          Clubinex Commerce v1.0
         </div>
       )}
     </aside>

@@ -17,25 +17,15 @@ function CategoryItem({ category, allCategories, depth = 0 }: { category: any; a
           <button onClick={() => setExpanded(!expanded)} className="text-muted-foreground">
             {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
           </button>
-        ) : (
-          <div className="w-4" />
-        )}
+        ) : <div className="w-4" />}
         <FolderTree className="h-4 w-4 text-primary" />
         <span className="text-sm font-medium flex-1">{category.name}</span>
-        <span className="text-xs text-muted-foreground">سطح {category.level}</span>
-        <button
-          onClick={() => {
-            removeCategory({ categoryId: category._id });
-            toast.success("حذف شد");
-          }}
-          className="text-red-500 hover:text-red-700"
-        >
+        <span className="text-[11px] text-muted-foreground">سطح {category.level}</span>
+        <button onClick={() => { removeCategory({ categoryId: category._id }); toast.success("دسته‌بندی حذف شد."); }} className="text-rose-500 hover:text-rose-700">
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
-      {expanded && children.map((child) => (
-        <CategoryItem key={child._id} category={child} allCategories={allCategories} depth={depth + 1} />
-      ))}
+      {expanded && children.map((child) => <CategoryItem key={child._id} category={child} allCategories={allCategories} depth={depth + 1} />)}
     </div>
   );
 }
@@ -51,32 +41,20 @@ export default function CategoryListPage() {
   const rootCategories = categories?.filter((c) => !c.parentId) ?? [];
 
   const handleCreate = async () => {
-    if (!name) {
-      toast.error("نام دسته‌بندی را وارد کنید");
-      return;
-    }
+    if (!name) { toast.error("نام دسته‌بندی را وارد کنید."); return; }
     try {
-      await createCategory({
-        name,
-        parentId: (parentId || undefined) as any,
-        description: description || undefined,
-      });
-      toast.success("دسته‌بندی ایجاد شد");
-      setShowForm(false);
-      setName("");
-      setParentId("");
-      setDescription("");
-    } catch {
-      toast.error("خطا در ایجاد");
-    }
+      await createCategory({ name, parentId: (parentId || undefined) as any, description: description || undefined });
+      toast.success("دسته‌بندی جدید ایجاد شد.");
+      setShowForm(false); setName(""); setParentId(""); setDescription("");
+    } catch { toast.error("خطا در ایجاد دسته‌بندی."); }
   };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">دسته‌بندی‌ها</h1>
-          <p className="text-sm text-muted-foreground">مدیریت درختی دسته‌بندی‌ها</p>
+          <h1 className="text-2xl font-bold tracking-tight">دسته‌بندی محصولات</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">مدیریت ساختار درختی دسته‌بندی‌ها</p>
         </div>
         <button onClick={() => setShowForm(!showForm)} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
           <Plus className="h-4 w-4" /> دسته جدید
@@ -88,28 +66,26 @@ export default function CategoryListPage() {
           <div className="grid grid-cols-2 gap-3">
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام دسته‌بندی" className="clay-input p-3 text-sm outline-none" />
             <select value={parentId} onChange={(e) => setParentId(e.target.value)} className="clay-input p-3 text-sm outline-none">
-              <option value="">دسته اصلی</option>
+              <option value="">دسته اصلی (بدون والد)</option>
               {categories?.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
             </select>
           </div>
           <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="توضیحات (اختیاری)" className="clay-input w-full p-3 text-sm outline-none" />
           <div className="flex gap-2">
             <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ذخیره</button>
-            <button onClick={() => setShowForm(false)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">لغو</button>
+            <button onClick={() => setShowForm(false)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
           </div>
         </motion.div>
       )}
 
       <div className="clay-card p-4 space-y-2">
         {rootCategories.length === 0 ? (
-          <div className="text-center py-8">
-            <FolderTree className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <p className="text-muted-foreground">هنوز دسته‌بندی‌ای ایجاد نشده</p>
+          <div className="text-center py-10">
+            <FolderTree className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+            <p className="text-muted-foreground">هنوز دسته‌بندی‌ای ایجاد نشده است.</p>
           </div>
         ) : (
-          rootCategories.map((cat) => (
-            <CategoryItem key={cat._id} category={cat} allCategories={categories || []} />
-          ))
+          rootCategories.map((cat) => <CategoryItem key={cat._id} category={cat} allCategories={categories || []} />)
         )}
       </div>
     </div>

@@ -49,7 +49,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
       setStep({ email: formData.get("email") as string });
       setIsLoading(false);
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Failed to send verification code.");
+      setError(error instanceof Error ? error.message : "ارسال کد تأیید با خطا مواجه شد. لطفاً دوباره تلاش کنید.");
       setIsLoading(false);
     }
   };
@@ -63,7 +63,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
       await signIn("email-otp", formData);
       navigate(redirect);
     } catch {
-      setError("The verification code is incorrect.");
+      setError("کد تأیید واردشده صحیح نیست.");
       setIsLoading(false);
       setOtp("");
     }
@@ -76,7 +76,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
       await signIn("anonymous");
       navigate(redirect);
     } catch (error) {
-      setError(`Failed to sign in as guest: ${error instanceof Error ? error.message : "Unknown error"}`);
+      setError(`ورود به عنوان مهمان ناموفق بود: ${error instanceof Error ? error.message : "خطای ناشناخته"}`);
       setIsLoading(false);
     }
   };
@@ -94,12 +94,12 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
             <div className="p-8 pb-0 text-center">
               <div className="flex justify-center mb-4">
                 <div className="clay-icon flex h-16 w-16 items-center justify-center bg-primary/10 cursor-pointer" onClick={() => navigate("/")}>
-                  <img src={logo} alt="Logo" width={40} height={40} className="rounded-lg" />
+                  <img src={logo} alt="Clubinex" width={40} height={40} className="rounded-lg" />
                 </div>
               </div>
-              <h2 className="text-xl font-bold">خوش آمدید</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                ایمیل خود را وارد کنید تا وارد شوید یا ثبت‌نام کنید
+              <h2 className="text-xl font-bold">خوش آمدید به Clubinex</h2>
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                ایمیل خود را وارد کنید تا وارد حساب شوید یا حساب جدید بسازید.
               </p>
             </div>
             <form onSubmit={handleEmailSubmit}>
@@ -108,7 +108,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     name="email"
-                    placeholder="name@example.com"
+                    placeholder="email@example.com"
                     type="email"
                     className="clay-input pl-9 h-11"
                     disabled={isLoading}
@@ -117,7 +117,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                 </div>
                 {error && <p className="text-sm text-red-500">{error}</p>}
                 <Button type="submit" className="clay-button w-full h-11 text-sm font-semibold" disabled={isLoading}>
-                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>ارسال کد <ArrowRight className="mr-2 h-4 w-4" /></>}
+                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>ارسال کد تأیید <ArrowRight className="mr-2 h-4 w-4" /></>}
                 </Button>
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
@@ -132,8 +132,10 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
         ) : (
           <>
             <div className="p-8 pb-0 text-center">
-              <h2 className="text-xl font-bold">کد تأیید را وارد کنید</h2>
-              <p className="text-sm text-muted-foreground mt-1">کد ارسال شده به {step.email}</p>
+              <h2 className="text-xl font-bold">تأیید هویت</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                کد ۶ رقمی ارسال‌شده به <span className="font-medium text-foreground">{step.email}</span> را وارد کنید.
+              </p>
             </div>
             <form onSubmit={handleOtpSubmit}>
               <div className="p-8 space-y-4">
@@ -156,25 +158,25 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                 </div>
                 {error && <p className="text-sm text-red-500 text-center">{error}</p>}
                 <p className="text-sm text-muted-foreground text-center">
-                  کد دریافت نکردید؟{" "}
-                  <button type="button" className="p-0 h-auto text-primary underline bg-transparent border-none cursor-pointer" onClick={() => setStep("signIn")}>
-                    تلاش مجدد
+                  کدی دریافت نکردید؟{" "}
+                  <button type="button" className="p-0 h-auto text-primary underline bg-transparent border-none cursor-pointer text-sm" onClick={() => setStep("signIn")}>
+                    ارسال مجدد
                   </button>
                 </p>
                 <Button type="submit" className="clay-button w-full h-11 text-sm font-semibold" disabled={isLoading || otp.length !== 6}>
                   {isLoading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                  {isLoading ? "تأیید..." : "تأیید کد"}
+                  {isLoading ? "در حال تأیید..." : "تأیید و ورود"}
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => setStep("signIn")} disabled={isLoading} className="w-full text-sm">
-                  تغییر ایمیل
+                  تغییر آدرس ایمیل
                 </Button>
               </div>
             </form>
           </>
         )}
 
-        <div className="py-3 px-6 text-xs text-center text-muted-foreground bg-muted/50 border-t">
-          Clay Commerce — فروشگاه اینترنتی
+        <div className="py-3 px-6 text-[11px] text-center text-muted-foreground bg-muted/50 border-t">
+          Clubinex Commerce — خریدی مطمئن و لذت‌بخش
         </div>
       </motion.div>
     </div>

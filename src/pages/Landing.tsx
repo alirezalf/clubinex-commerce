@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Star, ShoppingCart, ArrowLeft, Eye, Zap, Shield, Truck, Headphones } from "lucide-react";
+import { Star, ArrowLeft, Eye, Zap, Shield, Truck, Headphones } from "lucide-react";
 
 function ProductCard({ product }: { product: any }) {
   const hasDiscount = product.salePrice && product.salePrice < product.price;
@@ -32,7 +32,7 @@ function ProductCard({ product }: { product: any }) {
         <div className="p-4">
           <h3 className="font-semibold text-sm mb-1 line-clamp-1">{product.name}</h3>
           <div className="flex items-center gap-1 mb-2">
-            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
             <span className="text-xs text-muted-foreground">{product.rating ?? 0}</span>
           </div>
           <div className="flex items-center gap-2">
@@ -53,10 +53,10 @@ function ProductCard({ product }: { product: any }) {
 
 function FeaturesSection() {
   const features = [
-    { icon: Truck, title: "ارسال سریع", desc: "تحویل در کوتاه‌ترین زمان" },
-    { icon: Shield, title: "ضمانت اصالت", desc: "محصولات اصل و با کیفیت" },
-    { icon: Headphones, title: "پشتیبانی ۲۴ ساعته", desc: "همیشه در کنار شما" },
-    { icon: Zap, title: "پرداخت امن", desc: "درگاه بانکی معتبر" },
+    { icon: Truck, title: "ارسال سریع و مطمئن", desc: "تحویل سفارش‌ها در کوتاه‌ترین زمان ممکن" },
+    { icon: Shield, title: "ضمانت اصالت کالا", desc: "تمام محصولات با ضمانت اصل بودن عرضه می‌شوند" },
+    { icon: Headphones, title: "پشتیبانی همیشگی", desc: "تیم پشتیبانی ما در تمام ساعات پاسخگوی شماست" },
+    { icon: Zap, title: "پرداخت امن و سریع", desc: "اتصال مستقیم به درگاه‌های معتبر بانکی" },
   ];
 
   return (
@@ -76,7 +76,7 @@ function FeaturesSection() {
                 <f.icon className="h-6 w-6" />
               </div>
               <h3 className="font-semibold text-sm mb-1">{f.title}</h3>
-              <p className="text-xs text-muted-foreground">{f.desc}</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
             </motion.div>
           ))}
         </div>
@@ -94,11 +94,11 @@ function NewestProducts() {
       <div className="mx-auto max-w-6xl">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h2 className="text-2xl font-bold mb-1">جدیدترین محصولات</h2>
-            <p className="text-muted-foreground text-sm">تازه‌ترین محصولات اضافه شده</p>
+            <h2 className="text-2xl font-bold mb-1">تازه‌ترین محصولات</h2>
+            <p className="text-muted-foreground text-sm">جدیدترین کالاهای اضافه‌شده به فروشگاه</p>
           </div>
           <Link to="/products" className="text-sm text-primary font-medium hover:underline">
-            مشاهده همه →
+            مشاهده همه ←
           </Link>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -115,21 +115,18 @@ function Navbar() {
   return (
     <nav className="clay-nav sticky top-0 z-50 px-4 py-3">
       <div className="mx-auto max-w-6xl flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="clay-icon flex h-9 w-9 items-center justify-center bg-primary text-white text-sm font-bold">
-            CC
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="clay-icon flex h-9 w-9 items-center justify-center bg-primary text-white text-sm font-bold tracking-tight">
+            Cx
           </div>
-          <span className="text-lg font-bold hidden sm:block">Clay Commerce</span>
+          <span className="text-lg font-bold tracking-tight hidden sm:block">Clubinex</span>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <Link to="/products" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors hidden sm:block">
-            محصولات
+            فروشگاه
           </Link>
-          <Link
-            to="/auth"
-            className="clay-button px-4 py-2 text-sm font-semibold"
-          >
+          <Link to="/auth" className="clay-button px-5 py-2 text-sm font-semibold">
             ورود / ثبت‌نام
           </Link>
         </div>
@@ -143,22 +140,22 @@ function CTASection() {
     <section className="py-16 px-4">
       <div className="mx-auto max-w-4xl">
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.97 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
-          className="clay-card p-10 text-center bg-gradient-to-br from-primary/10 to-accent/10"
+          className="clay-card p-12 text-center bg-gradient-to-br from-primary/5 to-accent/5"
         >
           <h2 className="text-2xl md:text-3xl font-bold mb-3">
-            آماده خرید هستید؟
+            آماده‌اید شروع کنید؟
           </h2>
-          <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
-            همین الان ثبت‌نام کنید و از تخفیف‌های ویژه بهره‌مند شوید
+          <p className="text-muted-foreground mb-8 max-w-md mx-auto leading-relaxed">
+            همین الان به Clubinex بپیوندید و از تخفیف‌ها و محصولات ویژه بهره‌مند شوید.
           </p>
           <Link
             to="/auth"
             className="clay-button inline-flex items-center gap-2 px-8 py-3 text-sm font-semibold"
           >
-            ثبت‌نام رایگان
+            ساخت حساب رایگان
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </motion.div>

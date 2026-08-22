@@ -1,8 +1,9 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
-import { Package, ShoppingCart, Users, DollarSign, TrendingUp, Eye } from "lucide-react";
+import { Package, ShoppingCart, Users, DollarSign, Eye } from "lucide-react";
 import { Link } from "react-router";
+import { ORDER_STATUSES } from "@/config/constants";
 
 function StatCard({ icon: Icon, title, value, color, delay }: {
   icon: any;
@@ -13,18 +14,18 @@ function StatCard({ icon: Icon, title, value, color, delay }: {
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       className="clay-card p-5"
     >
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-muted-foreground mb-1">{title}</p>
-          <p className="text-2xl font-bold">{value}</p>
+          <p className="text-xs text-muted-foreground mb-1">{title}</p>
+          <p className="text-2xl font-bold tracking-tight">{value}</p>
         </div>
-        <div className={`clay-icon flex h-12 w-12 items-center justify-center ${color}`}>
-          <Icon className="h-6 w-6" />
+        <div className={`clay-icon flex h-11 w-11 items-center justify-center ${color}`}>
+          <Icon className="h-5 w-5" />
         </div>
       </div>
     </motion.div>
@@ -38,25 +39,29 @@ function RecentOrders() {
   return (
     <div className="clay-card p-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold">آخرین سفارشات</h3>
+        <h3 className="font-semibold text-sm">آخرین سفارشات</h3>
         <Link to="/dashboard/orders" className="text-xs text-primary hover:underline">
-          مشاهده همه
+          مشاهده همه ←
         </Link>
       </div>
       {recent.length === 0 ? (
-        <p className="text-sm text-muted-foreground text-center py-6">هنوز سفارشی ثبت نشده</p>
+        <p className="text-sm text-muted-foreground text-center py-8">هنوز سفارشی ثبت نشده است.</p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {recent.map((order) => (
             <div key={order._id} className="clay-surface p-3 flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">{order.orderNumber}</p>
-                <p className="text-xs text-muted-foreground">{new Date(order.createdAt).toLocaleDateString("fa-IR")}</p>
+                <p className="text-[11px] text-muted-foreground">{new Date(order.createdAt).toLocaleDateString("fa-IR")}</p>
               </div>
               <div className="text-left">
                 <p className="text-sm font-bold">{order.total.toLocaleString("fa-IR")} ت</p>
-                <span className={`text-xs ${order.status === "delivered" ? "text-green-600" : order.status === "cancelled" ? "text-red-600" : "text-yellow-600"}`}>
-                  {order.status}
+                <span className={`text-[11px] font-medium ${
+                  order.status === "delivered" ? "text-emerald-600" :
+                  order.status === "cancelled" ? "text-rose-600" :
+                  "text-amber-600"
+                }`}>
+                  {ORDER_STATUSES.find((s) => s.value === order.status)?.label || order.status}
                 </span>
               </div>
             </div>
@@ -76,27 +81,27 @@ function TopProducts() {
   return (
     <div className="clay-card p-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold">پربازدیدترین محصولات</h3>
+        <h3 className="font-semibold text-sm">پربازدیدترین محصولات</h3>
         <Link to="/dashboard/products" className="text-xs text-primary hover:underline">
-          مشاهده همه
+          مشاهده همه ←
         </Link>
       </div>
       {topProducts.length === 0 ? (
-        <p className="text-sm text-muted-foreground text-center py-6">هنوز محصولی اضافه نشده</p>
+        <p className="text-sm text-muted-foreground text-center py-8">هنوز محصولی اضافه نشده است.</p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {topProducts.map((product) => (
             <div key={product._id} className="clay-surface p-3 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="clay-icon h-10 w-10 flex items-center justify-center bg-muted text-sm">
+                <div className="clay-icon h-9 w-9 flex items-center justify-center bg-muted text-sm">
                   📦
                 </div>
                 <div>
                   <p className="text-sm font-medium">{product.name}</p>
-                  <p className="text-xs text-muted-foreground">{product.price.toLocaleString("fa-IR")} ت</p>
+                  <p className="text-[11px] text-muted-foreground">{product.price.toLocaleString("fa-IR")} تومان</p>
                 </div>
               </div>
-              <div className="flex items-center gap-1 text-sm text-muted-foreground">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Eye className="h-3 w-3" /> {product.views}
               </div>
             </div>
@@ -110,14 +115,14 @@ function TopProducts() {
 function QuickActions() {
   const actions = [
     { label: "افزودن محصول", path: "/dashboard/products/new", icon: Package },
-    { label: "مدیریت سفارشات", path: "/dashboard/orders", icon: ShoppingCart },
+    { label: "مشاهده سفارشات", path: "/dashboard/orders", icon: ShoppingCart },
     { label: "مدیریت کاربران", path: "/dashboard/users", icon: Users },
-    { label: "تخفیف جدید", path: "/dashboard/discounts/new", icon: DollarSign },
+    { label: "ایجاد کد تخفیف", path: "/dashboard/discounts", icon: DollarSign },
   ];
 
   return (
     <div className="clay-card p-5">
-      <h3 className="font-semibold mb-4">دسترسی سریع</h3>
+      <h3 className="font-semibold text-sm mb-4">دسترسی سریع</h3>
       <div className="grid grid-cols-2 gap-3">
         {actions.map((action) => (
           <Link
@@ -125,7 +130,7 @@ function QuickActions() {
             to={action.path}
             className="clay-surface p-4 flex items-center gap-3 hover:scale-[1.02] transition-transform"
           >
-            <action.icon className="h-5 w-5 text-primary" />
+            <action.icon className="h-4 w-4 text-primary" />
             <span className="text-sm font-medium">{action.label}</span>
           </Link>
         ))}
@@ -142,8 +147,8 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">داشبورد</h1>
-        <p className="text-sm text-muted-foreground">خوش آمدید! نمای کلی فروشگاه</p>
+        <h1 className="text-2xl font-bold tracking-tight">داشبورد مدیریت</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">نمای کلی عملکرد فروشگاه Clubinex</p>
       </div>
 
       {/* Stats */}
@@ -166,14 +171,14 @@ export default function Dashboard() {
           icon={Users}
           title="کاربران"
           value={userCount ?? 0}
-          color="bg-green-500/10 text-green-600"
+          color="bg-emerald-500/10 text-emerald-600"
           delay={0.2}
         />
         <StatCard
           icon={DollarSign}
           title="درآمد کل"
           value={`${(orderStats?.totalRevenue ?? 0).toLocaleString("fa-IR")} ت`}
-          color="bg-yellow-500/10 text-yellow-600"
+          color="bg-amber-500/10 text-amber-600"
           delay={0.3}
         />
       </div>

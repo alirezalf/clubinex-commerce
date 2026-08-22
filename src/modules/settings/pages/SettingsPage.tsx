@@ -2,18 +2,18 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, FileText } from "lucide-react";
+import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield } from "lucide-react";
 import { motion } from "framer-motion";
 
 const sections = [
-  { id: "general", label: "تنظیمات عمومی", icon: Settings },
-  { id: "seo", label: "سئو", icon: Globe },
+  { id: "general", label: "عمومی", icon: Settings },
+  { id: "seo", label: "سئو و متاتگ‌ها", icon: Globe },
   { id: "social", label: "شبکه‌های اجتماعی", icon: Share2 },
-  { id: "payment", label: "پرداخت", icon: CreditCard },
-  { id: "email", label: "ایمیل", icon: Mail },
+  { id: "payment", label: "درگاه پرداخت", icon: CreditCard },
+  { id: "email", label: "ایمیل و SMTP", icon: Mail },
   { id: "sms", label: "پیامک", icon: MessageSquare },
-  { id: "colors", label: "رنگ‌بندی", icon: Palette },
-  { id: "captcha", label: "کپچا", icon: Shield },
+  { id: "colors", label: "رنگ‌بندی و ظاهر", icon: Palette },
+  { id: "captcha", label: "کپچا و امنیت", icon: Shield },
 ];
 
 function SettingsForm({ section }: { section: string }) {
@@ -27,132 +27,58 @@ function SettingsForm({ section }: { section: string }) {
   };
 
   const handleSave = async (key: string, value: any) => {
-    try {
-      await setSetting({ key, value, category: section, isPublic: true });
-      toast.success("ذخیره شد");
-    } catch {
-      toast.error("خطا در ذخیره");
-    }
+    try { await setSetting({ key, value, category: section, isPublic: true }); toast.success("ذخیره شد."); }
+    catch { toast.error("خطا در ذخیره‌سازی."); }
   };
+
+  const Field = ({ label, placeholder, keyName }: { label: string; placeholder: string; keyName: string }) => (
+    <div>
+      <label className="text-sm text-muted-foreground mb-1 block">{label}</label>
+      <div className="flex gap-2">
+        <input value={getVal(keyName)} onChange={(e) => setValues({ ...values, [keyName]: e.target.value })} placeholder={placeholder} className="clay-input flex-1 p-3 text-sm outline-none" />
+        <button onClick={() => handleSave(keyName, getVal(keyName))} className="clay-button px-4 py-2 text-sm font-semibold shrink-0">ذخیره</button>
+      </div>
+    </div>
+  );
 
   const renderFields = () => {
     switch (section) {
       case "general":
-        return (
-          <div className="space-y-4">
-            {[
-              { key: "siteName", label: "نام سایت", placeholder: "Clay Commerce" },
-              { key: "siteDescription", label: "توضیحات سایت", placeholder: "فروشگاه اینترنتی..." },
-              { key: "sitePhone", label: "تلفن", placeholder: "۰۲۱-۱۲۳۴۵۶۷۸" },
-              { key: "siteEmail", label: "ایمیل", placeholder: "info@example.com" },
-              { key: "siteAddress", label: "آدرس", placeholder: "تهران..." },
-            ].map((field) => (
-              <div key={field.key}>
-                <label className="text-sm text-muted-foreground mb-1 block">{field.label}</label>
-                <div className="flex gap-2">
-                  <input
-                    value={getVal(field.key)}
-                    onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
-                    placeholder={field.placeholder}
-                    className="clay-input flex-1 p-3 text-sm outline-none"
-                  />
-                  <button onClick={() => handleSave(field.key, getVal(field.key))} className="clay-button px-4 py-2 text-sm">
-                    ذخیره
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        );
+        return <div className="space-y-4">
+          <Field label="نام فروشگاه" placeholder="Clubinex Commerce" keyName="siteName" />
+          <Field label="توضیحات فروشگاه" placeholder="فروشگاه آنلاین هوشمند..." keyName="siteDescription" />
+          <Field label="شماره تماس" placeholder="۰۲۱-۱۲۳۴۵۶۷۸" keyName="sitePhone" />
+          <Field label="ایمیل پشتیبانی" placeholder="support@clubinex.com" keyName="siteEmail" />
+          <Field label="آدرس فروشگاه" placeholder="تهران، خیابان ولیعصر..." keyName="siteAddress" />
+        </div>;
       case "seo":
-        return (
-          <div className="space-y-4">
-            {[
-              { key: "seoTitle", label: "عنوان سئو", placeholder: "فروشگاه آنلاین..." },
-              { key: "seoDescription", label: "توضیحات سئو", placeholder: "توضیحات..." },
-              { key: "seoKeywords", label: "کلمات کلیدی", placeholder: "فروشگاه, آنلاین, ..." },
-            ].map((field) => (
-              <div key={field.key}>
-                <label className="text-sm text-muted-foreground mb-1 block">{field.label}</label>
-                <div className="flex gap-2">
-                  <input
-                    value={getVal(field.key)}
-                    onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
-                    placeholder={field.placeholder}
-                    className="clay-input flex-1 p-3 text-sm outline-none"
-                  />
-                  <button onClick={() => handleSave(field.key, getVal(field.key))} className="clay-button px-4 py-2 text-sm">
-                    ذخیره
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        );
+        return <div className="space-y-4">
+          <Field label="عنوان صفحه (Title)" placeholder="فروشگاه آنلاین Clubinex — بهترین قیمت‌ها" keyName="seoTitle" />
+          <Field label="توضیحات متا (Description)" placeholder="توضیح کوتاه برای موتورهای جستجو..." keyName="seoDescription" />
+          <Field label="کلمات کلیدی" placeholder="فروشگاه, آنلاین, خرید, تخفیف" keyName="seoKeywords" />
+        </div>;
       case "social":
-        return (
-          <div className="space-y-4">
-            {[
-              { key: "instagram", label: "اینستاگرام", placeholder: "https://instagram.com/..." },
-              { key: "telegram", label: "تلگرام", placeholder: "https://t.me/..." },
-              { key: "whatsapp", label: "واتساپ", placeholder: "۰۹۱۲..." },
-            ].map((field) => (
-              <div key={field.key}>
-                <label className="text-sm text-muted-foreground mb-1 block">{field.label}</label>
-                <div className="flex gap-2">
-                  <input
-                    value={getVal(field.key)}
-                    onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
-                    placeholder={field.placeholder}
-                    className="clay-input flex-1 p-3 text-sm outline-none"
-                  />
-                  <button onClick={() => handleSave(field.key, getVal(field.key))} className="clay-button px-4 py-2 text-sm">
-                    ذخیره
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        );
+        return <div className="space-y-4">
+          <Field label="آدرس اینستاگرام" placeholder="https://instagram.com/clubinex" keyName="instagram" />
+          <Field label="آدرس تلگرام" placeholder="https://t.me/clubinex" keyName="telegram" />
+          <Field label="شماره واتساپ" placeholder="۰۹۱۲۱۲۳۴۵۶۷" keyName="whatsapp" />
+        </div>;
       case "captcha":
-        return (
-          <div className="space-y-4">
-            <div className="clay-surface p-4 flex items-center justify-between">
-              <span className="text-sm font-medium">فعال‌سازی کپچا در صفحه ورود</span>
-              <button
-                onClick={() => handleSave("captchaEnabled", !getVal("captchaEnabled"))}
-                className={`clay-icon flex h-8 w-12 items-center justify-center rounded-full transition-colors ${
-                  getVal("captchaEnabled") ? "bg-primary" : "bg-muted"
-                }`}
-              >
-                <div className={`h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                  getVal("captchaEnabled") ? "translate-x-3" : "-translate-x-1"
-                }`} />
-              </button>
-            </div>
+        return <div className="space-y-4">
+          <div className="clay-surface p-4 flex items-center justify-between">
+            <span className="text-sm font-medium">فعال‌سازی کپچا در صفحه ورود</span>
+            <button onClick={() => handleSave("captchaEnabled", !getVal("captchaEnabled"))}
+              className={`clay-icon flex h-8 w-12 items-center justify-center rounded-full transition-colors ${getVal("captchaEnabled") ? "bg-primary" : "bg-muted"}`}>
+              <div className={`h-5 w-5 rounded-full bg-white shadow transition-transform ${getVal("captchaEnabled") ? "translate-x-3" : "-translate-x-1"}`} />
+            </button>
           </div>
-        );
+        </div>;
       default:
-        return (
-          <div className="space-y-4">
-            {["apiKey", "apiSecret", "endpoint"].map((key) => (
-              <div key={key}>
-                <label className="text-sm text-muted-foreground mb-1 block">{key}</label>
-                <div className="flex gap-2">
-                  <input
-                    value={getVal(key)}
-                    onChange={(e) => setValues({ ...values, [key]: e.target.value })}
-                    placeholder={key}
-                    className="clay-input flex-1 p-3 text-sm outline-none"
-                  />
-                  <button onClick={() => handleSave(key, getVal(key))} className="clay-button px-4 py-2 text-sm">
-                    ذخیره
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        );
+        return <div className="space-y-4">
+          <Field label="API Key" placeholder="کلید API سرویس" keyName="apiKey" />
+          <Field label="API Secret" placeholder="رمز API سرویس" keyName="apiSecret" />
+          <Field label="آدرس endpoint" placeholder="https://api.example.com" keyName="endpoint" />
+        </div>;
     }
   };
 
@@ -164,28 +90,20 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">تنظیمات</h1>
-
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">تنظیمات فروشگاه</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">پیکربندی بخش‌های مختلف Clubinex</p>
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Sidebar */}
-        <div className="clay-card p-3 space-y-1">
+        <div className="clay-card p-3 space-y-0.5">
           {sections.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => setActiveSection(s.id)}
-              className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                activeSection === s.id
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
-            >
+            <button key={s.id} onClick={() => setActiveSection(s.id)}
+              className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${activeSection === s.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}>
               <s.icon className="h-4 w-4" />
               {s.label}
             </button>
           ))}
         </div>
-
-        {/* Content */}
         <div className="lg:col-span-3">
           <SettingsForm section={activeSection} />
         </div>

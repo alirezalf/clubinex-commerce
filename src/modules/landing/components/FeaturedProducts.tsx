@@ -1,7 +1,7 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
-import { Star, ShoppingCart, Eye } from "lucide-react";
+import { Star, Eye } from "lucide-react";
 import { Link } from "react-router";
 
 function ProductCard({ product }: { product: any }) {
@@ -16,7 +16,6 @@ function ProductCard({ product }: { product: any }) {
         whileHover={{ y: -4 }}
         className="clay-card overflow-hidden cursor-pointer group"
       >
-        {/* Image */}
         <div className="relative aspect-square bg-muted/50 overflow-hidden">
           {product.images && product.images.length > 0 ? (
             <img
@@ -25,9 +24,7 @@ function ProductCard({ product }: { product: any }) {
               className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-4xl text-muted-foreground">
-              📦
-            </div>
+            <div className="flex h-full items-center justify-center text-4xl text-muted-foreground">📦</div>
           )}
           {hasDiscount && (
             <span className="absolute top-3 right-3 clay-badge bg-destructive text-white text-xs font-bold px-2 py-1">
@@ -35,14 +32,11 @@ function ProductCard({ product }: { product: any }) {
             </span>
           )}
         </div>
-
-        {/* Info */}
         <div className="p-4">
           <h3 className="font-semibold text-sm mb-1 line-clamp-1">{product.name}</h3>
           <div className="flex items-center gap-1 mb-2">
-            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-            <span className="text-xs text-muted-foreground">{product.rating ?? 0}</span>
-            <span className="text-xs text-muted-foreground">({product.reviewCount ?? 0})</span>
+            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+            <span className="text-xs text-muted-foreground">{product.rating ?? 0} ({product.reviewCount ?? 0})</span>
           </div>
           <div className="flex items-center gap-2">
             {hasDiscount ? (
@@ -80,13 +74,13 @@ export function FeaturedProducts() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h2 className="text-2xl font-bold mb-1">محصولات ویژه</h2>
-            <p className="text-muted-foreground text-sm">محصولات منتخب و پرطرفدار</p>
+            <p className="text-muted-foreground text-sm">انتخاب‌های برتر ما برای شما</p>
           </div>
           <Link
             to="/products"
             className="text-sm text-primary font-medium hover:underline"
           >
-            مشاهده همه →
+            مشاهده همه ←
           </Link>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

@@ -26,34 +26,24 @@ export default function RoleListPage() {
   const [selectedPerms, setSelectedPerms] = useState<string[]>([]);
 
   const handleCreate = async () => {
-    if (!name || !nameFa) {
-      toast.error("نام نقش را وارد کنید");
-      return;
-    }
+    if (!name || !nameFa) { toast.error("نام انگلیسی و فارسی نقش را وارد کنید."); return; }
     try {
       await createRole({ name, nameFa, permissions: selectedPerms });
-      toast.success("نقش ایجاد شد");
-      setShowForm(false);
-      setName("");
-      setNameFa("");
-      setSelectedPerms([]);
-    } catch {
-      toast.error("خطا در ایجاد نقش");
-    }
+      toast.success("نقش جدید با موفقیت ایجاد شد.");
+      setShowForm(false); setName(""); setNameFa(""); setSelectedPerms([]);
+    } catch { toast.error("خطا در ایجاد نقش."); }
   };
 
   const togglePerm = (perm: string) => {
-    setSelectedPerms((prev) =>
-      prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm]
-    );
+    setSelectedPerms((prev) => prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm]);
   };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">نقش‌ها و دسترسی‌ها</h1>
-          <p className="text-sm text-muted-foreground">مدیریت نقش‌های کاربری</p>
+          <h1 className="text-2xl font-bold tracking-tight">نقش‌ها و دسترسی‌ها</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">تعریف نقش‌های کاربری و سطوح دسترسی</p>
         </div>
         <button onClick={() => setShowForm(!showForm)} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
           <Plus className="h-4 w-4" /> نقش جدید
@@ -63,58 +53,45 @@ export default function RoleListPage() {
       {showForm && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="clay-card p-6 space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام انگلیسی" className="clay-input p-3 text-sm outline-none" />
-            <input value={nameFa} onChange={(e) => setNameFa(e.target.value)} placeholder="نام فارسی" className="clay-input p-3 text-sm outline-none" />
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام انگلیسی (مثلاً editor)" className="clay-input p-3 text-sm outline-none" />
+            <input value={nameFa} onChange={(e) => setNameFa(e.target.value)} placeholder="نام فارسی (مثلاً ویرایشگر)" className="clay-input p-3 text-sm outline-none" />
           </div>
           <div>
-            <p className="text-sm font-medium mb-2">دسترسی‌ها</p>
+            <p className="text-sm font-medium mb-2">سطوح دسترسی</p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
               {ALL_PERMISSIONS.map((perm) => (
                 <label key={perm} className="flex items-center gap-2 text-sm clay-surface p-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={selectedPerms.includes(perm)}
-                    onChange={() => togglePerm(perm)}
-                    className="accent-primary"
-                  />
+                  <input type="checkbox" checked={selectedPerms.includes(perm)} onChange={() => togglePerm(perm)} className="accent-primary" />
                   {perm}
                 </label>
               ))}
             </div>
           </div>
           <div className="flex gap-2">
-            <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ذخیره</button>
-            <button onClick={() => setShowForm(false)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">لغو</button>
+            <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ذخیره نقش</button>
+            <button onClick={() => setShowForm(false)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
           </div>
         </motion.div>
       )}
 
       {!roles || roles.length === 0 ? (
         <div className="clay-card p-12 text-center">
-          <Shield className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <p className="text-muted-foreground">هنوز نقشی ایجاد نشده</p>
+          <Shield className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+          <p className="text-muted-foreground">هنوز نقش سفارشی‌ای ایجاد نشده است.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {roles.map((r, i) => (
-            <motion.div
-              key={r._id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.03 }}
-              className="clay-card p-4 flex items-center justify-between"
-            >
+            <motion.div key={r._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className="clay-card p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="clay-icon flex h-10 w-10 items-center justify-center bg-primary/10 text-primary">
-                  <Shield className="h-4 w-4" />
-                </div>
+                <div className="clay-icon flex h-10 w-10 items-center justify-center bg-primary/10 text-primary"><Shield className="h-4 w-4" /></div>
                 <div>
-                  <p className="font-semibold text-sm">{r.nameFa} ({r.name})</p>
-                  <p className="text-xs text-muted-foreground">{r.permissions.length} دسترسی · {r.isSystem ? "سیستمی" : "سفارشی"}</p>
+                  <p className="font-semibold text-sm">{r.nameFa} <span className="text-muted-foreground font-normal">({r.name})</span></p>
+                  <p className="text-[11px] text-muted-foreground">{r.permissions.length} سطح دسترسی · {r.isSystem ? "نقش پیش‌فرض سیستم" : "نقش سفارشی"}</p>
                 </div>
               </div>
               {!r.isSystem && (
-                <button onClick={() => { removeRole({ roleId: r._id }); toast.success("حذف شد"); }} className="text-red-500 hover:text-red-700">
+                <button onClick={() => { removeRole({ roleId: r._id }); toast.success("نقش حذف شد."); }} className="text-rose-500 hover:text-rose-700">
                   <Trash2 className="h-4 w-4" />
                 </button>
               )}
