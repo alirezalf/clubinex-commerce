@@ -4,52 +4,8 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { Save, ArrowRight, Plus, X } from "lucide-react";
+import { Save, ArrowRight } from "lucide-react";
 import { SearchableSelect } from "@/modules/shared/ui/SearchableSelect";
-
-// Dynamic features per category
-const CATEGORY_FEATURES: Record<string, { key: string; label: string }[]> = {
-  "mobile": [
-    { key: "ram", label: "RAM (گیگابایت)" },
-    { key: "storage", label: "حافظه داخلی (گیگابایت)" },
-    { key: "camera", label: "دوربین (مگاپیکسل)" },
-    { key: "battery", label: "باتری (میلی‌آمپر)" },
-    { key: "screen", label: "اندازه نمایشگر (اینچ)" },
-    { key: "processor", label: "پردازنده" },
-  ],
-  "laptop": [
-    { key: "ram", label: "RAM (گیگابایت)" },
-    { key: "storage", label: "حافظه (گیگابایت)" },
-    { key: "screen", label: "اندازه نمایشگر (اینچ)" },
-    { key: "processor", label: "پردازنده" },
-    { key: "gpu", label: "کارت گرافیک" },
-    { key: "weight", label: "وزن (کیلوگرم)" },
-  ],
-  "clothes": [
-    { key: "size", label: "سایز" },
-    { key: "color", label: "رنگ" },
-    { key: "material", label: "جنس پارچه" },
-    { key: "gender", label: "جنسیت" },
-  ],
-  "home": [
-    { key: "material", label: "جنس" },
-    { key: "dimensions", label: "ابعاد" },
-    { key: "weight", label: "وزن (کیلوگرم)" },
-    { key: "color", label: "رنگ" },
-  ],
-  "phone-accessories": [
-    { key: "compatibility", label: "سازگاری" },
-    { key: "color", label: "رنگ" },
-    { key: "material", label: "جنس" },
-  ],
-  "gaming-laptop": [
-    { key: "ram", label: "RAM (گیگابایت)" },
-    { key: "storage", label: "حافظه (گیگابایت)" },
-    { key: "gpu", label: "کارت گرافیک" },
-    { key: "screen", label: "نمایشگر (اینچ)" },
-    { key: "refreshRate", label: "نرخ نوسازی (هرتز)" },
-  ],
-};
 
 export default function ProductFormPage() {
   const categories = useQuery(api.categories.listActive);
@@ -57,6 +13,7 @@ export default function ProductFormPage() {
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
+  const [nameEn, setNameEn] = useState("");
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [shortDescription, setShortDescription] = useState("");
@@ -73,14 +30,15 @@ export default function ProductFormPage() {
 
   const generateSlug = (n: string) => n.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-").trim();
 
-  const categorySlug = categories?.find((c: any) => c._id === categoryId)?.slug || "";
-  const availableFeatures = CATEGORY_FEATURES[categorySlug] || [];
+  // Get features from the selected category
+  const selectedCategory = categories?.find((c: any) => c._id === categoryId);
+  const availableFeatures: { key: string; label: string }[] = selectedCategory?.features || [];
 
   const handleSubmit = async () => {
     if (!name || !categoryId) { toast.error("نام محصول و دسته‌بندی الزامی است."); return; }
     try {
       await createProduct({
-        name, slug: slug || generateSlug(name), description,
+        name, slug: slug || generateSlug(name || nameEn), description: description || `${name} - ${nameEn}`,
         shortDescription: shortDescription || undefined,
         price, salePrice: salePrice || undefined,
         stock, stockAlert, categoryId: categoryId as any,
@@ -109,40 +67,36 @@ export default function ProductFormPage() {
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="clay-card p-6 space-y-5">
         {/* Basic Info */}
         <div className="grid grid-cols-2 gap-4">
-          <div><label className="text-sm text-muted-foreground mb-1 block">نام محصول *</label><input value={name} onChange={(e) => setName(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="نام کامل محصول" /></div>
-          <div><label className="text-sm text-muted-foreground mb-1 block">اسلاگ (URL اختیاری)</label><input value={slug} onChange={(e) => setSlug(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="product-slug" /></div>
+          <div><label className="text-sm text-muted-foreground mb-1 block">نام محصول (فارسی) *</label><input value={name} onChange={(e) => setName(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="نام کامل محصول" /></div>
+          <div><label className="text-sm text-muted-foreground mb-1 block">نام محصول (انگلیسی)</label><input value={nameEn} onChange={(e) => setNameEn(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="Product English Name" dir="ltr" /></div>
         </div>
-
-        <div><label className="text-sm text-muted-foreground mb-1 block">توضیح کوتاه</label><input value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="یک جمله کوتاه درباره محصول..." /></div>
-        <div><label className="text-sm text-muted-foreground mb-1 block">توضیحات کامل</label><textarea value={description} onChange={(e) => setDescription(e.target.value)} className="clay-input w-full p-3 text-sm outline-none min-h-[120px]" placeholder="توضیحات جامع محصول برای صفحه جزئیات..." /></div>
+        <div className="grid grid-cols-2 gap-4">
+          <div><label className="text-sm text-muted-foreground mb-1 block">اسلاگ (URL اختیاری)</label><input value={slug} onChange={(e) => setSlug(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="product-slug" dir="ltr" /></div>
+          <div><label className="text-sm text-muted-foreground mb-1 block">توضیح کوتاه</label><input value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="یک جمله کوتاه..." /></div>
+        </div>
+        <div><label className="text-sm text-muted-foreground mb-1 block">توضیحات کامل</label><textarea value={description} onChange={(e) => setDescription(e.target.value)} className="clay-input w-full p-3 text-sm outline-none min-h-[120px]" placeholder="توضیحات جامع محصول..." /></div>
 
         {/* Pricing & Stock */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div><label className="text-sm text-muted-foreground mb-1 block">قیمت (تومان) *</label><input type="number" value={price || ""} onChange={(e) => setPrice(Number(e.target.value))} className="clay-input w-full p-3 text-sm outline-none" /></div>
           <div><label className="text-sm text-muted-foreground mb-1 block">قیمت ویژه</label><input type="number" value={salePrice || ""} onChange={(e) => setSalePrice(Number(e.target.value) || undefined)} className="clay-input w-full p-3 text-sm outline-none" /></div>
           <div><label className="text-sm text-muted-foreground mb-1 block">موجودی انبار *</label><input type="number" value={stock || ""} onChange={(e) => setStock(Number(e.target.value))} className="clay-input w-full p-3 text-sm outline-none" /></div>
-          <div><label className="text-sm text-muted-foreground mb-1 block">آستانه هشدار موجودی</label><input type="number" value={stockAlert || ""} onChange={(e) => setStockAlert(Number(e.target.value))} className="clay-input w-full p-3 text-sm outline-none" /></div>
+          <div><label className="text-sm text-muted-foreground mb-1 block">آستانه هشدار</label><input type="number" value={stockAlert || ""} onChange={(e) => setStockAlert(Number(e.target.value))} className="clay-input w-full p-3 text-sm outline-none" /></div>
         </div>
 
         {/* Category & Brand */}
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm text-muted-foreground mb-1 block">دسته‌بندی *</label>
-            <SearchableSelect
-              options={categoryOptions}
-              value={categoryId}
-              onChange={setCategoryId}
-              placeholder="انتخاب دسته‌بندی"
-              searchPlaceholder="جستجوی دسته‌بندی..."
-            />
+            <SearchableSelect options={categoryOptions} value={categoryId} onChange={setCategoryId} placeholder="انتخاب دسته‌بندی" searchPlaceholder="جستجو..." />
           </div>
           <div><label className="text-sm text-muted-foreground mb-1 block">برند / سازنده</label><input value={brand} onChange={(e) => setBrand(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="نام برند (اختیاری)" /></div>
         </div>
 
-        {/* Dynamic Features */}
+        {/* Dynamic Features from Category */}
         {availableFeatures.length > 0 && (
           <div className="clay-surface p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground">ویژگی‌های {categories?.find((c: any) => c._id === categoryId)?.name || ""}</h3>
+            <h3 className="text-sm font-semibold text-muted-foreground">ویژگی‌های {selectedCategory?.name}</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {availableFeatures.map((feat) => (
                 <div key={feat.key}>
@@ -160,10 +114,10 @@ export default function ProductFormPage() {
         )}
 
         {/* Tags */}
-        <div><label className="text-sm text-muted-foreground mb-1 block">برچسب‌ها (با کاما جدا کنید)</label><input value={tags} onChange={(e) => setTags(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="برچسب۱, برچسب۲, برچسب۳" /></div>
+        <div><label className="text-sm text-muted-foreground mb-1 block">برچسب‌ها (با کاما جدا کنید)</label><input value={tags} onChange={(e) => setTags(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="برچسب۱, برچسب۲" /></div>
 
         {/* Images */}
-        <div><label className="text-sm text-muted-foreground mb-1 block">لینک تصاویر (با کاما جدا کنید)</label><input value={images} onChange={(e) => setImages(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="https://example.com/img1.jpg, https://example.com/img2.jpg" /></div>
+        <div><label className="text-sm text-muted-foreground mb-1 block">لینک تصاویر (با کاما جدا کنید)</label><input value={images} onChange={(e) => setImages(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="https://example.com/img1.jpg, https://example.com/img2.jpg" dir="ltr" /></div>
 
         {/* Featured */}
         <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} className="accent-primary" /><span className="text-sm font-medium">نمایش در بخش محصولات ویژه صفحه اصلی</span></label>

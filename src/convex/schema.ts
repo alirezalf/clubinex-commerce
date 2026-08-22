@@ -71,6 +71,7 @@ const schema = defineSchema(
       level: v.number(),
       order: v.number(),
       isActive: v.boolean(),
+      features: v.optional(v.array(v.object({ key: v.string(), label: v.string() }))),
       seoTitle: v.optional(v.string()),
       seoDescription: v.optional(v.string()),
     })

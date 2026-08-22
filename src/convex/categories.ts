@@ -65,6 +65,7 @@ export const create = mutation({
     image: v.optional(v.string()),
     parentId: v.optional(v.id("categories")),
     order: v.optional(v.number()),
+    features: v.optional(v.array(v.object({ key: v.string(), label: v.string() }))),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -101,6 +102,7 @@ export const update = mutation({
     image: v.optional(v.string()),
     order: v.optional(v.number()),
     isActive: v.optional(v.boolean()),
+    features: v.optional(v.array(v.object({ key: v.string(), label: v.string() }))),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);

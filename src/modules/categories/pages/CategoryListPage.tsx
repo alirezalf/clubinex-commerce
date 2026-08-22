@@ -120,7 +120,7 @@ export default function CategoryListPage() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [showForm, setShowForm] = useState(false);
   const [editCat, setEditCat] = useState<Category | null>(null);
-  const [form, setForm] = useState({ name: "", slug: "", description: "", parentId: "", isActive: true });
+  const [form, setForm] = useState({ name: "", slug: "", description: "", parentId: "", isActive: true, features: "" });
 
   const rootCategories = (categories || []).filter((c: Category) => !c.parentId).sort((a: Category, b: Category) => a.order - b.order);
 
@@ -142,22 +142,25 @@ export default function CategoryListPage() {
     if (!form.name.trim()) { toast.error("نام دسته‌بندی الزامی است."); return; }
     try {
       if (editCat) {
-        await updateCategory({ categoryId: editCat._id as any, name: form.name, slug: form.slug, description: form.description || undefined });
+        const parsedFeatures = form.features ? form.features.split(",").map((f) => { const [k, ...l] = f.trim().split(":"); return { key: k?.trim() || "", label: l.join(":").trim() || k?.trim() || "" }; }).filter((f) => f.key) : undefined;
+        await updateCategory({ categoryId: editCat._id as any, name: form.name, slug: form.slug, description: form.description || undefined, features: parsedFeatures } as any);
         toast.success("دسته‌بندی بروزرسانی شد.");
       } else {
         const level = form.parentId ? (categories?.find((c: Category) => c._id === form.parentId)?.level ?? 0) + 1 : 0;
-        await createCategory({ name: form.name, slug: form.slug || undefined, description: form.description || undefined, parentId: (form.parentId || undefined) as any, order: categories?.length || 0 });
+        const parsedFeatures = form.features ? form.features.split(",").map((f) => { const [k, ...l] = f.trim().split(":"); return { key: k?.trim() || "", label: l.join(":").trim() || k?.trim() || "" }; }).filter((f) => f.key) : undefined;
+        await createCategory({ name: form.name, slug: form.slug || undefined, description: form.description || undefined, parentId: (form.parentId || undefined) as any, order: categories?.length || 0, features: parsedFeatures } as any);
         toast.success("دسته‌بندی جدید ایجاد شد.");
       }
       setShowForm(false);
       setEditCat(null);
-      setForm({ name: "", slug: "", description: "", parentId: "", isActive: true });
+      setForm({ name: "", slug: "", description: "", parentId: "", isActive: true, features: "" });
     } catch { toast.error("خطا در ذخیره‌سازی."); }
   };
 
-  const handleEdit = (cat: Category) => {
+  const handleEdit = (cat: any) => {
     setEditCat(cat);
-    setForm({ name: cat.name, slug: cat.slug, description: cat.description || "", parentId: cat.parentId || "", isActive: cat.isActive });
+    const feats = (cat.features || []).map((f: any) => `${f.key}:${f.label}`).join(", ");
+    setForm({ name: cat.name, slug: cat.slug, description: cat.description || "", parentId: cat.parentId || "", isActive: cat.isActive, features: feats });
     setShowForm(true);
   };
 
@@ -176,7 +179,7 @@ export default function CategoryListPage() {
         </div>
         <div className="flex items-center gap-2">
           <button onClick={expandAll} className="clay-button px-4 py-2 text-xs font-semibold">باز کردن همه</button>
-          <button onClick={() => { setEditCat(null); setForm({ name: "", slug: "", description: "", parentId: "", isActive: true }); setShowForm(true); }} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
+          <button onClick={() => { setEditCat(null); setForm({ name: "", slug: "", description: "", parentId: "", isActive: true, features: "" }); setShowForm(true); }} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
             <Plus className="h-4 w-4" /> دسته جدید
           </button>
         </div>
@@ -208,6 +211,11 @@ export default function CategoryListPage() {
               <label className="text-sm text-muted-foreground mb-1 block">توضیحات</label>
               <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="clay-input w-full p-3 text-sm outline-none" />
             </div>
+          </div>
+          <div>
+            <label className="text-sm text-muted-foreground mb-1 block">ویژگی‌های اختصاصی این دسته (فرمت: key:عنوان, key:عنوان)</label>
+            <input value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} placeholder="ram:RAM (گیگابایت), camera:دوربین (مگاپیکسل)" className="clay-input w-full p-3 text-sm outline-none" dir="ltr" />
+            <p className="text-[10px] text-muted-foreground mt-1">این ویژگی‌ها هنگام افزودن محصول در این دسته نمایش داده می‌شوند.</p>
           </div>
           <div className="flex gap-2">
             <button onClick={handleSubmit} className="clay-button px-6 py-2 text-sm font-semibold">{editCat ? "بروزرسانی" : "ایجاد"}</button>
