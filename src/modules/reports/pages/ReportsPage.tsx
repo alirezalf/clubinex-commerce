@@ -1,6 +1,6 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { motion } from "framer-motion";
+
 import {
   BarChart3, TrendingUp, Package, Users, ShoppingCart, DollarSign, Download, FileText,
   Eye, Calendar, Filter, ChevronDown, ChevronLeft, ChevronRight, Zap,
@@ -327,12 +327,9 @@ export default function ReportsPage() {
                           <span className="text-[11px] text-muted-foreground">{p.views} بازدید</span>
                         </div>
                         <div className="h-3 bg-muted rounded-full overflow-hidden">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${widthPercent}%` }}
-                            transition={{ delay: 0.5 + i * 0.15, duration: 0.8 }}
-                            className="h-full rounded-full"
-                            style={{ background: `linear-gradient(90deg, var(--primary), hsl(var(--primary) / 0.6))` }}
+                          <div
+                            className="h-full rounded-full transition-all duration-1000"
+                            style={{ width: `${widthPercent}%`, background: `linear-gradient(90deg, var(--primary), hsl(var(--primary) / 0.6))` }}
                           />
                         </div>
                       </div>
@@ -358,11 +355,9 @@ export default function ReportsPage() {
                         <span className="text-xs font-medium">{item.count} سفارش</span>
                       </div>
                       <div className="h-2.5 bg-muted rounded-full overflow-hidden">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${Math.max(widthPercent, 2)}%` }}
-                          transition={{ delay: 0.5 + i * 0.2, duration: 0.8 }}
-                          className={`h-full ${item.color} rounded-full`}
+                        <div
+                          className={`h-full ${item.color} rounded-full transition-all duration-1000`}
+                          style={{ width: `${Math.max(widthPercent, 2)}%` }}
                         />
                       </div>
                     </div>

@@ -1,7 +1,6 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link, useSearchParams } from "react-router";
-import { motion } from "framer-motion";
 import { Star, Eye, Search, SlidersHorizontal } from "lucide-react";
 import { useState, useMemo } from "react";
 
@@ -13,7 +12,7 @@ function ProductCard({ product }: { product: any }) {
 
   return (
     <Link to={`/dashboard/products/${product.slug}`}>
-      <motion.div whileHover={{ y: -4 }} className="clay-card overflow-hidden cursor-pointer group">
+      <div className="clay-card overflow-hidden cursor-pointer group transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
         <div className="relative aspect-square bg-muted/50 overflow-hidden">
           {product.images && product.images.length > 0 ? (
             <img src={product.images[0]} alt={product.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" />
@@ -21,7 +20,7 @@ function ProductCard({ product }: { product: any }) {
             <div className="flex h-full items-center justify-center text-4xl text-muted-foreground">📦</div>
           )}
           {hasDiscount && (
-            <span className="absolute top-3 right-3 clay-badge bg-destructive text-white text-xs font-bold px-2 py-1">
+            <span className="absolute top-3 right-3 bg-destructive text-white text-xs font-bold px-2 py-1 rounded-lg">
               {discountPercent}%-
             </span>
           )}
@@ -56,7 +55,7 @@ function ProductCard({ product }: { product: any }) {
             </span>
           </div>
         </div>
-      </motion.div>
+      </div>
     </Link>
   );
 }
