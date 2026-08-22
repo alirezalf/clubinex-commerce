@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as audit from "../audit.js";
 import type * as auth from "../auth.js";
 import type * as auth_emailOtp from "../auth/emailOtp.js";
 import type * as bookings from "../bookings.js";
@@ -21,12 +22,14 @@ import type * as messages from "../messages.js";
 import type * as notifications from "../notifications.js";
 import type * as orders from "../orders.js";
 import type * as products from "../products.js";
+import type * as reviews from "../reviews.js";
 import type * as roles from "../roles.js";
 import type * as seed from "../seed.js";
 import type * as settings from "../settings.js";
 import type * as shipping from "../shipping.js";
 import type * as tickets from "../tickets.js";
 import type * as users from "../users.js";
+import type * as wishlists from "../wishlists.js";
 
 import type {
   ApiFromModules,
@@ -35,6 +38,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  audit: typeof audit;
   auth: typeof auth;
   "auth/emailOtp": typeof auth_emailOtp;
   bookings: typeof bookings;
@@ -48,12 +52,14 @@ declare const fullApi: ApiFromModules<{
   notifications: typeof notifications;
   orders: typeof orders;
   products: typeof products;
+  reviews: typeof reviews;
   roles: typeof roles;
   seed: typeof seed;
   settings: typeof settings;
   shipping: typeof shipping;
   tickets: typeof tickets;
   users: typeof users;
+  wishlists: typeof wishlists;
 }>;
 
 /**

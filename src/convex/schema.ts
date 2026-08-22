@@ -319,6 +319,27 @@ const schema = defineSchema(
       .index("by_type", ["type"])
       .index("by_isActive", ["isActive"]),
 
+    wishlists: defineTable({
+      userId: v.id("users"),
+      productId: v.id("products"),
+      createdAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_user_product", ["userId", "productId"]),
+
+    reviews: defineTable({
+      userId: v.id("users"),
+      productId: v.id("products"),
+      rating: v.number(),
+      title: v.optional(v.string()),
+      comment: v.optional(v.string()),
+      isApproved: v.boolean(),
+      createdAt: v.number(),
+    })
+      .index("by_product", ["productId"])
+      .index("by_user", ["userId"])
+      .index("by_product_approved", ["productId", "isApproved"]),
+
     licenses: defineTable({
       key: v.string(),
       type: v.union(

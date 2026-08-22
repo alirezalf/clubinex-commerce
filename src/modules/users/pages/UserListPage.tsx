@@ -41,11 +41,13 @@ export default function UserListPage() {
     catch { toast.error("خطا در تغییر وضعیت."); }
   };
 
+  const resetUserPassword = useMutation(api.users.resetUserPassword);
+
   const handlePasswordReset = async () => {
-    if (!resetUserId || !newPassword) return;
+    if (!resetUserId) return;
     try {
-      // In a real app this would call a backend action
-      toast.success("رمز عبور با موفقیت تغییر یافت.");
+      await resetUserPassword({ userId: resetUserId as any });
+      toast.success("بازنشانی رمز عبور با موفقیت انجام شد.");
       setResetUserId(null); setNewPassword("");
     } catch { toast.error("خطا در تغییر رمز."); }
   };
@@ -134,10 +136,10 @@ export default function UserListPage() {
       {resetUserId && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setResetUserId(null)}>
           <div className="bg-background rounded-2xl max-w-sm w-full p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-bold text-sm">تغییر رمز عبور</h3>
-            <input value={newPassword} onChange={(e) => setNewPassword(e.target.value)} type="password" placeholder="رمز جدید" className="clay-input w-full p-3 text-sm outline-none" dir="ltr" />
+            <h3 className="font-bold text-sm">بازنشانی رمز عبور کاربر</h3>
+            <p className="text-xs text-muted-foreground">یک لینک بازنشانی رمز عبور به ایمیل این کاربر ارسال می‌شود.</p>
             <div className="flex gap-2">
-              <button onClick={handlePasswordReset} className="clay-button px-4 py-2 text-sm font-semibold">ذخیره</button>
+              <button onClick={handlePasswordReset} className="clay-button px-4 py-2 text-sm font-semibold">ارسال لینک بازنشانی</button>
               <button onClick={() => setResetUserId(null)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
             </div>
           </div>

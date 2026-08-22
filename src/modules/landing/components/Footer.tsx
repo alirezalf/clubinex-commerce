@@ -68,10 +68,11 @@ export function LandingFooter() {
           <div>
             <h3 className="font-bold text-sm text-white mb-4">قانونی و پشتیبانی</h3>
             <ul className="space-y-3 text-sm">
-              <li><a href="#" className="hover:text-primary transition-colors">شرایط استفاده</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">حریم خصوصی</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">شرایط مرجوعی کالا</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">سؤالات متداول</a></li>
+              <li><Link to="/legal/terms" className="hover:text-primary transition-colors">شرایط استفاده</Link></li>
+              <li><Link to="/legal/privacy" className="hover:text-primary transition-colors">حریم خصوصی</Link></li>
+              <li><Link to="/legal/return" className="hover:text-primary transition-colors">شرایط مرجوعی کالا</Link></li>
+              <li><Link to="/about" className="hover:text-primary transition-colors">درباره ما</Link></li>
+              <li><Link to="/contact" className="hover:text-primary transition-colors">تماس با ما</Link></li>
             </ul>
           </div>
 

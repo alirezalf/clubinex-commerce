@@ -2,7 +2,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useNavigate, Link } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Menu, Bell, Search, LogOut, ShoppingCart, Store } from "lucide-react";
+import { Menu, Bell, Search, LogOut, ShoppingCart, Store, Sun, Moon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { formatJalaliDate, formatPersianTime, toPersianDigits } from "@/lib/jalali";
 
@@ -17,12 +17,17 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const cartTotal = useQuery(api.cart.getCartTotal);
   const [searchQuery, setSearchQuery] = useState("");
   const [now, setNow] = useState(Date.now());
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
 
-  // Update clock every second for live seconds display
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  const toggleTheme = () => {
+    document.documentElement.classList.toggle("dark");
+    setIsDark(!isDark);
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -69,6 +74,9 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
       </div>
 
       <div className="flex items-center gap-1.5">
+        <button onClick={toggleTheme} className="clay-icon flex h-8 w-8 items-center justify-center rounded-lg bg-muted hover:bg-accent transition-colors" title={isDark ? "حالت روشن" : "حالت تاریک"}>
+          {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </button>
         <Link
           to="/"
           className="clay-icon flex h-8 w-8 items-center justify-center rounded-lg bg-muted hover:bg-accent transition-colors"

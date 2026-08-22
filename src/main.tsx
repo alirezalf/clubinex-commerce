@@ -20,6 +20,10 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const StoreProductsPage = lazy(() => import("./pages/StoreProductsPage"));
 const StoreProductDetailPage = lazy(() => import("./pages/StoreProductDetailPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const LegalPage = lazy(() => import("./pages/LegalPage"));
+const PaymentReturnPage = lazy(() => import("./pages/PaymentReturnPage"));
 const AdminLayout = lazy(() => import("./modules/shared/layout/AdminLayout"));
 const ProductListPage = lazy(() => import("./modules/products/pages/ProductListPage"));
 const ProductDetailPage = lazy(() => import("./modules/products/pages/ProductDetailPage"));
@@ -83,6 +87,10 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/auth" element={<LazyRoute><AuthPage redirectAfterAuth="/dashboard" /></LazyRoute>} />
               <Route path="/products" element={<LazyRoute><StoreProductsPage /></LazyRoute>} />
               <Route path="/products/:slug" element={<LazyRoute><StoreProductDetailPage /></LazyRoute>} />
+              <Route path="/about" element={<LazyRoute><AboutPage /></LazyRoute>} />
+              <Route path="/contact" element={<LazyRoute><ContactPage /></LazyRoute>} />
+              <Route path="/legal/:type" element={<LazyRoute><LegalPage /></LazyRoute>} />
+              <Route path="/payment/return" element={<LazyRoute><PaymentReturnPage /></LazyRoute>} />
               <Route path="/dashboard" element={<RequireAuth><LazyRoute><AdminLayout /></LazyRoute></RequireAuth>}>
                 <Route index element={<LazyRoute><Dashboard /></LazyRoute>} />
                 <Route path="products" element={<LazyRoute><ProductListPage /></LazyRoute>} />
