@@ -22,9 +22,11 @@ function SettingsForm({ section }: { section: string }) {
  const settings = useQuery(api.settings.getByCategory, { category: section });
  const setSetting = useMutation(api.settings.set);
  const seedAll = useMutation(api.seed.seedAll);
+ const clearAll = useMutation(api.seed.clearAll);
  const makeAdmin = useMutation(api.users.makeAdmin);
  const [values, setValues] = useState<Record<string, any>>({});
  const [isSeeding, setIsSeeding] = useState(false);
+ const [isClearing, setIsClearing] = useState(false);
  const [isMakingAdmin, setIsMakingAdmin] = useState(false);
  const [activeTheme, setActiveTheme] = useState(getCurrentTheme());
 
@@ -36,6 +38,14 @@ function SettingsForm({ section }: { section: string }) {
  try { const result = await seedAll(); toast.success(`داده‌های تستی با موفقیت ایجاد شدند! (${result.productsCreated} محصول)`); }
  catch (error: any) { toast.error(error.message || "خطا در ایجاد داده‌ها."); }
  finally { setIsSeeding(false); }
+ };
+
+ const handleClearAll = async () => {
+ if (!confirm("⚠️ هشدار: تمام داده‌های تستی (محصولات، سفارشات، تخفیف‌ها، و...) پاک خواهند شد. کاربران حفظ می‌شوند. آیا اطمینان دارید؟")) return;
+ setIsClearing(true);
+ try { await clearAll(); toast.success("دیتابیس با موفقیت پاک شد."); }
+ catch (error: any) { toast.error(error.message || "خطا در پاک کردن."); }
+ finally { setIsClearing(false); }
  };
 
  const handleMakeAdmin = async () => {
@@ -149,9 +159,14 @@ function SettingsForm({ section }: { section: string }) {
  <li>تنظیمات پیش‌فرض فروشگاه</li>
  <li>لاگ‌های فعالیت و لایسنس پرو</li>
  </ul>
+ <div className="flex gap-3">
  <button onClick={handleSeed} disabled={isSeeding} className="clay-button flex items-center gap-2 px-6 py-3 text-sm font-semibold">
- {isSeeding ? <><Loader2 className="h-4 w-4 animate-spin" /> در حال ایجاد داده‌ها...</> : <><Database className="h-4 w-4" /> ایجاد تمام داده‌های تستی</>}
+ {isSeeding ? <><Loader2 className="h-4 w-4 animate-spin" /> در حال ایجاد...</> : <><Database className="h-4 w-4" /> ایجاد تمام داده‌های تستی</>}
  </button>
+ <button onClick={handleClearAll} disabled={isClearing} className="clay-button flex items-center gap-2 px-6 py-3 text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white">
+ {isClearing ? <><Loader2 className="h-4 w-4 animate-spin" /> در حال پاک کردن...</> : <>🗑️ پاک کردن دیتابیس</>}
+ </button>
+ </div>
  </div>
 
  {/* Make Admin */}

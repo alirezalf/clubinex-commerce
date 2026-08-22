@@ -119,6 +119,52 @@ export const seedAll = mutation({
     // ── Bookings ──
     await ctx.db.insert("bookings", { userId, service: "مشاوره خرید تلفنی", date: now + 2 * day, time: "10:00", status: "confirmed", notes: "مشاوره درباره انتخاب لپتاپ", createdAt: now });
     await ctx.db.insert("bookings", { userId, service: "خدمات پس از فروش", date: now + 5 * day, time: "14:30", status: "pending", createdAt: now });
+    await ctx.db.insert("bookings", { userId, service: "ملاقات حضوری", date: now + 7 * day, time: "09:00", status: "pending", notes: "بازدید از نمایشگاه", createdAt: now });
+
+    // ── Orders (sample) ──
+    const orderStatuses: Array<"pending" | "paid" | "processing" | "shipped" | "delivered" | "cancelled"> = ["pending", "paid", "processing", "shipped", "delivered", "cancelled"];
+    const payStatuses: Array<"pending" | "paid" | "failed" | "refunded"> = ["pending", "paid", "paid", "paid", "paid", "failed"];
+    for (let i = 0; i < 6; i++) {
+      const prodIndex = i % productIds.length;
+      const qty = i + 1;
+      const price = products[prodIndex].price;
+      const total = price * qty;
+      await ctx.db.insert("orders", {
+        orderNumber: `ORD${25080000 + i}`,
+        userId,
+        items: [{
+          productId: productIds[prodIndex],
+          name: products[prodIndex].name,
+          quantity: qty,
+          price,
+          total,
+        }],
+        subtotal: total,
+        tax: Math.round(total * 0.1),
+        shippingCost: i < 3 ? 45000 : 0,
+        discount: i === 2 ? Math.round(total * 0.1) : 0,
+        total: total + Math.round(total * 0.1) + (i < 3 ? 45000 : 0) - (i === 2 ? Math.round(total * 0.1) : 0),
+        status: orderStatuses[i],
+        paymentStatus: payStatuses[i],
+        paymentMethod: i % 2 === 0 ? "درگاه آنلاین" : "کارت به کارت",
+        shippingMethod: "پست پیشتاز",
+        address: "تهران، خیابان ولیعصر، پلاک ۱۲۳",
+        postalCode: "۱۲۳۴۵۶۷۸۹۰",
+        createdAt: now - (5 - i) * day,
+        updatedAt: now - (5 - i) * day,
+      });
+    }
+
+    // ── Product Views (sample analytics) ──
+    for (let i = 0; i < 15; i++) {
+      const prodIndex = i % productIds.length;
+      await ctx.db.insert("productViews", {
+        productId: productIds[prodIndex],
+        userId,
+        sessionId: `session-${i}-${now}`,
+        viewDate: now - Math.floor(Math.random() * 30) * day,
+      });
+    }
 
     // ── Audit Logs ──
     await ctx.db.insert("auditLogs", { action: "login", entity: "user", entityId: userId, userId, details: "ورود موفق", createdAt: now });
@@ -139,5 +185,32 @@ export const isSeeded = mutation({
   handler: async (ctx) => {
     const products = await ctx.db.query("products").collect();
     return products.length > 0;
+  },
+});
+
+export const clearAll = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin") throw new Error("فقط مدیر ارشد می‌تواند دیتابیس را پاک کند.");
+
+    // Clear all tables except users and auth
+    const tables = [
+      "products", "categories", "brands", "orders", "cartItems",
+      "discounts", "shippingMethods", "notifications", "tickets",
+      "ticketReplies", "roles", "messages", "auditLogs",
+      "bookings", "licenses", "productViews", "settings",
+    ];
+
+    for (const tableName of tables) {
+      const items = await ctx.db.query(tableName as any).collect();
+      for (const item of items) {
+        await ctx.db.delete(item._id);
+      }
+    }
+
+    return { success: true, cleared: tables };
   },
 });
