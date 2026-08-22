@@ -3,11 +3,12 @@ import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
 import {
   BarChart3, TrendingUp, Package, Users, ShoppingCart, DollarSign, Download, FileText,
-  Eye, Calendar, Filter, ChevronDown,
+  Eye, Calendar, Filter, ChevronDown, Database, Zap,
 } from "lucide-react";
 import { useState } from "react";
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "@/config/constants";
 import { formatJalaliDate } from "@/lib/jalali";
+import { DynamicReportBuilder, TABLES } from "@/modules/reports/ui/DynamicReportBuilder";
 
 function MetricCard({ icon: Icon, title, value, color, trend }: { icon: any; title: string; value: string | number; color: string; trend?: string }) {
   return (
@@ -26,13 +27,14 @@ function MetricCard({ icon: Icon, title, value, color, trend }: { icon: any; tit
   );
 }
 
-// Export utils
 function exportToCSV(data: Record<string, any>[], filename: string) {
   if (data.length === 0) return;
   const headers = Object.keys(data[0]);
   const csv = [
     headers.join(","),
-    ...data.map((row) => headers.map((h) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(","))
+    ...data.map((row) =>
+      headers.map((h) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(",")
+    ),
   ].join("\n");
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const link = document.createElement("a");
@@ -42,7 +44,6 @@ function exportToCSV(data: Record<string, any>[], filename: string) {
 }
 
 function exportToExcel(data: Record<string, any>[], filename: string) {
-  // Simple XML-based Excel export (works in most cases)
   if (data.length === 0) return;
   const headers = Object.keys(data[0]);
   const xml = `<?xml version="1.0"?>
@@ -52,7 +53,14 @@ function exportToExcel(data: Record<string, any>[], filename: string) {
   <Worksheet ss:Name="${filename}">
     <Table>
       <Row>${headers.map((h) => `<Cell><Data ss:Type="String">${h}</Data></Cell>`).join("")}</Row>
-      ${data.map((row) => `<Row>${headers.map((h) => `<Cell><Data ss:Type="String">${String(row[h] ?? "")}</Data></Cell>`).join("")}</Row>`).join("\n      ")}
+      ${data
+        .map(
+          (row) =>
+            `<Row>${headers
+              .map((h) => `<Cell><Data ss:Type="String">${String(row[h] ?? "")}</Data></Cell>`)
+              .join("")}</Row>`
+        )
+        .join("\n      ")}
     </Table>
   </Worksheet>
 </Workbook>`;
@@ -118,7 +126,7 @@ function InvoicePreview({ order }: { order: any }) {
   );
 }
 
-type ReportTab = "overview" | "orders" | "products" | "users" | "invoices";
+type ReportTab = "overview" | "orders" | "products" | "invoices" | "dynamic";
 
 export default function ReportsPage() {
   const productStats = useQuery(api.products.getStats);
@@ -126,9 +134,13 @@ export default function ReportsPage() {
   const userCount = useQuery(api.users.getUserCount);
   const products = useQuery(api.products.listActive);
   const orders = useQuery(api.orders.list);
+  const users = useQuery(api.users.list);
+  const discounts = useQuery(api.discounts.list);
+  const brands = useQuery(api.brands.list);
   const [activeTab, setActiveTab] = useState<ReportTab>("overview");
   const [invoiceOrder, setInvoiceOrder] = useState<any>(null);
   const [exportType, setExportType] = useState<"csv" | "excel">("excel");
+  const [dynamicTable, setDynamicTable] = useState("products");
 
   const topProducts = products?.sort((a, b) => b.views - a.views).slice(0, 5) ?? [];
 
@@ -159,19 +171,12 @@ export default function ReportsPage() {
         }));
         filename = "گزارش-محصولات";
         break;
-      case "users":
-        data = []; // Users data would need to come from API
-        filename = "گزارش-کاربران";
-        break;
       default:
         return;
     }
 
-    if (exportType === "csv") {
-      exportToCSV(data, filename);
-    } else {
-      exportToExcel(data, filename);
-    }
+    if (exportType === "csv") exportToCSV(data, filename);
+    else exportToExcel(data, filename);
   };
 
   const tabs: { id: ReportTab; label: string; icon: any }[] = [
@@ -179,17 +184,47 @@ export default function ReportsPage() {
     { id: "orders", label: "گزارش سفارشات", icon: ShoppingCart },
     { id: "products", label: "گزارش محصولات", icon: Package },
     { id: "invoices", label: "فاکتورها", icon: FileText },
+    { id: "dynamic", label: "گزارش پیشرفته", icon: Zap },
   ];
+
+  // Get data for dynamic report
+  const dynamicData = (() => {
+    switch (dynamicTable) {
+      case "products": return (products ?? []).map((p) => ({
+        _id: p._id, name: p.name, price: p.price, salePrice: p.salePrice, stock: p.stock,
+        views: p.views, rating: p.rating ?? 0, brand: p.brand ?? "", isActive: p.isActive,
+        isFeatured: p.isFeatured, createdAt: p.createdAt,
+      }));
+      case "orders": return (orders ?? []).map((o) => ({
+        _id: o._id, orderNumber: o.orderNumber, total: o.total, status: o.status,
+        paymentStatus: o.paymentStatus, paymentMethod: o.paymentMethod,
+        shippingMethod: o.shippingMethod, address: o.address, createdAt: o.createdAt,
+      }));
+      case "users": return (users ?? []).map((u) => ({
+        _id: u._id, name: u.name ?? "", email: u.email ?? "", phone: u.phone ?? "",
+        role: u.role ?? "", isActive: u.isActive ?? true, createdAt: u.createdAt ?? 0,
+      }));
+      case "discounts": return (discounts ?? []).map((d) => ({
+        _id: d._id, code: d.code, type: d.type, value: d.value,
+        usedCount: d.usedCount, isActive: d.isActive,
+        startDate: d.startDate, endDate: d.endDate,
+      }));
+      case "brands": return (brands ?? []).map((b) => ({
+        _id: b._id, name: b.name, slug: b.slug, isActive: b.isActive, createdAt: b.createdAt,
+      }));
+      default: return [];
+    }
+  })();
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">گزارش‌ها و تحلیل‌ها</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">آمار و عملکرد کلی فروشگاه Clubinex</p>
+        <p className="text-sm text-muted-foreground mt-0.5">آمار، تحلیل و گزارش‌گیری فروشگاه Clubinex</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-xl">
+      <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-xl flex-wrap">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -204,7 +239,7 @@ export default function ReportsPage() {
         ))}
       </div>
 
-      {/* Overview Tab */}
+      {/* ── Overview ── */}
       {activeTab === "overview" && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -215,7 +250,6 @@ export default function ReportsPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Top Products Chart (visual bar chart) */}
             <div className="clay-card p-5">
               <h3 className="font-semibold text-sm mb-4 flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-primary" /> پربازدیدترین محصولات
@@ -249,7 +283,6 @@ export default function ReportsPage() {
               )}
             </div>
 
-            {/* Order Status Chart */}
             <div className="clay-card p-5">
               <h3 className="font-semibold text-sm mb-4 flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-primary" /> وضعیت سفارشات
@@ -293,7 +326,7 @@ export default function ReportsPage() {
         </>
       )}
 
-      {/* Orders Report */}
+      {/* ── Orders Report ── */}
       {activeTab === "orders" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -345,7 +378,7 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* Products Report */}
+      {/* ── Products Report ── */}
       {activeTab === "products" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -395,7 +428,7 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* Invoices Tab */}
+      {/* ── Invoices ── */}
       {activeTab === "invoices" && (
         <div className="space-y-4">
           <h3 className="font-semibold text-sm">فاکتورها و پیش‌فاکتورها</h3>
@@ -428,7 +461,40 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* Invoice Modal */}
+      {/* ── Dynamic Report ── */}
+      {activeTab === "dynamic" && (
+        <div className="space-y-4">
+          {/* Table Selector */}
+          <div className="clay-card p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Database className="h-4 w-4 text-primary" />
+              <span className="text-sm font-semibold">انتخاب جدول</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {TABLES.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setDynamicTable(t.id)}
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    dynamicTable === t.id
+                      ? "bg-primary text-primary-foreground shadow-md"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80"
+                  }`}
+                >
+                  <span>{t.icon}</span>
+                  {t.label}
+                  <span className="text-[10px] opacity-70">({t.labelEn})</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Dynamic Report Builder */}
+          <DynamicReportBuilder data={dynamicData} tableName={dynamicTable} />
+        </div>
+      )}
+
+      {/* ── Invoice Modal ── */}
       {invoiceOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setInvoiceOrder(null)}>
           <motion.div
