@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router";
+import { useState, useEffect, useMemo } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 
 const STORAGE_KEY = "sidebar_groups";
@@ -94,6 +94,19 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
     setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
+
+  // Filter navigation items based on search
+  const filteredGroups = useMemo(() => {
+    if (!searchQuery.trim()) return NAV_GROUPS;
+    const q = searchQuery.toLowerCase();
+    return NAV_GROUPS.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => item.label.toLowerCase().includes(q) || item.to.toLowerCase().includes(q)),
+    })).filter((group) => group.items.length > 0);
+  }, [searchQuery]);
+
   const userInitial = user?.name?.[0] || user?.email?.[0] || "ک";
 
   return (
@@ -116,9 +129,31 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
           </div>
         </Link>
 
+        {/* Search */}
+        <div className="px-3 py-2">
+          <div className="relative">
+            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs pointer-events-none">🔍</span>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="جستجو..."
+              className="clay-input h-8 w-full pr-7 pl-3 text-xs outline-none"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto sidebar-scroll py-2 px-2">
-          {NAV_GROUPS.map((group) => {
+          {filteredGroups.map((group) => {
             const isExpanded = expandedGroups[group.id] !== false;
             const hasActive = group.items.some((item) => location.pathname === item.to);
 

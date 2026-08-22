@@ -306,6 +306,19 @@ const schema = defineSchema(
       .index("by_date", ["date"])
       .index("by_status", ["status"]),
 
+    emailTemplates: defineTable({
+      name: v.string(),
+      subject: v.string(),
+      body: v.string(),
+      type: v.string(),
+      variables: v.array(v.string()),
+      isActive: v.boolean(),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_type", ["type"])
+      .index("by_isActive", ["isActive"]),
+
     licenses: defineTable({
       key: v.string(),
       type: v.union(

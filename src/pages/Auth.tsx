@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import logo from "@/assets/logo.svg";
 import { ArrowRight, Loader2, Mail, UserX, Home } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
+import { Captcha } from "@/components/Captcha";
 import { useNavigate, useSearchParams } from "react-router";
 import { motion } from "framer-motion";
 
@@ -32,6 +33,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
   const [otp, setOtp] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captchaVerified, setCaptchaVerified] = useState(false);
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -41,6 +43,10 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
 
   const handleEmailSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!captchaVerified) {
+      setError("لطفاً کد امنیتی را صحیح وارد کنید.");
+      return;
+    }
     setIsLoading(true);
     setError(null);
     try {
@@ -120,6 +126,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                     required
                   />
                 </div>
+                <Captcha onVerify={setCaptchaVerified} />
                 {error && <p className="text-sm text-red-500">{error}</p>}
                 <Button type="submit" className="clay-button w-full h-11 text-sm font-semibold" disabled={isLoading}>
                   {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>ارسال کد تأیید <ArrowRight className="mr-2 h-4 w-4" /></>}

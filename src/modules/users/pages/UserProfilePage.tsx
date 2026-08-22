@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { formatJalaliDate } from "@/lib/jalali";
 import { ROLES_FA } from "@/config/constants";
+import { Shield, Smartphone } from "lucide-react";
 
 const AVATAR_COLORS = [
   "from-violet-500 to-purple-600",
@@ -312,12 +313,31 @@ export default function UserProfilePage() {
       {/* Security Section */}
       <div className="clay-card p-6 space-y-4">
         <h2 className="font-bold text-sm">🔐 امنیت حساب</h2>
-        <div className="clay-surface p-4 flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium">تغییر رمز عبور</p>
-            <p className="text-xs text-muted-foreground">برای تغییر رمز عبور از بخش تنظیمات اقدام کنید</p>
+        <div className="clay-surface p-4">
+          <p className="text-sm font-medium mb-2">تغییر رمز عبور</p>
+          <p className="text-xs text-muted-foreground mb-3">رمز عبور خود را با استفاده از ایمیل تغییر دهید. یک لینک بازنشانی به ایمیل شما ارسال می‌شود.</p>
+          <a href="/auth" className="clay-button px-4 py-2 text-xs inline-flex items-center gap-2">
+            🔑 تغییر رمز عبور از طریق ایمیل
+          </a>
+        </div>
+      </div>
+
+      {/* Active Sessions */}
+      <div className="clay-card p-6 space-y-4">
+        <h2 className="font-bold text-sm">📱 نشست‌های فعال</h2>
+        <div className="clay-surface p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="clay-icon flex h-10 w-10 items-center justify-center bg-emerald-100 text-emerald-600">
+                🌐
+              </div>
+              <div>
+                <p className="text-sm font-medium">مرورگر فعلی</p>
+                <p className="text-[11px] text-muted-foreground">اکنون فعال</p>
+              </div>
+            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">فعال</span>
           </div>
-          <a href="/auth" className="clay-button px-3 py-1.5 text-xs">تغییر رمز</a>
         </div>
       </div>
     </div>
