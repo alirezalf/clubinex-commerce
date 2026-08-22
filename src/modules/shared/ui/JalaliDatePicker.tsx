@@ -76,7 +76,7 @@ export function JalaliDatePicker({ value, onChange, label, className }: JalaliDa
     : "انتخاب تاریخ";
 
   return (
-    <div className={`relative ${className || ""}`} ref={containerRef}>
+    <div className={`relative ${className || ""}`} ref={containerRef} style={{ zIndex: 10 }}>
       {label && <label className="text-sm text-muted-foreground mb-1 block">{label}</label>}
       {/* Clickable Jalali display field */}
       <button
@@ -93,8 +93,8 @@ export function JalaliDatePicker({ value, onChange, label, className }: JalaliDa
       {/* Calendar Popup */}
       {showCalendar && (
         <div
-          className="absolute top-full left-0 mt-2 z-50 rounded-2xl shadow-2xl border border-border p-4 w-72"
-          style={{ direction: "rtl" }}
+          className="absolute top-full left-0 mt-2 rounded-2xl shadow-2xl border border-border p-4 w-72"
+          style={{ zIndex: 60, background: "var(--card)", opacity: 1, direction: "rtl" }}
         >
           {/* Month/Year navigation */}
           <div className="flex items-center justify-between mb-3">

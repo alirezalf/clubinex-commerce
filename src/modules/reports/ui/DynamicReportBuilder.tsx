@@ -214,7 +214,7 @@ function TableDropdown({ tables, value, onChange }: { tables: TableDef[]; value:
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 mt-1 w-full bg-background border border-border rounded-xl shadow-xl z-50 overflow-hidden">
+        <div className="absolute top-full left-0 mt-1 w-full bg-background border border-border rounded-xl shadow-xl overflow-hidden" style={{ zIndex: 60 }}>
           {/* Search */}
           <div className="p-2 border-b">
             <div className="relative">
@@ -403,7 +403,7 @@ export function DynamicReportBuilder({ data: allData, tableName, onTableChange }
       {/* ── Controls (no-print) ── */}
       <div className="no-print space-y-4">
         {/* Table Selector (searchable dropdown) */}
-        <div className="clay-card p-4">
+        <div className="clay-card p-4" style={{ position: 'relative', zIndex: 50 }}>
           <div className="flex items-center gap-2 mb-3">
             <span className="text-sm font-semibold">انتخاب جدول</span>
           </div>
