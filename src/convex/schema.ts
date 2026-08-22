@@ -256,6 +256,65 @@ const schema = defineSchema(
     })
       .index("by_product", ["productId"])
       .index("by_viewDate", ["viewDate"]),
+
+    messages: defineTable({
+      chatId: v.string(),
+      senderId: v.id("users"),
+      receiverId: v.id("users"),
+      body: v.string(),
+      attachments: v.optional(v.array(v.string())),
+      isRead: v.boolean(),
+      readAt: v.optional(v.number()),
+      createdAt: v.number(),
+    })
+      .index("by_chatId", ["chatId"])
+      .index("by_sender", ["senderId"])
+      .index("by_receiver", ["receiverId"]),
+
+    auditLogs: defineTable({
+      action: v.string(),
+      entity: v.string(),
+      entityId: v.string(),
+      userId: v.id("users"),
+      details: v.optional(v.string()),
+      ip: v.optional(v.string()),
+      createdAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_entity", ["entity"])
+      .index("by_action", ["action"]),
+
+    bookings: defineTable({
+      userId: v.id("users"),
+      service: v.string(),
+      date: v.number(),
+      time: v.string(),
+      status: v.union(
+        v.literal("pending"),
+        v.literal("confirmed"),
+        v.literal("cancelled"),
+        v.literal("completed")
+      ),
+      notes: v.optional(v.string()),
+      createdAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_date", ["date"])
+      .index("by_status", ["status"]),
+
+    licenses: defineTable({
+      key: v.string(),
+      type: v.union(
+        v.literal("monthly"),
+        v.literal("yearly"),
+        v.literal("permanent")
+      ),
+      expiryDate: v.optional(v.number()),
+      isActive: v.boolean(),
+      features: v.any(),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    }).index("by_key", ["key"]),
   },
   {
     schemaValidation: false,

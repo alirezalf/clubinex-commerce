@@ -10,14 +10,18 @@
 
 import type * as auth from "../auth.js";
 import type * as auth_emailOtp from "../auth/emailOtp.js";
+import type * as bookings from "../bookings.js";
+import type * as brands from "../brands.js";
 import type * as cart from "../cart.js";
 import type * as categories from "../categories.js";
 import type * as discounts from "../discounts.js";
 import type * as http from "../http.js";
+import type * as messages from "../messages.js";
 import type * as notifications from "../notifications.js";
 import type * as orders from "../orders.js";
 import type * as products from "../products.js";
 import type * as roles from "../roles.js";
+import type * as seed from "../seed.js";
 import type * as settings from "../settings.js";
 import type * as shipping from "../shipping.js";
 import type * as tickets from "../tickets.js";
@@ -32,14 +36,18 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   "auth/emailOtp": typeof auth_emailOtp;
+  bookings: typeof bookings;
+  brands: typeof brands;
   cart: typeof cart;
   categories: typeof categories;
   discounts: typeof discounts;
   http: typeof http;
+  messages: typeof messages;
   notifications: typeof notifications;
   orders: typeof orders;
   products: typeof products;
   roles: typeof roles;
+  seed: typeof seed;
   settings: typeof settings;
   shipping: typeof shipping;
   tickets: typeof tickets;

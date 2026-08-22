@@ -7,11 +7,10 @@ import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { ConvexReactClient } from "convex/react";
 import { StrictMode, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes, useLocation, Outlet } from "react-router";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import "./index.css";
 import "./types/global.d.ts";
 
-// Lazy load route components
 const Landing = lazy(() => import("./pages/Landing.tsx"));
 const AuthPage = lazy(() => import("./pages/Auth.tsx"));
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx"));
@@ -26,6 +25,7 @@ const CartPage = lazy(() => import("./modules/cart/pages/CartPage.tsx"));
 const CheckoutPage = lazy(() => import("./modules/cart/pages/CheckoutPage.tsx"));
 const OrderListPage = lazy(() => import("./modules/orders/pages/OrderListPage.tsx"));
 const UserListPage = lazy(() => import("./modules/users/pages/UserListPage.tsx"));
+const UserProfilePage = lazy(() => import("./modules/users/pages/UserProfilePage.tsx"));
 const CategoryListPage = lazy(() => import("./modules/categories/pages/CategoryListPage.tsx"));
 const DiscountListPage = lazy(() => import("./modules/discounts/pages/DiscountListPage.tsx"));
 const TicketListPage = lazy(() => import("./modules/tickets/pages/TicketListPage.tsx"));
@@ -35,37 +35,24 @@ const RoleListPage = lazy(() => import("./modules/roles/pages/RoleListPage.tsx")
 const ShippingListPage = lazy(() => import("./modules/shipping/pages/ShippingListPage.tsx"));
 const ReportsPage = lazy(() => import("./modules/reports/pages/ReportsPage.tsx"));
 const TemplateListPage = lazy(() => import("./modules/templates/pages/TemplateListPage.tsx"));
+const BrandListPage = lazy(() => import("./modules/brands/pages/BrandListPage.tsx"));
+const BookingListPage = lazy(() => import("./modules/bookings/pages/BookingListPage.tsx"));
+const ChatPage = lazy(() => import("./modules/chat/pages/ChatPage.tsx"));
 
 function RouteLoading() {
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="animate-pulse text-muted-foreground">Loading...</div>
-    </div>
-  );
+  return <div className="min-h-screen flex items-center justify-center"><div className="animate-pulse text-muted-foreground">Loading...</div></div>;
 }
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
 
 function RouteSyncer() {
   const location = useLocation();
+  useEffect(() => { window.parent.postMessage({ type: "iframe-route-change", path: location.pathname }, "*"); }, [location.pathname]);
   useEffect(() => {
-    window.parent.postMessage(
-      { type: "iframe-route-change", path: location.pathname },
-      "*"
-    );
-  }, [location.pathname]);
-
-  useEffect(() => {
-    function handleMessage(event: MessageEvent) {
-      if (event.data?.type === "navigate") {
-        if (event.data.direction === "back") window.history.back();
-        if (event.data.direction === "forward") window.history.forward();
-      }
-    }
+    function handleMessage(event: MessageEvent) { if (event.data?.type === "navigate") { if (event.data.direction === "back") window.history.back(); if (event.data.direction === "forward") window.history.forward(); } }
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
   }, []);
-
   return null;
 }
 
@@ -78,40 +65,33 @@ createRoot(document.getElementById("root")!).render(
           <RouteSyncer />
           <Suspense fallback={<RouteLoading />}>
             <Routes>
-              {/* Public Routes */}
               <Route path="/" element={<Landing />} />
               <Route path="/auth" element={<AuthPage redirectAfterAuth="/dashboard" />} />
               <Route path="/products" element={<StoreProductsPage />} />
               <Route path="/products/:slug" element={<StoreProductDetailPage />} />
-
-              {/* Dashboard with Admin Layout */}
-              <Route
-                path="/dashboard"
-                element={
-                  <RequireAuth>
-                    <AdminLayout />
-                  </RequireAuth>
-                }
-              >
+              <Route path="/dashboard" element={<RequireAuth><AdminLayout /></RequireAuth>}>
                 <Route index element={<Dashboard />} />
                 <Route path="products" element={<ProductListPage />} />
                 <Route path="products/new" element={<ProductFormPage />} />
                 <Route path="products/:slug" element={<ProductDetailPage />} />
                 <Route path="categories" element={<CategoryListPage />} />
+                <Route path="brands" element={<BrandListPage />} />
                 <Route path="orders" element={<OrderListPage />} />
                 <Route path="cart" element={<CartPage />} />
                 <Route path="checkout" element={<CheckoutPage />} />
+                <Route path="bookings" element={<BookingListPage />} />
                 <Route path="users" element={<UserListPage />} />
+                <Route path="profile" element={<UserProfilePage />} />
                 <Route path="discounts" element={<DiscountListPage />} />
                 <Route path="shipping" element={<ShippingListPage />} />
                 <Route path="tickets" element={<TicketListPage />} />
+                <Route path="chat" element={<ChatPage />} />
                 <Route path="notifications" element={<NotificationListPage />} />
                 <Route path="reports" element={<ReportsPage />} />
                 <Route path="roles" element={<RoleListPage />} />
                 <Route path="templates" element={<TemplateListPage />} />
                 <Route path="settings" element={<SettingsPage />} />
               </Route>
-
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

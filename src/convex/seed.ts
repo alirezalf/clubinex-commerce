@@ -1,0 +1,131 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
+import { mutation } from "./_generated/server";
+
+export const seedAll = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin") throw new Error("Only admins can seed data");
+
+    const now = Date.now();
+    const day = 86400000;
+
+    // ── Categories ──
+    const catPhones = await ctx.db.insert("categories", { name: "موبایل و تبلت", slug: "mobile", description: "گوشی موبایل و تبلت", level: 0, order: 0, isActive: true });
+    const catLaptop = await ctx.db.insert("categories", { name: "لپتاپ و کامپیوتر", slug: "laptop", description: "لپتاپ و کامپیوتر", level: 0, order: 1, isActive: true });
+    const catClothes = await ctx.db.insert("categories", { name: "پوشاک", slug: "clothes", description: "لباس و پوشاک مردانه و زنانه", level: 0, order: 2, isActive: true });
+    const catHome = await ctx.db.insert("categories", { name: "خانه و آشپزخانه", slug: "home", description: "لوازم خانگی", level: 0, order: 3, isActive: true });
+    const catPhoneAcc = await ctx.db.insert("categories", { name: "لوازم جانبی موبایل", slug: "phone-accessories", description: "قاب، شارژر و لوازم جانبی", level: 1, order: 0, isActive: true, parentId: catPhones });
+    const catSubLaptop = await ctx.db.insert("categories", { name: "لپتاپ گیمینگ", slug: "gaming-laptop", description: "لپتاپ‌های مخصوص بازی", level: 1, order: 0, isActive: true, parentId: catLaptop });
+
+    // ── Brands ──
+    const brandSamsung = await ctx.db.insert("brands", { name: "Samsung", slug: "samsung", description: "برند کره‌ای", isActive: true, createdAt: now });
+    const brandApple = await ctx.db.insert("brands", { name: "Apple", slug: "apple", description: "برند آمریکایی", isActive: true, createdAt: now });
+    const brandNike = await ctx.db.insert("brands", { name: "Nike", slug: "nike", description: "برند ورزشی", isActive: true, createdAt: now });
+    const brandDell = await ctx.db.insert("brands", { name: "Dell", slug: "dell", description: "برند آمریکایی", isActive: true, createdAt: now });
+    const brandXiaomi = await ctx.db.insert("brands", { name: "Xiaomi", slug: "xiaomi", description: "برند چینی", isActive: true, createdAt: now });
+
+    // ── Products ──
+    const products = [
+      { name: "Samsung Galaxy S24 Ultra", slug: "samsung-galaxy-s24-ultra", description: "گوشی پرچم‌دار سامسونگ با دوربین ۲۰۰ مگاپیکسلی، نمایشگر Dynamic AMOLED 2X و قلم S Pen. پردازنده Snapdragon 8 Gen 3 و باتری ۵۰۰۰ میلی‌آمپری.", shortDescription: "گوشی پرچم‌دار سامسونگ", price: 75000000, salePrice: 68000000, stock: 25, stockAlert: 5, images: [], categoryId: catPhoneAcc, tags: ["گوشی", "سامسونگ", "پرچم‌دار"], brand: "Samsung", isFeatured: true, isActive: true, views: 1240, rating: 4.5, reviewCount: 32 },
+      { name: "iPhone 15 Pro Max", slug: "iphone-15-pro-max", description: "جدیدترین گوشی اپل با تراشه A17 Pro، بدنه تیتانیومی و دوربین پیشرفته. پشتیبانی از USB-C و Dynamic Island.", shortDescription: "جدیدترین آیفون اپل", price: 89000000, stock: 15, stockAlert: 3, images: [], categoryId: catPhoneAcc, tags: ["گوشی", "اپل", "آیفون"], brand: "Apple", isFeatured: true, isActive: true, views: 2100, rating: 4.8, reviewCount: 56 },
+      { name: "Xiaomi 14 Pro", slug: "xiaomi-14-pro", description: "گوشی شیائومی با دوربین Hasselblad، نمایشگر LTPO AMOLED و شارژ سریع ۱۲۰ وات. ارزش خرید بالا.", shortDescription: "گوشی شیائومی با دوربین عالی", price: 32000000, salePrice: 28000000, stock: 40, stockAlert: 10, images: [], categoryId: catPhoneAcc, tags: ["گوشی", "شیائومی"], brand: "Xiaomi", isFeatured: false, isActive: true, views: 870, rating: 4.3, reviewCount: 18 },
+      { name: "Dell XPS 15", slug: "dell-xps-15", description: "لپتاپ ۱۵ اینچی Dell با نمایشگر OLED InfinityEdge، پردازنده Intel Core i7 نسل ۱۴ و ۱۶ گیگابایت رم. مناسب کار و طراحی.", shortDescription: "لپتاپ ۱۵ اینچی حرفه‌ای", price: 65000000, salePrice: 58000000, stock: 10, stockAlert: 2, images: [], categoryId: catLaptop, tags: ["لپتاپ", "دل"], brand: "Dell", isFeatured: true, isActive: true, views: 650, rating: 4.6, reviewCount: 12 },
+      { name: "MacBook Air M3", slug: "macbook-air-m3", description: "لپتاپ سبک و قدرتمند اپل با تراشه M3، ۱۵ اینچ نمایشگر Liquid Retina و ۱۸ ساعت عمر باتری.", shortDescription: "لپتاپ سبک اپل", price: 72000000, stock: 8, stockAlert: 2, images: [], categoryId: catLaptop, tags: ["لپتاپ", "اپل", "مک"], brand: "Apple", isFeatured: true, isActive: true, views: 1580, rating: 4.9, reviewCount: 44 },
+      { name: "Nike Air Max 270", slug: "nike-air-max-270", description: "کفش ورزشی نایک با فناوری Air Max و زیره راحت. مناسب پیاده‌روی و ورزش روزمره.", shortDescription: "کفش ورزشی نایک", price: 4500000, salePrice: 3800000, stock: 50, stockAlert: 10, images: [], categoryId: catClothes, tags: ["کفش", "نایک", "ورزشی"], brand: "Nike", isFeatured: false, isActive: true, views: 920, rating: 4.2, reviewCount: 28 },
+      { name: "هودی مردانه کلاسیک", slug: "mens-classic-hoodie", description: "هودی مردانه با پارچه نرم و گرم، مناسب فصل پاییز و زمستان. رنگ‌بندی متنوع.", shortDescription: "هودی مردانه گرم و راحت", price: 1200000, stock: 100, stockAlert: 20, images: [], categoryId: catClothes, tags: ["هودی", "مردانه"], isFeatured: false, isActive: true, views: 340, rating: 4.0, reviewCount: 8 },
+      { name: "قاب گوشی چرمی", slug: "leather-phone-case", description: "قاب چرمی اصل برای آیفون ۱۵ پرو. محافظت کامل از گوشی با ظاهر شیک و حرفه‌ای.", shortDescription: "قاب چرمی آیفون", price: 450000, salePrice: 350000, stock: 200, stockAlert: 30, images: [], categoryId: catPhoneAcc, tags: ["قاب", "چرمی", "آیفون"], isFeatured: false, isActive: true, views: 560, rating: 4.1, reviewCount: 15 },
+      { name: "ظرف پخت و پز ۵ تکه", slug: "cooking-set-5pc", description: "ست ظروف پخت و پز با کیفیت بالا شامل ماهیتابه، قابلمه و درب. مناسب انواع اجاق‌ها.", shortDescription: "ست ۵ تکه آشپزخانه", price: 2800000, salePrice: 2400000, stock: 30, stockAlert: 5, images: [], categoryId: catHome, tags: ["آشپزخانه", "ظروف"], isFeatured: false, isActive: true, views: 210, rating: 4.4, reviewCount: 6 },
+      { name: "ASUS ROG Strix G16", slug: "asus-rog-strix-g16", description: "لپتاپ گیمینگ ASUS با پردازنده Intel i9، کارت گرافیک RTX 4070، نمایشگر ۱۶ اینچی ۱۶۵ هرتز.", shortDescription: "لپتاپ گیمینگ قدرتمند", price: 95000000, salePrice: 88000000, stock: 5, stockAlert: 1, images: [], categoryId: catSubLaptop, tags: ["گیمینگ", "ایسوس"], isFeatured: true, isActive: true, views: 780, rating: 4.7, reviewCount: 22 },
+    ];
+
+    const productIds: any[] = [];
+    for (const p of products) {
+      const pid = await ctx.db.insert("products", { ...p, views: p.views ?? 0, createdAt: now - Math.floor(Math.random() * 30) * day, updatedAt: now });
+      productIds.push(pid);
+    }
+
+    // ── Shipping Methods ──
+    const shipPost = await ctx.db.insert("shippingMethods", { name: "Post", nameFa: "پست پیشتاز", type: "post", cost: 45000, freeShippingMinAmount: 5000000, isActive: true, createdAt: now });
+    const shipCourier = await ctx.db.insert("shippingMethods", { name: "Courier", nameFa: "پیک موتوری", type: "courier", cost: 85000, isActive: true, createdAt: now });
+    const shipPickup = await ctx.db.insert("shippingMethods", { name: "Pickup", nameFa: "دریافت حضوری", type: "pickup", cost: 0, isActive: true, createdAt: now });
+
+    // ── Discounts ──
+    await ctx.db.insert("discounts", { code: "WELCOME10", type: "percentage", value: 10, minOrderAmount: 1000000, startDate: now, endDate: now + 90 * day, usedCount: 0, isActive: true, createdAt: now });
+    await ctx.db.insert("discounts", { code: "FLAT500K", type: "fixed", value: 500000, minOrderAmount: 5000000, startDate: now, endDate: now + 60 * day, usageLimit: 100, usedCount: 12, isActive: true, createdAt: now });
+    await ctx.db.insert("discounts", { code: "SUMMER25", type: "percentage", value: 25, maxDiscount: 2000000, startDate: now, endDate: now + 30 * day, usageLimit: 50, usedCount: 35, isActive: true, createdAt: now });
+
+    // ── Roles ──
+    const existingRoles = await ctx.db.query("roles").collect();
+    if (existingRoles.length === 0) {
+      await ctx.db.insert("roles", { name: "admin", nameFa: "مدیر ارشد", permissions: ["*"], isSystem: true, isActive: true, createdAt: now, updatedAt: now });
+      await ctx.db.insert("roles", { name: "manager", nameFa: "مدیر فروشگاه", permissions: ["products.view", "products.create", "products.edit", "orders.view", "orders.edit", "users.view", "reports.view"], isSystem: true, isActive: true, createdAt: now, updatedAt: now });
+      await ctx.db.insert("roles", { name: "operator", nameFa: "اپراتور", permissions: ["orders.view", "tickets.view", "tickets.reply", "users.view"], isSystem: false, isActive: true, createdAt: now, updatedAt: now });
+      await ctx.db.insert("roles", { name: "user", nameFa: "کاربر", permissions: ["products.view"], isSystem: true, isActive: true, createdAt: now, updatedAt: now });
+    }
+
+    // ── Settings ──
+    const settingsData: [string, any, string][] = [
+      ["siteName", "Clubinex Commerce", "general"],
+      ["siteDescription", "فروشگاه آنلاین هوشمند", "general"],
+      ["sitePhone", "۰۲۱-۱۲۳۴۵۶۷۸", "general"],
+      ["siteEmail", "support@clubinex.com", "general"],
+      ["siteAddress", "تهران، خیابان ولیعصر، پلاک ۱۲۳", "general"],
+      ["seoTitle", "Clubinex Commerce — فروشگاه آنلاین", "seo"],
+      ["seoDescription", "فروشگاه اینترنتی Clubinex با بهترین قیمت‌ها و ارسال سریع", "seo"],
+      ["seoKeywords", "فروشگاه, آنلاین, خرید, تخفیف, Clubinex", "seo"],
+      ["instagram", "https://instagram.com/clubinex", "social"],
+      ["telegram", "https://t.me/clubinex", "social"],
+      ["whatsapp", "۰۹۱۲۱۲۳۴۵۶۷", "social"],
+      ["captchaEnabled", false, "captcha"],
+    ];
+    for (const [key, value, category] of settingsData) {
+      const existing = await ctx.db.query("settings").withIndex("by_key", (q) => q.eq("key", key)).first();
+      if (!existing) {
+        await ctx.db.insert("settings", { key, value, category, isPublic: true, updatedAt: now });
+      }
+    }
+
+    // ── Notifications ──
+    const notifTitles = [
+      { title: "خوش آمدید!", message: "به Clubinex Commerce خوش آمدید. از خرید خود لذت ببرید.", type: "system" },
+      { title: "سفارش ثبت شد", message: "سفارش شما با موفقیت ثبت و در حال پردازش است.", type: "order" },
+      { title: "پرداخت موفق", message: "پرداخت سفارش ORD25080001 با موفقیت انجام شد.", type: "payment" },
+      { title: "تخفیف ویژه", message: "کد تخفیف WELCOME10 برای شما فعال شد — ۱۰٪ تخفیف روی اولین خرید!", type: "product" },
+      { title: "موجود شدن محصول", message: "محصول مورد نظر شما مجدداً موجود شد.", type: "inventory" },
+    ];
+    for (let i = 0; i < notifTitles.length; i++) {
+      await ctx.db.insert("notifications", { userId, ...notifTitles[i], isRead: i > 2, createdAt: now - i * 2 * 3600000 });
+    }
+
+    // ── Tickets ──
+    const ticketId = await ctx.db.insert("tickets", { userId, subject: "سؤال درباره زمان ارسال سفارش", message: "سلام، می‌خواستم بدانم سفارش من چه زمانی ارسال می‌شود. شماره سفارش: ORD25080001", category: "general", priority: "medium", status: "open", createdAt: now - day, updatedAt: now - day });
+    await ctx.db.insert("ticketReplies", { ticketId, userId, message: "با سلام و احترام. سفارش شما تا ۲۴ ساعت آینده ارسال خواهد شد.", createdAt: now - 12 * 3600000 });
+
+    // ── Bookings ──
+    await ctx.db.insert("bookings", { userId, service: "مشاوره خرید تلفنی", date: now + 2 * day, time: "10:00", status: "confirmed", notes: "مشاوره درباره انتخاب لپتاپ", createdAt: now });
+    await ctx.db.insert("bookings", { userId, service: "خدمات پس از فروش", date: now + 5 * day, time: "14:30", status: "pending", createdAt: now });
+
+    // ── Audit Logs ──
+    await ctx.db.insert("auditLogs", { action: "login", entity: "user", entityId: userId, userId, details: "ورود موفق", createdAt: now });
+    await ctx.db.insert("auditLogs", { action: "create", entity: "product", entityId: productIds[0], userId, details: "ایجاد محصول Samsung Galaxy S24 Ultra", createdAt: now - 3600000 });
+
+    // ── Licenses ──
+    const existingLicense = await ctx.db.query("licenses").first();
+    if (!existingLicense) {
+      await ctx.db.insert("licenses", { key: "CLUBINEX-PRO-2026", type: "permanent", isActive: true, features: { products: true, orders: true, tickets: true, chat: true, reports: true, emailTemplates: true, bookings: true, brands: true, settings: true, discounts: true, shipping: true, roles: true }, createdAt: now, updatedAt: now });
+    }
+
+    return { success: true, productsCreated: products.length };
+  },
+});
+
+export const isSeeded = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const products = await ctx.db.query("products").collect();
+    return products.length > 0;
+  },
+});
