@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Star, ArrowLeft, Zap, Shield, Truck, Headphones, Clock, Flame, TrendingUp, Gift, ChevronLeft } from "lucide-react";
+import { Star, ArrowLeft, Zap, Shield, Truck, Headphones, Clock, Flame, TrendingUp, Gift, ChevronLeft, ShoppingCart } from "lucide-react";
 
 function ProductCard({ product, compact }: { product: any; compact?: boolean }) {
   const hasDiscount = product.salePrice && product.salePrice < product.price;
@@ -364,6 +364,9 @@ function Navbar() {
         <div className="flex items-center gap-3">
           <Link to="/products" className="text-sm font-medium text-gray-600 hover:text-primary transition-colors hidden sm:block">
             فروشگاه
+          </Link>
+          <Link to="/dashboard/cart" className="flex items-center gap-1.5 text-gray-600 hover:text-primary transition-colors p-2 rounded-xl hover:bg-gray-100">
+            <ShoppingCart className="h-5 w-5" />
           </Link>
           <Link to="/auth" className="rounded-xl bg-primary text-white px-5 py-2.5 text-sm font-bold hover:bg-primary/90 transition-colors shadow-sm">
             ورود / ثبت‌نام

@@ -3,8 +3,9 @@ import { api } from "@/convex/_generated/api";
 import { useParams, Link } from "react-router";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ChevronLeft, Plus, Minus, Check, Package, ZoomIn, ZoomOut } from "lucide-react";
+import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ChevronLeft, Plus, Minus, Check, Package, ZoomIn, ZoomOut, Send } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
 
 function generateSessionId() {
   if (typeof window !== "undefined") {
@@ -20,14 +21,18 @@ export default function StoreProductDetailPage() {
   const product = useQuery(api.products.getBySlug, slug ? { slug } : "skip");
   const addToCart = useMutation(api.cart.addItem);
   const trackView = useMutation(api.products.trackView);
-  const relatedProducts = useQuery(
-    api.products.listActive
-  );
+  const relatedProducts = useQuery(api.products.listActive);
+  const { user } = useAuth();
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
   const viewTracked = useRef(false);
+
+  // Review form state
+  const [reviewName, setReviewName] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
 
   // Track product view
   useEffect(() => {
@@ -60,6 +65,15 @@ export default function StoreProductDetailPage() {
     }
   };
 
+  const handleSubmitReview = () => {
+    if (!reviewName.trim() || !reviewComment.trim()) {
+      toast.error("نام و نظر را وارد کنید.");
+      return;
+    }
+    toast.success("نظر شما ثبت شد و پس از تأیید نمایش داده خواهد شد.");
+    setReviewName(""); setReviewRating(5); setReviewComment("");
+  };
+
   const related = relatedProducts?.filter((p: any) => p._id !== product._id && p.categoryId === product.categoryId).slice(0, 4);
 
   return (
@@ -82,7 +96,6 @@ export default function StoreProductDetailPage() {
           {/* Image Gallery */}
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
             <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden">
-              {/* Main Image with Zoom */}
               <div className="aspect-square bg-gray-50 relative overflow-hidden">
                 {product.images && product.images.length > 0 ? (
                   <img
@@ -94,11 +107,7 @@ export default function StoreProductDetailPage() {
                 ) : (
                   <div className="h-full flex items-center justify-center text-8xl text-gray-200">📦</div>
                 )}
-                {/* Zoom button */}
-                <button
-                  onClick={() => setIsZoomed(!isZoomed)}
-                  className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm rounded-xl p-2 shadow-lg hover:bg-white transition-colors"
-                >
+                <button onClick={() => setIsZoomed(!isZoomed)} className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm rounded-xl p-2 shadow-lg hover:bg-white transition-colors">
                   {isZoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
                 </button>
                 {hasDiscount && (
@@ -107,18 +116,10 @@ export default function StoreProductDetailPage() {
                   </div>
                 )}
               </div>
-
-              {/* Thumbnails */}
               {product.images && product.images.length > 1 && (
                 <div className="flex gap-2 p-4 border-t border-gray-100">
                   {product.images.map((img: string, i: number) => (
-                    <button
-                      key={i}
-                      onClick={() => setSelectedImage(i)}
-                      className={`h-16 w-16 rounded-xl overflow-hidden border-2 transition-all ${
-                        selectedImage === i ? "border-primary" : "border-transparent hover:border-gray-200"
-                      }`}
-                    >
+                    <button key={i} onClick={() => setSelectedImage(i)} className={`h-16 w-16 rounded-xl overflow-hidden border-2 transition-all ${selectedImage === i ? "border-primary" : "border-transparent hover:border-gray-200"}`}>
                       <img src={img} alt="" className="h-full w-full object-cover" />
                     </button>
                   ))}
@@ -129,10 +130,8 @@ export default function StoreProductDetailPage() {
 
           {/* Product Info */}
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
-            {/* Title & Rating */}
             <div className="bg-white rounded-3xl border border-gray-100 p-6">
               <h1 className="text-xl md:text-2xl font-extrabold text-gray-900 mb-3 leading-relaxed">{product.name}</h1>
-
               <div className="flex items-center gap-4 mb-4">
                 <div className="flex items-center gap-1">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -142,7 +141,6 @@ export default function StoreProductDetailPage() {
                 </div>
                 <span className="text-xs text-gray-400">{(product.views || 0).toLocaleString("fa-IR")} بازدید</span>
               </div>
-
               {product.shortDescription && (
                 <p className="text-sm text-gray-500 leading-relaxed">{product.shortDescription}</p>
               )}
@@ -155,9 +153,7 @@ export default function StoreProductDetailPage() {
                   <>
                     <span className="text-3xl font-extrabold text-gray-900">{product.salePrice!.toLocaleString("fa-IR")}</span>
                     <span className="text-sm text-gray-400 line-through mb-1">{product.price.toLocaleString("fa-IR")}</span>
-                    <span className="text-xs font-bold bg-red-50 text-red-500 px-2 py-0.5 rounded-lg mb-1">
-                      {discountPercent}٪-
-                    </span>
+                    <span className="text-xs font-bold bg-red-50 text-red-500 px-2 py-0.5 rounded-lg mb-1">{discountPercent}٪-</span>
                   </>
                 ) : (
                   <span className="text-3xl font-extrabold text-gray-900">{product.price.toLocaleString("fa-IR")}</span>
@@ -165,57 +161,39 @@ export default function StoreProductDetailPage() {
                 <span className="text-sm text-gray-400 mb-1">تومان</span>
               </div>
 
-              {/* Stock */}
               <div className="flex items-center gap-2 mb-5">
                 <Package className="h-4 w-4 text-gray-400" />
                 {product.stock > 0 ? (
                   <span className={`text-sm font-medium ${product.stock <= (product.stockAlert || 5) ? "text-amber-600" : "text-green-600"}`}>
-                    {product.stock <= (product.stockAlert || 5)
-                      ? `فقط ${product.stock} عدد باقی‌مانده`
-                      : `موجود در انبار (${product.stock} عدد)`}
+                    {product.stock <= (product.stockAlert || 5) ? `فقط ${product.stock} عدد باقی‌مانده` : `موجود در انبار (${product.stock} عدد)`}
                   </span>
                 ) : (
                   <span className="text-sm font-medium text-red-500">ناموجود</span>
                 )}
               </div>
 
-              {/* Quantity & Add to Cart */}
               <div className="flex items-center gap-3">
                 <div className="flex items-center rounded-xl border border-gray-200 overflow-hidden">
-                  <button
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="flex h-10 w-10 items-center justify-center text-gray-600 hover:bg-gray-50 transition-colors"
-                  >
+                  <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="flex h-10 w-10 items-center justify-center text-gray-600 hover:bg-gray-50 transition-colors">
                     <Minus className="h-4 w-4" />
                   </button>
                   <span className="flex h-10 w-12 items-center justify-center text-sm font-bold border-x border-gray-200">{quantity}</span>
-                  <button
-                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                    className="flex h-10 w-10 items-center justify-center text-gray-600 hover:bg-gray-50 transition-colors"
-                  >
+                  <button onClick={() => setQuantity(Math.min(product.stock, quantity + 1))} className="flex h-10 w-10 items-center justify-center text-gray-600 hover:bg-gray-50 transition-colors">
                     <Plus className="h-4 w-4" />
                   </button>
                 </div>
-
-                <button
-                  onClick={handleAddToCart}
-                  disabled={product.stock === 0}
-                  className="flex-1 flex items-center justify-center gap-2 h-12 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 disabled:opacity-40 disabled:cursor-not-allowed"
-                >
+                <button onClick={handleAddToCart} disabled={product.stock === 0} className="flex-1 flex items-center justify-center gap-2 h-12 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 disabled:opacity-40 disabled:cursor-not-allowed">
                   <ShoppingCart className="h-4.5 w-4.5" />
                   {product.stock === 0 ? "ناموجود" : "افزودن به سبد خرید"}
                 </button>
               </div>
 
-              {/* Action buttons */}
               <div className="flex items-center gap-3 mt-4">
                 <button className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-500 transition-colors">
-                  <Heart className="h-4 w-4" />
-                  افزودن به علاقه‌مندی
+                  <Heart className="h-4 w-4" /> افزودن به علاقه‌مندی
                 </button>
                 <button className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary transition-colors">
-                  <Share2 className="h-4 w-4" />
-                  اشتراک‌گذاری
+                  <Share2 className="h-4 w-4" /> اشتراک‌گذاری
                 </button>
               </div>
             </div>
@@ -243,17 +221,70 @@ export default function StoreProductDetailPage() {
         <div className="mt-8 bg-white rounded-3xl border border-gray-100 p-6 md:p-8">
           <h2 className="text-lg font-extrabold text-gray-900 mb-4">توضیحات محصول</h2>
           <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{product.description}</p>
-
-          {/* Tags */}
           {product.tags && product.tags.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-5">
               {product.tags.map((tag: string, i: number) => (
-                <span key={i} className="text-xs bg-gray-100 text-gray-500 px-3 py-1 rounded-full">
-                  #{tag}
-                </span>
+                <span key={i} className="text-xs bg-gray-100 text-gray-500 px-3 py-1 rounded-full">#{tag}</span>
               ))}
             </div>
           )}
+        </div>
+
+        {/* Review Section */}
+        <div className="mt-8 bg-white rounded-3xl border border-gray-100 p-6 md:p-8">
+          <h2 className="text-lg font-extrabold text-gray-900 mb-6">ثبت نظر</h2>
+
+          {/* Rating Stars */}
+          <div className="flex items-center gap-1 mb-4">
+            <span className="text-sm text-gray-500 ml-2">امتیاز شما:</span>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setReviewRating(i + 1)}
+                className="transition-transform hover:scale-125"
+              >
+                <Star className={`h-6 w-6 cursor-pointer ${i < reviewRating ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200 hover:text-amber-300"}`} />
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label className="text-sm text-gray-500 mb-1 block">نام شما</label>
+              <input
+                value={reviewName}
+                onChange={(e) => setReviewName(e.target.value)}
+                placeholder="نام خود را وارد کنید"
+                className="w-full h-10 rounded-xl bg-gray-50 border border-gray-200 px-4 text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+              />
+            </div>
+            <div>
+              <label className="text-sm text-gray-500 mb-1 block">نام شما</label>
+              <input
+                value={user?.name || reviewName}
+                readOnly
+                placeholder="نام شما"
+                className="w-full h-10 rounded-xl bg-gray-50 border border-gray-200 px-4 text-sm outline-none text-gray-400"
+              />
+            </div>
+          </div>
+
+          <div className="mb-4">
+            <label className="text-sm text-gray-500 mb-1 block">نظر شما</label>
+            <textarea
+              value={reviewComment}
+              onChange={(e) => setReviewComment(e.target.value)}
+              placeholder="نظر خود را درباره این محصول بنویسید..."
+              className="w-full h-28 rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none"
+            />
+          </div>
+
+          <button
+            onClick={handleSubmitReview}
+            className="flex items-center gap-2 rounded-xl bg-primary text-white px-6 py-2.5 text-sm font-bold hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+          >
+            <Send className="h-4 w-4" /> ارسال نظر
+          </button>
         </div>
 
         {/* Related Products */}

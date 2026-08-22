@@ -1,25 +1,51 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
-import { Plus, Tag, Trash2 } from "lucide-react";
+import { Plus, Tag, Trash2, Edit3 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 export default function BrandListPage() {
   const brands = useQuery(api.brands.list);
   const createBrand = useMutation(api.brands.create);
+  const updateBrand = useMutation(api.brands.update);
   const removeBrand = useMutation(api.brands.remove);
   const [showForm, setShowForm] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
 
-  const handleCreate = async () => {
+  const resetForm = () => { setName(""); setDescription(""); setEditId(null); };
+
+  const handleSave = async () => {
     if (!name) { toast.error("نام برند را وارد کنید."); return; }
     try {
-      await createBrand({ name, description: description || undefined });
-      toast.success("برند جدید ایجاد شد.");
-      setShowForm(false); setName(""); setDescription("");
-    } catch { toast.error("خطا در ایجاد برند."); }
+      if (editId) {
+        await updateBrand({ brandId: editId as any, name, description: description || undefined });
+        toast.success("برند بروزرسانی شد.");
+      } else {
+        await createBrand({ name, description: description || undefined });
+        toast.success("برند جدید ایجاد شد.");
+      }
+      setShowForm(false); resetForm();
+    } catch { toast.error("خطا در ذخیره‌سازی."); }
+  };
+
+  const handleEdit = (b: any) => {
+    setEditId(b._id);
+    setName(b.name);
+    setDescription(b.description || "");
+    setShowForm(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("آیا از حذف این برند مطمئن هستید؟")) return;
+    try {
+      await removeBrand({ brandId: id as any });
+      toast.success("برند حذف شد.");
+    } catch (error: any) {
+      toast.error(error.message || "خطا در حذف.");
+    }
   };
 
   return (
@@ -29,19 +55,25 @@ export default function BrandListPage() {
           <h1 className="text-2xl font-bold tracking-tight">برندها و تولیدکنندگان</h1>
           <p className="text-sm text-muted-foreground mt-0.5">مدیریت برندهای محصولات فروشگاه</p>
         </div>
-        <button onClick={() => setShowForm(!showForm)} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
-          <Plus className="h-4 w-4" /> برند جدید
+        <button onClick={() => { resetForm(); setShowForm(!showForm); }} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
+          <Plus className="h-4 w-4" /> {editId ? "ویرایش" : "برند جدید"}
         </button>
       </div>
       {showForm && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="clay-card p-6 space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام برند" className="clay-input p-3 text-sm outline-none" />
-            <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="توضیحات (اختیاری)" className="clay-input p-3 text-sm outline-none" />
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">نام برند *</label>
+              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام برند" className="clay-input p-3 text-sm outline-none" />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">توضیحات</label>
+              <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="توضیحات (اختیاری)" className="clay-input p-3 text-sm outline-none" />
+            </div>
           </div>
           <div className="flex gap-2">
-            <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ذخیره</button>
-            <button onClick={() => setShowForm(false)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
+            <button onClick={handleSave} className="clay-button px-6 py-2 text-sm font-semibold">{editId ? "بروزرسانی" : "ذخیره"}</button>
+            <button onClick={() => { setShowForm(false); resetForm(); }} className="clay-surface px-6 py-2 text-sm font-medium hover:bg-muted transition-colors">انصراف</button>
           </div>
         </motion.div>
       )}
@@ -58,9 +90,14 @@ export default function BrandListPage() {
                   <p className="text-[11px] text-muted-foreground">{b.description || "بدون توضیحات"}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <span className={`clay-badge px-3 py-1 text-[11px] font-medium ${b.isActive ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>{b.isActive ? "فعال" : "غیرفعال"}</span>
-                <button onClick={() => { removeBrand({ brandId: b._id }); toast.success("برند حذف شد."); }} className="text-rose-500 hover:text-rose-700"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => handleEdit(b)} className="clay-icon flex h-8 w-8 items-center justify-center rounded-lg bg-muted hover:bg-accent transition-colors">
+                  <Edit3 className="h-3.5 w-3.5" />
+                </button>
+                <button onClick={() => handleDelete(b._id)} className="clay-icon flex h-8 w-8 items-center justify-center rounded-lg bg-destructive/10 hover:bg-destructive/20 text-destructive transition-colors">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
               </div>
             </motion.div>
           ))}
