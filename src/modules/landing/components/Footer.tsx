@@ -1,26 +1,63 @@
-import { Store, Mail, Phone, MapPin } from "lucide-react";
+import { Store, Mail, Phone, MapPin, Send, ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
+import { useState } from "react";
 
 export function LandingFooter() {
+  const [email, setEmail] = useState("");
+
   return (
-    <footer className="bg-muted/50 border-t py-12 px-4">
-      <div className="mx-auto max-w-6xl">
-        <div className="grid gap-8 md:grid-cols-4">
-          {/* Brand */}
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <Store className="h-5 w-5 text-primary" />
-              <span className="text-base font-bold tracking-tight">Clubinex Commerce</span>
+    <footer className="bg-gray-900 text-gray-300">
+      {/* Newsletter */}
+      <div className="border-b border-gray-800">
+        <div className="mx-auto max-w-7xl px-4 py-10">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+              <h3 className="text-lg font-extrabold text-white mb-1">خبرنامه Clubinex</h3>
+              <p className="text-sm text-gray-400">از تخفیف‌ها و محصولات جدید باخبر شوید.</p>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <div className="flex items-center gap-2 w-full md:w-auto">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="ایمیل خود را وارد کنید..."
+                className="flex-1 md:w-72 h-11 rounded-xl bg-gray-800 border border-gray-700 px-4 text-sm text-white placeholder-gray-500 outline-none focus:border-primary transition-colors"
+              />
+              <button className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white hover:bg-primary/90 transition-colors">
+                <Send className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main footer */}
+      <div className="mx-auto max-w-7xl px-4 py-10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          {/* Brand */}
+          <div className="col-span-2 md:col-span-1">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="flex h-9 w-9 items-center justify-center bg-primary rounded-xl text-white text-sm font-bold">
+                Cx
+              </div>
+              <span className="text-lg font-extrabold text-white tracking-tight">Clubinex</span>
+            </div>
+            <p className="text-sm text-gray-400 leading-relaxed mb-4">
               فروشگاه آنلاین هوشمند؛ خریدی ساده، سریع و لذت‌بخش برای همه.
             </p>
+            <div className="flex items-center gap-3">
+              {["Instagram", "Telegram", "Twitter"].map((s) => (
+                <a key={s} href="#" className="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-800 text-gray-400 hover:bg-primary hover:text-white transition-colors text-xs font-bold">
+                  {s[0]}
+                </a>
+              ))}
+            </div>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="font-semibold text-sm mb-4">دسترسی سریع</h3>
-            <ul className="space-y-2.5 text-sm text-muted-foreground">
+            <h3 className="font-bold text-sm text-white mb-4">دسترسی سریع</h3>
+            <ul className="space-y-3 text-sm">
               <li><Link to="/products" className="hover:text-primary transition-colors">فروشگاه</Link></li>
               <li><Link to="/auth" className="hover:text-primary transition-colors">ورود / ثبت‌نام</Link></li>
               <li><Link to="/dashboard" className="hover:text-primary transition-colors">پنل کاربری</Link></li>
@@ -29,37 +66,41 @@ export function LandingFooter() {
 
           {/* Policies */}
           <div>
-            <h3 className="font-semibold text-sm mb-4">قانونی و پشتیبانی</h3>
-            <ul className="space-y-2.5 text-sm text-muted-foreground">
-              <li>شرایط استفاده</li>
-              <li>حریم خصوصی</li>
-              <li>شرایط مرجوعی کالا</li>
-              <li>سؤالات متداول</li>
+            <h3 className="font-bold text-sm text-white mb-4">قانونی و پشتیبانی</h3>
+            <ul className="space-y-3 text-sm">
+              <li><a href="#" className="hover:text-primary transition-colors">شرایط استفاده</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">حریم خصوصی</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">شرایط مرجوعی کالا</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">سؤالات متداول</a></li>
             </ul>
           </div>
 
           {/* Contact */}
           <div>
-            <h3 className="font-semibold text-sm mb-4">تماس با ما</h3>
-            <ul className="space-y-3 text-sm text-muted-foreground">
+            <h3 className="font-bold text-sm text-white mb-4">تماس با ما</h3>
+            <ul className="space-y-3 text-sm">
               <li className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 shrink-0" /> ۰۲۱-۱۲۳۴۵۶۷۸
+                <Phone className="h-3.5 w-3.5 text-primary shrink-0" /> ۰۲۱-۱۲۳۴۵۶۷۸
               </li>
               <li className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 shrink-0" /> support@clubinex.com
+                <Mail className="h-3.5 w-3.5 text-primary shrink-0" /> support@clubinex.com
               </li>
-              <li className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 shrink-0" /> تهران، خیابان ولیعصر
+              <li className="flex items-start gap-2">
+                <MapPin className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                <span className="leading-relaxed">تهران، خیابان ولیعصر، پلاک ۱۲۳</span>
               </li>
             </ul>
           </div>
         </div>
+      </div>
 
-        <div className="border-t mt-8 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© ۱۴۰۵ Clubinex Commerce. تمامی حقوق محفوظ است.</p>
+      {/* Bottom bar */}
+      <div className="border-t border-gray-800">
+        <div className="mx-auto max-w-7xl px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-gray-500">© ۱۴۰۵ Clubinex Commerce. تمامی حقوق محفوظ است.</p>
           <div className="flex items-center gap-3">
-            <span className="clay-badge px-3 py-1 bg-primary/10">نماد اعتماد الکترونیکی</span>
-            <span className="clay-badge px-3 py-1 bg-primary/10">ساماندهی</span>
+            <span className="text-[10px] text-gray-600 bg-gray-800 px-3 py-1 rounded-full">نماد اعتماد الکترونیکی</span>
+            <span className="text-[10px] text-gray-600 bg-gray-800 px-3 py-1 rounded-full">ساماندهی</span>
           </div>
         </div>
       </div>
