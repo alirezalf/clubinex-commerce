@@ -9,6 +9,52 @@ export const ROLES = {
   MEMBER: "member",
 } as const;
 
+export const ROLES_FA: Record<string, string> = {
+  admin: "مدیر کل",
+  manager: "مدیر فروش",
+  operator: "اپراتور",
+  user: "کاربر عادی",
+  member: "عضو",
+  representative: "نماینده فروش",
+};
+
+export const PERMISSIONS = [
+  { key: "products.view", label: "مشاهده محصولات", labelEn: "View Products", group: "محصولات" },
+  { key: "products.create", label: "ایجاد محصول", labelEn: "Create Product", group: "محصولات" },
+  { key: "products.edit", label: "ویرایش محصول", labelEn: "Edit Product", group: "محصولات" },
+  { key: "products.delete", label: "حذف محصول", labelEn: "Delete Product", group: "محصولات" },
+  { key: "categories.view", label: "مشاهده دسته‌بندی‌ها", labelEn: "View Categories", group: "دسته‌بندی‌ها" },
+  { key: "categories.create", label: "ایجاد دسته‌بندی", labelEn: "Create Category", group: "دسته‌بندی‌ها" },
+  { key: "orders.view", label: "مشاهده سفارشات", labelEn: "View Orders", group: "سفارشات" },
+  { key: "orders.manage", label: "مدیریت سفارشات", labelEn: "Manage Orders", group: "سفارشات" },
+  { key: "users.view", label: "مشاهده کاربران", labelEn: "View Users", group: "کاربران" },
+  { key: "users.manage", label: "مدیریت کاربران", labelEn: "Manage Users", group: "کاربران" },
+  { key: "reports.view", label: "مشاهده گزارش‌ها", labelEn: "View Reports", group: "گزارش‌ها" },
+  { key: "settings.manage", label: "مدیریت تنظیمات", labelEn: "Manage Settings", group: "تنظیمات" },
+  { key: "discounts.manage", label: "مدیریت تخفیف‌ها", labelEn: "Manage Discounts", group: "تخفیف‌ها" },
+  { key: "shipping.manage", label: "مدیریت ارسال", labelEn: "Manage Shipping", group: "ارسال کالا" },
+  { key: "tickets.manage", label: "مدیریت تیکت‌ها", labelEn: "Manage Tickets", group: "پشتیبانی" },
+  { key: "invoices.view", label: "مشاهده فاکتورها", labelEn: "View Invoices", group: "فاکتورها" },
+  { key: "invoices.create", label: "صدور فاکتور", labelEn: "Create Invoice", group: "فاکتورها" },
+  { key: "brands.manage", label: "مدیریت برندها", labelEn: "Manage Brands", group: "برندها" },
+  { key: "features.manage", label: "مدیریت ویژگی‌ها", labelEn: "Manage Features", group: "ویژگی‌ها" },
+];
+
+export const PERMISSION_GROUPS = [
+  "محصولات",
+  "دسته‌بندی‌ها",
+  "سفارشات",
+  "کاربران",
+  "گزارش‌ها",
+  "تنظیمات",
+  "تخفیف‌ها",
+  "ارسال کالا",
+  "پشتیبانی",
+  "فاکتورها",
+  "برندها",
+  "ویژگی‌ها",
+];
+
 export type UserRole = (typeof ROLES)[keyof typeof ROLES];
 
 export const ORDER_STATUSES = [

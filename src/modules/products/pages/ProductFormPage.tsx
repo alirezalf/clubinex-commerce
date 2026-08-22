@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import { Save, ArrowRight } from "lucide-react";
+import { Save, ArrowRight, Send, Eye, EyeOff } from "lucide-react";
 import { SearchableSelect } from "@/modules/shared/ui/SearchableSelect";
+import { ImageUpload, ImageItem } from "@/modules/shared/ui/ImageUpload";
 
 export default function ProductFormPage() {
   const categories = useQuery(api.categories.listActive);
@@ -25,7 +26,7 @@ export default function ProductFormPage() {
   const [tags, setTags] = useState("");
   const [brand, setBrand] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
-  const [images, setImages] = useState("");
+  const [productImages, setProductImages] = useState<ImageItem[]>([]);
   const [features, setFeatures] = useState<Record<string, string>>({});
 
   const generateSlug = (n: string) => n.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-").trim();
@@ -34,7 +35,7 @@ export default function ProductFormPage() {
   const selectedCategory = categories?.find((c: any) => c._id === categoryId);
   const availableFeatures: { key: string; label: string }[] = selectedCategory?.features || [];
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (publish: boolean) => {
     if (!name || !categoryId) { toast.error("نام محصول و دسته‌بندی الزامی است."); return; }
     try {
       await createProduct({
@@ -43,11 +44,11 @@ export default function ProductFormPage() {
         price, salePrice: salePrice || undefined,
         stock, stockAlert, categoryId: categoryId as any,
         tags: tags ? tags.split(",").map((t) => t.trim()) : [],
-        brand: brand || undefined, isFeatured, isActive: true,
-        images: images ? images.split(",").map((u) => u.trim()).filter(Boolean) : [],
+        brand: brand || undefined, isFeatured, isActive: publish,
+        images: productImages.map((img) => img.url),
         features: Object.keys(features).length > 0 ? features : undefined,
       });
-      toast.success("محصول جدید با موفقیت ایجاد شد.");
+      toast.success(publish ? "محصول با موفقیت منتشر شد." : "محصول به عنوان پیش‌نویس ذخیره شد.");
       navigate("/dashboard/products");
     } catch (error: any) { toast.error(error.message || "خطا در ایجاد محصول."); }
   };
@@ -55,7 +56,7 @@ export default function ProductFormPage() {
   const categoryOptions = categories?.map((c: any) => ({ value: c._id, label: c.name })) || [];
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6 max-w-4xl">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Link to="/dashboard" className="hover:text-primary">داشبورد</Link><span>/</span>
         <Link to="/dashboard/products" className="hover:text-primary">محصولات</Link><span>/</span>
@@ -95,8 +96,11 @@ export default function ProductFormPage() {
 
         {/* Dynamic Features from Category */}
         {availableFeatures.length > 0 && (
-          <div className="clay-surface p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground">ویژگی‌های {selectedCategory?.name}</h3>
+          <div className="clay-surface p-4 space-y-3 rounded-2xl">
+            <div className="flex items-center gap-2">
+              <div className="h-1 w-1 rounded-full bg-primary" />
+              <h3 className="text-sm font-semibold text-muted-foreground">ویژگی‌های «{selectedCategory?.name}»</h3>
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {availableFeatures.map((feat) => (
                 <div key={feat.key}>
@@ -116,16 +120,24 @@ export default function ProductFormPage() {
         {/* Tags */}
         <div><label className="text-sm text-muted-foreground mb-1 block">برچسب‌ها (با کاما جدا کنید)</label><input value={tags} onChange={(e) => setTags(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="برچسب۱, برچسب۲" /></div>
 
-        {/* Images */}
-        <div><label className="text-sm text-muted-foreground mb-1 block">لینک تصاویر (با کاما جدا کنید)</label><input value={images} onChange={(e) => setImages(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="https://example.com/img1.jpg, https://example.com/img2.jpg" dir="ltr" /></div>
+        {/* Images - Proper Upload */}
+        <div>
+          <label className="text-sm text-muted-foreground mb-2 block">تصاویر محصول</label>
+          <ImageUpload images={productImages} onChange={setProductImages} maxImages={10} maxSizeMB={5} />
+        </div>
 
         {/* Featured */}
         <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} className="accent-primary" /><span className="text-sm font-medium">نمایش در بخش محصولات ویژه صفحه اصلی</span></label>
 
-        {/* Actions */}
-        <div className="flex gap-3 pt-4">
-          <button onClick={handleSubmit} className="clay-button flex items-center gap-2 px-6 py-3 text-sm font-semibold"><Save className="h-4 w-4" /> ذخیره و انتشار</button>
-          <Link to="/dashboard/products" className="clay-button flex items-center gap-2 px-6 py-3 text-sm bg-muted text-foreground"><ArrowRight className="h-4 w-4" /> بازگشت</Link>
+        {/* Actions - Save Draft vs Publish */}
+        <div className="flex gap-3 pt-4 border-t">
+          <button onClick={() => handleSubmit(false)} className="clay-button flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-muted text-foreground hover:bg-muted/80">
+            <EyeOff className="h-4 w-4" /> ذخیره پیش‌نویس
+          </button>
+          <button onClick={() => handleSubmit(true)} className="clay-button flex items-center gap-2 px-5 py-2.5 text-sm font-semibold">
+            <Send className="h-4 w-4" /> انتشار و فعال‌سازی
+          </button>
+          <Link to="/dashboard/products" className="clay-button flex items-center gap-2 px-5 py-2.5 text-sm bg-muted text-foreground"><ArrowRight className="h-4 w-4" /> بازگشت</Link>
         </div>
       </motion.div>
     </div>

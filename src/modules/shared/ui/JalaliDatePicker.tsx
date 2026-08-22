@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
-import { CalendarDays } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { isoToJalali, jalaliToIso, MONTH_NAMES_FA, daysInJalaliMonth } from "@/lib/jalali";
 
 interface JalaliDatePickerProps {
   value: string; // ISO date string "YYYY-MM-DD"
@@ -9,98 +10,28 @@ interface JalaliDatePickerProps {
   className?: string;
 }
 
-function toGregorianJalali(jalaliStr: string): string {
-  // Convert "YYYY-MM-DD" Jalali to Gregorian ISO
-  try {
-    const [jy, jm, jd] = jalaliStr.split("-").map(Number);
-    if (!jy || !jm || !jd) return "";
-    // Use algorithmic conversion
-    const jdn = jalaliToJdn(jy, jm, jd);
-    const g = jdnToGregorian(jdn);
-    return `${g.year}-${String(g.month).padStart(2, "0")}-${String(g.day).padStart(2, "0")}`;
-  } catch {
-    return "";
-  }
-}
+const DAY_NAMES_SHORT = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
 
-function gregorianToJalaliStr(isoDate: string): string {
-  try {
-    const [gy, gm, gd] = isoDate.split("-").map(Number);
-    if (!gy || !gm || !gd) return "";
-    const jdn = gregorianToJdn(gy, gm, gd);
-    const j = jdnToJalali(jdn);
-    return `${j.year}-${String(j.month).padStart(2, "0")}-${String(j.day).padStart(2, "0")}`;
-  } catch {
-    return "";
-  }
-}
-
-function jalaliToJdn(jy: number, jm: number, jd: number): number {
-  const epbase = jy - 474;
-  const epyear = 474 + (epbase % 2820);
-  return (
-    jd +
-    (jm <= 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186) +
-    Math.floor(((epyear * 682) - 110) / 2816) +
-    (epyear - 1) * 365 +
-    Math.floor(epbase / 2820) * 1029983 +
-    (epbase % 2820 < 2819 ? 0 : -1) +
-    79
-  );
-}
-
-function jdnToJalali(jdn: number): { year: number; month: number; day: number } {
-  const r = (((jdn - 1) % 1029983) + 1029983) % 1029983;
-  const y = Math.floor(((2134 * r) + 1012200) / 76375) + 1;
-  const k = jdn - jalaliToJdn(y, 1, 1);
-  let m = k <= 185 ? Math.floor(((k - 1) / 31) + 1) : Math.floor(((k - 186) / 30) + 7);
-  let d = k <= 185 ? ((k - 1) % 31) + 1 : ((k - 186) % 30) + 1;
-  return { year: y, month: m, day: d };
-}
-
-function gregorianToJdn(y: number, m: number, d: number): number {
-  const jy = y <= 0 ? y + 1 : y;
-  const dy = (m > 2) ? 0 : 1;
-  return Math.floor((1461 * (jy + 4800 + dy)) / 4) + Math.floor((367 * (m - 2 - dy * 12)) / 12) - Math.floor((3 * Math.floor((jy + 4900 + dy) / 100)) / 4) + d - 32075;
-}
-
-function jdnToGregorian(jdn: number): { year: number; month: number; day: number } {
-  const l = jdn + 68569;
-  const n = Math.floor((4 * l) / 146097);
-  const l2 = l - Math.floor((146097 * n + 3) / 4);
-  const i = Math.floor((4000 * (l2 + 1)) / 1461001);
-  const l3 = l2 - Math.floor((1461 * i) / 4) + 31;
-  const j = Math.floor((80 * l3) / 2447);
-  const day = l3 - Math.floor((2447 * j) / 80);
-  const l4 = Math.floor(j / 11);
-  const month = j + 2 - 12 * l4;
-  const year = 100 * (n - 49) + i + l4;
-  return { year, month, day };
-}
-
-const MONTH_NAMES_FA = [
-  "", "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
-  "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
-];
-
-const DAY_NAMES_FA = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
-
-function daysInJalaliMonth(jy: number, jm: number): number {
-  if (jm <= 6) return 31;
-  if (jm <= 11) return 30;
-  // Check leap year for Esfand
-  const r = ((jy + 2346) % 2820) * 682 + 110;
-  return r % 2820 < 2819 ? 29 : 30;
+function getFirstDayOfWeekJalali(jy: number, jm: number): number {
+  // Get the day of week for 1st of month
+  // Convert first day of Jalali month to Gregorian then get day of week
+  const isoDate = jalaliToIso(jy, jm, 1);
+  const [gy, gm, gd] = isoDate.split("-").map(Number);
+  // dayOfWeek: Saturday=0 in Persian, Sunday=1, ..., Friday=6
+  const d = new Date(gy, gm - 1, gd);
+  return (d.getDay() + 1) % 7; // Convert JS (Sun=0) to Persian (Sat=0)
 }
 
 export function JalaliDatePicker({ value, onChange, label, className }: JalaliDatePickerProps) {
   const [showCalendar, setShowCalendar] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Calculate Jalali from Gregorian value
-  const jalaliStr = value ? gregorianToJalaliStr(value) : "";
-  const [jy, jm, jd] = jalaliStr ? jalaliStr.split("-").map(Number) : [1403, 1, 1];
-  const [viewYear, setViewYear] = useState(jy || 1403);
-  const [viewMonth, setViewMonth] = useState(jm || 1);
+  // Parse current Jalali from ISO value
+  const jalaliStr = value ? isoToJalali(value) : "";
+  const parts = jalaliStr ? jalaliStr.split("-").map(Number) : [1404, 1, 1];
+  const [viewYear, setViewYear] = useState(parts[0]);
+  const [viewMonth, setViewMonth] = useState(parts[1]);
+  const selectedDay = parts[2] || 0;
 
   useEffect(() => {
     if (jalaliStr) {
@@ -110,59 +41,107 @@ export function JalaliDatePicker({ value, onChange, label, className }: JalaliDa
     }
   }, [jalaliStr]);
 
+  // Close on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setShowCalendar(false);
+      }
+    };
+    if (showCalendar) document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [showCalendar]);
+
   const handleSelectDay = (day: number) => {
-    const greg = toGregorianJalali(`${viewYear}-${String(viewMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`);
-    onChange(greg);
+    const isoDate = jalaliToIso(viewYear, viewMonth, day);
+    onChange(isoDate);
     setShowCalendar(false);
   };
 
   const daysInMonth = daysInJalaliMonth(viewYear, viewMonth);
-  const firstDayJdn = jalaliToJdn(viewYear, viewMonth, 1);
-  const firstDayGreg = jdnToGregorian(firstDayJdn);
-  const firstWeekDay = firstDayGreg.year > 0 ? new Date(firstDayGreg.year, firstDayGreg.month - 1, firstDayGreg.day).getDay() : 0;
-  // Convert to Persian week (Saturday = 0)
-  const startDay = (firstWeekDay + 1) % 7;
+  const startOfWeek = getFirstDayOfWeekJalali(viewYear, viewMonth);
+
+  const prevMonth = () => {
+    if (viewMonth === 1) { setViewMonth(12); setViewYear(viewYear - 1); }
+    else setViewMonth(viewMonth - 1);
+  };
+
+  const nextMonth = () => {
+    if (viewMonth === 12) { setViewMonth(1); setViewYear(viewYear + 1); }
+    else setViewMonth(viewMonth + 1);
+  };
+
+  const displayText = jalaliStr
+    ? `${parts[2]} ${MONTH_NAMES_FA[parts[1]]} ${parts[0]}`
+    : "انتخاب تاریخ";
 
   return (
-    <div className={`relative ${className || ""}`}>
+    <div className={`relative ${className || ""}`} ref={containerRef}>
       {label && <label className="text-sm text-muted-foreground mb-1 block">{label}</label>}
-      <div className="flex items-center gap-2">
-        <input
-          type="date"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="clay-input flex-1 p-3 text-sm outline-none"
-        />
-      </div>
-      {value && jalaliStr && (
-        <p className="text-[10px] text-primary mt-1 flex items-center gap-1">
-          <CalendarDays className="h-3 w-3" />
-          {DAY_NAMES_FA[new Date(firstDayGreg.year, firstDayGreg.month - 1, firstDayGreg.day).getDay()]}, {jd} {MONTH_NAMES_FA[jm]} {jy.toLocaleString("fa-IR")}
-        </p>
-      )}
+      {/* Clickable Jalali display field */}
+      <button
+        type="button"
+        onClick={() => setShowCalendar(!showCalendar)}
+        className="clay-input w-full p-3 text-sm outline-none text-left flex items-center gap-2 hover:bg-muted/50 transition-colors"
+      >
+        <CalendarDays className="h-4 w-4 text-muted-foreground shrink-0" />
+        <span className={jalaliStr ? "text-foreground" : "text-muted-foreground"}>
+          {displayText}
+        </span>
+      </button>
 
       {/* Calendar Popup */}
       {showCalendar && (
-        <div className="absolute top-full left-0 mt-2 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 w-72">
+        <div
+          className="absolute top-full left-0 mt-2 z-50 rounded-2xl shadow-2xl border border-border p-4 w-72"
+          style={{ direction: "rtl" }}
+        >
+          {/* Month/Year navigation */}
           <div className="flex items-center justify-between mb-3">
-            <button onClick={() => { if (viewMonth === 1) { setViewMonth(12); setViewYear(viewYear - 1); } else setViewMonth(viewMonth - 1); }} className="text-lg px-2 hover:bg-gray-100 rounded-lg">›</button>
-            <span className="text-sm font-bold">{MONTH_NAMES_FA[viewMonth]} {viewYear.toLocaleString("fa-IR")}</span>
-            <button onClick={() => { if (viewMonth === 12) { setViewMonth(1); setViewYear(viewYear + 1); } else setViewMonth(viewMonth + 1); }} className="text-lg px-2 hover:bg-gray-100 rounded-lg">‹</button>
+            <button
+              type="button"
+              onClick={prevMonth}
+              className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-muted transition-colors"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <span className="text-sm font-bold">
+              {MONTH_NAMES_FA[viewMonth]} {viewYear.toLocaleString("fa-IR")}
+            </span>
+            <button
+              type="button"
+              onClick={nextMonth}
+              className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-muted transition-colors"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
           </div>
-          <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] text-gray-400 mb-1">
-            {["ش", "ی", "د", "س", "چ", "پ", "ج"].map((d) => <div key={d} className="py-1 font-medium">{d}</div>)}
+
+          {/* Day headers */}
+          <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] text-muted-foreground mb-1">
+            {DAY_NAMES_SHORT.map((d) => (
+              <div key={d} className="py-1 font-medium">{d}</div>
+            ))}
           </div>
+
+          {/* Day grid */}
           <div className="grid grid-cols-7 gap-0.5">
-            {Array.from({ length: startDay }).map((_, i) => <div key={`e${i}`} />)}
+            {Array.from({ length: startOfWeek }).map((_, i) => (
+              <div key={`empty-${i}`} />
+            ))}
             {Array.from({ length: daysInMonth }).map((_, i) => {
               const day = i + 1;
-              const isSelected = viewYear === jy && viewMonth === jm && day === jd;
+              const isToday = jalaliStr === isoToJalali(new Date().toISOString().split("T")[0].replace(/\d{4}/, (y) => String(Number(y))));
+              const isSelected = jalaliStr && day === selectedDay;
               return (
                 <button
                   key={day}
+                  type="button"
                   onClick={() => handleSelectDay(day)}
-                  className={`h-8 w-8 rounded-lg text-xs font-medium transition-colors ${
-                    isSelected ? "bg-primary text-white" : "hover:bg-primary/10 text-gray-700"
+                  className={`h-8 w-8 rounded-lg text-xs font-medium transition-all ${
+                    isSelected
+                      ? "bg-primary text-primary-foreground shadow-md scale-110"
+                      : "hover:bg-primary/10 text-foreground"
                   }`}
                 >
                   {day.toLocaleString("fa-IR")}
@@ -170,6 +149,19 @@ export function JalaliDatePicker({ value, onChange, label, className }: JalaliDa
               );
             })}
           </div>
+
+          {/* Today button */}
+          <button
+            type="button"
+            onClick={() => {
+              const today = new Date().toISOString().split("T")[0];
+              onChange(today);
+              setShowCalendar(false);
+            }}
+            className="w-full mt-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10 rounded-lg transition-colors"
+          >
+            امروز
+          </button>
         </div>
       )}
     </div>

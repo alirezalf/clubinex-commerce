@@ -1,20 +1,10 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
-import { Plus, Shield, Trash2 } from "lucide-react";
+import { Plus, Shield, Trash2, Check } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
-const ALL_PERMISSIONS = [
-  "products.view", "products.create", "products.edit", "products.delete",
-  "orders.view", "orders.edit", "orders.delete",
-  "users.view", "users.edit", "users.delete",
-  "categories.view", "categories.create", "categories.edit", "categories.delete",
-  "settings.view", "settings.edit",
-  "tickets.view", "tickets.reply", "tickets.delete",
-  "discounts.view", "discounts.create", "discounts.edit", "discounts.delete",
-  "reports.view", "shipping.view", "shipping.edit",
-];
+import { PERMISSIONS, PERMISSION_GROUPS } from "@/config/constants";
 
 export default function RoleListPage() {
   const roles = useQuery(api.roles.list);
@@ -38,6 +28,16 @@ export default function RoleListPage() {
     setSelectedPerms((prev) => prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm]);
   };
 
+  const toggleGroup = (group: string) => {
+    const groupPerms = PERMISSIONS.filter((p) => p.group === group).map((p) => p.key);
+    const allSelected = groupPerms.every((p) => selectedPerms.includes(p));
+    if (allSelected) {
+      setSelectedPerms((prev) => prev.filter((p) => !groupPerms.includes(p)));
+    } else {
+      setSelectedPerms((prev) => [...new Set([...prev, ...groupPerms])]);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -53,20 +53,59 @@ export default function RoleListPage() {
       {showForm && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="clay-card p-6 space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام انگلیسی (مثلاً editor)" className="clay-input p-3 text-sm outline-none" />
-            <input value={nameFa} onChange={(e) => setNameFa(e.target.value)} placeholder="نام فارسی (مثلاً ویرایشگر)" className="clay-input p-3 text-sm outline-none" />
-          </div>
-          <div>
-            <p className="text-sm font-medium mb-2">سطوح دسترسی</p>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {ALL_PERMISSIONS.map((perm) => (
-                <label key={perm} className="flex items-center gap-2 text-sm clay-surface p-2 cursor-pointer">
-                  <input type="checkbox" checked={selectedPerms.includes(perm)} onChange={() => togglePerm(perm)} className="accent-primary" />
-                  {perm}
-                </label>
-              ))}
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">نام انگلیسی</label>
+              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلاً editor" className="clay-input p-3 text-sm outline-none" dir="ltr" />
+            </div>
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">نام فارسی</label>
+              <input value={nameFa} onChange={(e) => setNameFa(e.target.value)} placeholder="مثلاً ویرایشگر" className="clay-input p-3 text-sm outline-none" />
             </div>
           </div>
+
+          {/* Permissions grouped by category */}
+          <div>
+            <p className="text-sm font-medium mb-3">سطوح دسترسی</p>
+            <div className="space-y-3">
+              {PERMISSION_GROUPS.map((group) => {
+                const groupPerms = PERMISSIONS.filter((p) => p.group === group);
+                const selectedCount = groupPerms.filter((p) => selectedPerms.includes(p.key)).length;
+                const allSelected = selectedCount === groupPerms.length;
+                return (
+                  <div key={group} className="clay-surface p-3 rounded-xl">
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(group)}
+                      className="flex items-center gap-2 mb-2 w-full text-right"
+                    >
+                      <div className={`flex h-5 w-5 items-center justify-center rounded border-2 transition-colors ${
+                        allSelected ? "bg-primary border-primary" : "border-muted-foreground/30"
+                      }`}>
+                        {allSelected && <Check className="h-3 w-3 text-white" />}
+                      </div>
+                      <span className="text-sm font-semibold">{group}</span>
+                      <span className="text-[10px] text-muted-foreground mr-auto">{selectedCount}/{groupPerms.length}</span>
+                    </button>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-1.5 pr-7">
+                      {groupPerms.map((perm) => (
+                        <label key={perm.key} className="flex items-center gap-2 text-[11px] p-1.5 rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
+                          <input
+                            type="checkbox"
+                            checked={selectedPerms.includes(perm.key)}
+                            onChange={() => togglePerm(perm.key)}
+                            className="accent-primary h-3 w-3"
+                          />
+                          <span className="font-medium">{perm.label}</span>
+                          <span className="text-muted-foreground" dir="ltr">{perm.labelEn}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="flex gap-2">
             <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ذخیره نقش</button>
             <button onClick={() => setShowForm(false)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
@@ -81,18 +120,18 @@ export default function RoleListPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {roles.map((r, i) => (
+          {roles.map((r: any, i: number) => (
             <motion.div key={r._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className="clay-card p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="clay-icon flex h-10 w-10 items-center justify-center bg-primary/10 text-primary"><Shield className="h-4 w-4" /></div>
+                <div className="clay-icon flex h-10 w-10 items-center justify-center bg-primary/10 text-primary rounded-xl"><Shield className="h-4 w-4" /></div>
                 <div>
-                  <p className="font-semibold text-sm">{r.nameFa} <span className="text-muted-foreground font-normal">({r.name})</span></p>
+                  <p className="font-semibold text-sm">{r.nameFa} <span className="text-muted-foreground font-normal" dir="ltr">({r.name})</span></p>
                   <p className="text-[11px] text-muted-foreground">{r.permissions.length} سطح دسترسی · {r.isSystem ? "نقش پیش‌فرض سیستم" : "نقش سفارشی"}</p>
                 </div>
               </div>
               {!r.isSystem && (
-                <button onClick={() => { removeRole({ roleId: r._id }); toast.success("نقش حذف شد."); }} className="text-rose-500 hover:text-rose-700">
-                  <Trash2 className="h-4 w-4" />
+                <button onClick={() => { if (confirm("آیا از حذف این نقش مطمئن هستید؟")) { removeRole({ roleId: r._id }); toast.success("نقش حذف شد."); } }} className="clay-icon flex h-8 w-8 items-center justify-center rounded-lg bg-destructive/10 hover:bg-destructive/20 text-destructive transition-colors">
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
               )}
             </motion.div>
