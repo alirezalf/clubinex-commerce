@@ -1,6 +1,5 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { motion } from "framer-motion";
 import { Trash2, Minus, Plus, ShoppingCart, ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -11,7 +10,7 @@ export default function CartPage() {
   const removeItem = useMutation(api.cart.removeItem);
 
   if (!cart) {
-    return <div className="clay-card p-12 text-center"><p className="text-muted-foreground">در حال بارگذاری...</p></div>;
+    return <div className="text-muted-foreground p-8 text-center">در حال بارگذاری...</div>;
   }
 
   if (cart.length === 0) {
@@ -38,14 +37,13 @@ export default function CartPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold tracking-tight">سبد خرید <span className="text-base font-normal text-muted-foreground">({cart.length} کالا)</span></h1>
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-3">
-          {cart.map((item, i) => {
+          {cart.map((item) => {
             if (!item.product) return null;
             const price = item.product.salePrice ?? item.product.price;
             return (
-              <motion.div key={item._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="clay-card p-4 flex items-center gap-4">
+              <div key={item._id} className="clay-card p-4 flex items-center gap-4">
                 <div className="clay-icon h-20 w-20 shrink-0 rounded-xl overflow-hidden bg-muted/50">
                   {item.product.images[0] ? <img src={item.product.images[0]} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-2xl">📦</div>}
                 </div>
@@ -64,16 +62,15 @@ export default function CartPage() {
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
-
         <div className="clay-card p-6 h-fit sticky top-24">
           <h3 className="font-semibold mb-4">خلاصه سفارش</h3>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between"><span className="text-muted-foreground">جمع کل</span><span className="font-medium">{subtotal.toLocaleString("fa-IR")} تومان</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">مالیات ارزش افزوده (۹٪)</span><span className="font-medium">{Math.round(subtotal * 0.09).toLocaleString("fa-IR")} تومان</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">مالیات (۹٪)</span><span className="font-medium">{Math.round(subtotal * 0.09).toLocaleString("fa-IR")} تومان</span></div>
             <div className="border-t pt-3 flex justify-between">
               <span className="font-semibold">مبلغ قابل پرداخت</span>
               <span className="font-bold text-primary text-lg">{(subtotal + Math.round(subtotal * 0.09)).toLocaleString("fa-IR")} تومان</span>

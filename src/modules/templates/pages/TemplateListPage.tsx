@@ -1,58 +1,46 @@
-import { motion } from "framer-motion";
-import { FileText, Plus, Code, Eye } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { FileText, Plus, Eye } from "lucide-react";
 
 const defaultTemplates = [
-  { name: "خوش‌آمدگویی هنگام ثبت‌نام", type: "registration", subject: "به Clubinex خوش آمدید!", body: "<h1>سلام {{name}}!</h1><p>از پیوستن شما به خانواده Clubinex خوشحالیم.</p>" },
-  { name: "بازنشانی رمز عبور", type: "forgot_password", subject: "درخواست بازنشانی رمز عبور", body: "<h1>بازنشانی رمز عبور</h1><p>برای تغییر رمز، روی لینک زیر کلیک کنید: {{link}}</p>" },
-  { name: "تأیید سفارش", type: "order_confirmation", subject: "سفارش شما با موفقیت ثبت شد — شماره {{orderNumber}}", body: "<h1>سفارش شما ثبت شد</h1><p>شماره سفارش: {{orderNumber}}</p><p>مبلغ: {{total}} تومان</p>" },
-  { name: "ارسال فاکتور", type: "invoice", subject: "فاکتور رسمی سفارش {{orderNumber}}", body: "<h1>فاکتور خرید</h1><p>شماره سفارش: {{orderNumber}}</p>" },
+  { name: "خوش‌آمدگویی", type: "welcome", subject: "به Clubinex خوش آمدید!", body: "سلام {{name}}! از پیوستن شما خوشحالیم." },
+  { name: "بازنشانی رمز", type: "reset_password", subject: "بازنشانی رمز عبور", body: "برای تغییر رمز روی لینک کلیک کنید: {{link}}" },
+  { name: "تأیید سفارش", type: "order_confirmation", subject: "سفارش ثبت شد", body: "شماره سفارش: {{orderNumber}} — مبلغ: {{total}} تومان" },
+  { name: "فاکتور", type: "invoice", subject: "فاکتور سفارش {{orderNumber}}", body: "فاکتور رسمی سفارش شما آماده است." },
 ];
 
 export default function TemplateListPage() {
   const [templates] = useState(defaultTemplates);
-  const [editing, setEditing] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">قالب‌های ایمیل</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">ویرایش و مدیریت قالب‌های ایمیل خودکار سیستم</p>
-        </div>
-        <button className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
-          <Plus className="h-4 w-4" /> قالب جدید
-        </button>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">قالب‌های پیامکی</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">مدیریت قالب‌های ایمیل و پیامک</p>
       </div>
 
-      <div className="space-y-3">
-        {templates.map((t, i) => (
-          <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className="clay-card p-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {templates.map((t) => (
+          <div key={t.type} className="clay-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="clay-icon flex h-10 w-10 items-center justify-center bg-primary/10 text-primary"><FileText className="h-4 w-4" /></div>
-                <div>
-                  <p className="font-semibold text-sm">{t.name}</p>
-                  <p className="text-[11px] text-muted-foreground">موضوع: {t.subject}</p>
-                </div>
-              </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => setPreview(preview === t.type ? null : t.type)} className="clay-icon flex h-8 w-8 items-center justify-center bg-muted"><Eye className="h-4 w-4" /></button>
-                <button onClick={() => setEditing(editing === t.type ? null : t.type)} className="clay-icon flex h-8 w-8 items-center justify-center bg-muted"><Code className="h-4 w-4" /></button>
+                <FileText className="h-4 w-4 text-primary" />
+                <span className="font-semibold text-sm">{t.name}</span>
               </div>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">{t.type}</span>
             </div>
-            {editing === t.type && (
-              <div className="mt-4">
-                <textarea defaultValue={t.body} className="clay-input w-full p-3 text-sm outline-none min-h-[150px] font-mono" placeholder="HTML قالب ایمیل..." />
-                <button onClick={() => { toast.success("قالب ذخیره شد."); setEditing(null); }} className="clay-button px-4 py-2 text-sm font-semibold mt-2">ذخیره تغییرات</button>
-              </div>
-            )}
+            <p className="text-xs text-muted-foreground">موضوع: {t.subject}</p>
+            <div className="flex gap-2">
+              <button onClick={() => setPreview(preview === t.type ? null : t.type)} className="clay-button px-3 py-1.5 text-xs flex items-center gap-1">
+                <Eye className="h-3 w-3" /> پیش‌نمایش
+              </button>
+              <button className="clay-button px-3 py-1.5 text-xs bg-muted text-foreground">ویرایش</button>
+            </div>
             {preview === t.type && (
-              <div className="mt-4 clay-surface p-4" dangerouslySetInnerHTML={{ __html: t.body }} />
+              <div className="clay-surface p-3 rounded-lg text-xs text-muted-foreground">{t.body}</div>
             )}
-          </motion.div>
+          </div>
         ))}
       </div>
     </div>

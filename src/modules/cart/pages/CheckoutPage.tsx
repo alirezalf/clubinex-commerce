@@ -1,176 +1,90 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
-import { Check, MapPin, Truck, CreditCard } from "lucide-react";
-
-const steps = ["اطلاعات ارسال", "روش ارسال", "پرداخت"];
+import { Search, ShoppingCart, Plus, Minus, Trash2, ArrowLeft } from "lucide-react";
 
 export default function CheckoutPage() {
   const cart = useQuery(api.cart.getCart);
-  const shippingMethods = useQuery(api.shipping.listActive);
-  const { user } = useAuth();
-  const createOrder = useMutation(api.orders.create);
-  const navigate = useNavigate();
-
-  const [step, setStep] = useState(0);
-  const [address, setAddress] = useState(user?.address || "");
-  const [postalCode, setPostalCode] = useState(user?.postalCode || "");
-  const [selectedShipping, setSelectedShipping] = useState<string>("");
+  const [address, setAddress] = useState("");
+  const [postalCode, setPostalCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("online");
+  const [shippingMethod, setShippingMethod] = useState("post");
   const [notes, setNotes] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!cart || cart.length === 0) {
-    navigate("/dashboard/cart");
-    return null;
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold tracking-tight">تسویه حساب</h1>
+        <div className="clay-card p-12 text-center">
+          <p className="text-muted-foreground">سبد خرید شما خالی است.</p>
+          <Link to="/dashboard/products" className="clay-button inline-flex items-center gap-2 mt-4 px-4 py-2 text-sm">
+            مشاهده محصولات
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   const subtotal = cart.reduce((sum, item) => {
     const price = item.product?.salePrice ?? item.product?.price ?? 0;
     return sum + price * item.quantity;
   }, 0);
-  const tax = Math.round(subtotal * 0.09);
-  const shippingCost = shippingMethods?.find((s) => s._id === selectedShipping)?.cost ?? 0;
-  const total = subtotal + tax + shippingCost;
-
-  const handleSubmit = async () => {
-    if (!address || !postalCode) { toast.error("لطفاً آدرس و کد پستی را وارد کنید."); return; }
-    if (!selectedShipping) { toast.error("لطفاً روش ارسال را انتخاب کنید."); return; }
-
-    setIsSubmitting(true);
-    try {
-      const items = cart.filter((item) => item.product !== null).map((item) => ({
-        productId: item.product!._id,
-        name: item.product!.name,
-        quantity: item.quantity,
-        price: item.product!.salePrice ?? item.product!.price,
-        total: (item.product!.salePrice ?? item.product!.price) * item.quantity,
-      }));
-      await createOrder({ items, subtotal, tax, shippingCost, discount: 0, total, paymentMethod, shippingMethod: selectedShipping, address, postalCode, notes: notes || undefined });
-      toast.success("سفارش شما با موفقیت ثبت شد.");
-      navigate("/dashboard/orders");
-    } catch { toast.error("خطایی رخ داد. لطفاً دوباره تلاش کنید."); }
-    finally { setIsSubmitting(false); }
-  };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">تکمیل خرید</h1>
-
-      <div className="clay-card p-4 flex items-center justify-center gap-4">
-        {steps.map((s, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <div className={`clay-icon flex h-8 w-8 items-center justify-center text-sm font-bold ${i <= step ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
-              {i < step ? <Check className="h-4 w-4" /> : i + 1}
-            </div>
-            <span className={`text-sm ${i <= step ? "font-semibold" : "text-muted-foreground"}`}>{s}</span>
-            {i < steps.length - 1 && <div className="w-8 h-px bg-border" />}
-          </div>
-        ))}
-      </div>
-
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold tracking-tight">تسویه حساب</h1>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          {step === 0 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="clay-card p-6 space-y-4">
-              <h3 className="font-semibold flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" /> آدرس تحویل سفارش</h3>
-              <div>
-                <label className="text-sm text-muted-foreground mb-1 block">آدرس کامل</label>
-                <textarea value={address} onChange={(e) => setAddress(e.target.value)} className="clay-input w-full p-3 text-sm outline-none min-h-[80px]" placeholder="خیابان، کوچه، شماره پلاک، واحد..." />
-              </div>
-              <div>
-                <label className="text-sm text-muted-foreground mb-1 block">کد پستی</label>
-                <input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="کد پستی ۱۰ رقمی" maxLength={10} />
-              </div>
-              <div>
-                <label className="text-sm text-muted-foreground mb-1 block">یادداشت سفارش (اختیاری)</label>
-                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className="clay-input w-full p-3 text-sm outline-none min-h-[60px]" placeholder="توضیحات یا درخواست خاص..." />
-              </div>
-            </motion.div>
-          )}
-
-          {step === 1 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="clay-card p-6 space-y-4">
-              <h3 className="font-semibold flex items-center gap-2"><Truck className="h-4 w-4 text-primary" /> نحوه ارسال</h3>
-              {shippingMethods && shippingMethods.length > 0 ? (
-                <div className="space-y-2">
-                  {shippingMethods.map((method) => (
-                    <button key={method._id} onClick={() => setSelectedShipping(method._id)}
-                      className={`clay-surface w-full p-4 flex items-center justify-between text-right transition-all ${selectedShipping === method._id ? "ring-2 ring-primary" : ""}`}>
-                      <div>
-                        <p className="font-semibold text-sm">{method.nameFa}</p>
-                        <p className="text-xs text-muted-foreground">{method.name}</p>
-                      </div>
-                      <span className="text-sm font-bold text-primary">{method.cost.toLocaleString("fa-IR")} تومان</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground text-center py-6">هنوز روش ارسالی تعریف نشده است.</p>
-              )}
-            </motion.div>
-          )}
-
-          {step === 2 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="clay-card p-6 space-y-4">
-              <h3 className="font-semibold flex items-center gap-2"><CreditCard className="h-4 w-4 text-primary" /> روش پرداخت</h3>
-              {[
-                { value: "online", label: "پرداخت آنلاین از درگاه بانکی" },
-                { value: "cash_on_delivery", label: "پرداخت نقدی هنگام تحویل" },
-              ].map((opt) => (
-                <div key={opt.value} className="clay-surface p-4">
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input type="radio" name="payment" value={opt.value} checked={paymentMethod === opt.value} onChange={(e) => setPaymentMethod(e.target.value)} className="accent-primary" />
-                    <span className="text-sm font-medium">{opt.label}</span>
-                  </label>
-                </div>
-              ))}
-            </motion.div>
-          )}
-
-          <div className="flex gap-3 mt-4">
-            {step > 0 && (
-              <button onClick={() => setStep(step - 1)} className="clay-button px-6 py-3 text-sm font-semibold bg-muted text-foreground hover:bg-muted/80">مرحله قبل</button>
-            )}
-            {step < steps.length - 1 ? (
-              <button onClick={() => setStep(step + 1)} className="clay-button px-6 py-3 text-sm font-semibold flex-1">مرحله بعد</button>
-            ) : (
-              <button onClick={handleSubmit} disabled={isSubmitting} className="clay-button px-6 py-3 text-sm font-semibold flex-1">
-                {isSubmitting ? "در حال ثبت..." : "ثبت و تأیید نهایی سفارش"}
-              </button>
-            )}
+        <div className="lg:col-span-2 space-y-4">
+          <div className="clay-card p-6 space-y-4">
+            <h3 className="font-semibold">آدرس ارسال</h3>
+            <textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="آدرس کامل..." className="clay-input w-full p-3 text-sm outline-none min-h-[80px]" />
+            <input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} placeholder="کد پستی" className="clay-input w-full p-3 text-sm outline-none" />
+          </div>
+          <div className="clay-card p-6 space-y-4">
+            <h3 className="font-semibold">روش ارسال</h3>
+            <select value={shippingMethod} onChange={(e) => setShippingMethod(e.target.value)} className="clay-input w-full p-3 text-sm outline-none">
+              <option value="post">پست پیشتاز</option>
+              <option value="courier">پیک موتوری</option>
+              <option value="express">ارسال سریع</option>
+            </select>
+          </div>
+          <div className="clay-card p-6 space-y-4">
+            <h3 className="font-semibold">روش پرداخت</h3>
+            <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="clay-input w-full p-3 text-sm outline-none">
+              <option value="online">پرداخت آنلاین</option>
+              <option value="cod">پرداخت در محل</option>
+            </select>
+          </div>
+          <div className="clay-card p-6">
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="یادداشت (اختیاری)..." className="clay-input w-full p-3 text-sm outline-none min-h-[60px]" />
           </div>
         </div>
-
-        <div className="clay-card p-6 h-fit sticky top-24">
-          <h3 className="font-semibold mb-4">خلاصه سفارش شما</h3>
-          <div className="space-y-3">
-            {cart.map((item) => {
-              if (!item.product) return null;
-              return (
-                <div key={item._id} className="flex items-center gap-3 text-sm">
-                  <div className="clay-icon h-9 w-9 shrink-0 flex items-center justify-center bg-muted text-base">📦</div>
-                  <div className="flex-1 min-w-0">
-                    <p className="truncate font-medium text-xs">{item.product.name}</p>
-                    <p className="text-[10px] text-muted-foreground">×{item.quantity}</p>
-                  </div>
-                  <span className="font-medium text-xs">{((item.product.salePrice ?? item.product.price) * item.quantity).toLocaleString("fa-IR")} ت</span>
-                </div>
-              );
-            })}
-          </div>
-          <div className="border-t mt-4 pt-4 space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-muted-foreground">جمع</span><span>{subtotal.toLocaleString("fa-IR")} ت</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">مالیات</span><span>{tax.toLocaleString("fa-IR")} ت</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">ارسال</span><span>{shippingCost.toLocaleString("fa-IR")} ت</span></div>
-            <div className="flex justify-between font-bold text-primary text-lg border-t pt-2">
-              <span>مجموع</span><span>{total.toLocaleString("fa-IR")} ت</span>
+        <div className="clay-card p-6 h-fit sticky top-24 space-y-4">
+          <h3 className="font-semibold">خلاصه سفارش</h3>
+          {cart.map((item) => {
+            if (!item.product) return null;
+            const price = item.product.salePrice ?? item.product.price;
+            return (
+              <div key={item._id} className="flex justify-between text-sm">
+                <span className="text-muted-foreground">{item.product.name} × {item.quantity}</span>
+                <span className="font-medium">{(price * item.quantity).toLocaleString("fa-IR")} ت</span>
+              </div>
+            );
+          })}
+          <div className="border-t pt-3 space-y-2 text-sm">
+            <div className="flex justify-between"><span className="text-muted-foreground">جمع کل</span><span>{subtotal.toLocaleString("fa-IR")} تومان</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">مالیات (۹٪)</span><span>{Math.round(subtotal * 0.09).toLocaleString("fa-IR")} تومان</span></div>
+            <div className="flex justify-between font-semibold border-t pt-2">
+              <span>مبلغ نهایی</span>
+              <span className="text-primary">{(subtotal + Math.round(subtotal * 0.09)).toLocaleString("fa-IR")} تومان</span>
             </div>
           </div>
+          <button className="clay-button w-full py-3 text-sm font-semibold">ثبت سفارش و پرداخت</button>
+          <Link to="/dashboard/cart" className="clay-button w-full flex items-center justify-center gap-2 py-2 text-sm bg-muted text-foreground">
+            <ArrowLeft className="h-4 w-4" /> بازگشت به سبد
+          </Link>
         </div>
       </div>
     </div>

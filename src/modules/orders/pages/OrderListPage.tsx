@@ -1,68 +1,86 @@
-import { useQuery, useMutation } from "convex/react";
+import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useAuth } from "@/hooks/use-auth";
-import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
-import { ORDER_STATUSES } from "@/config/constants";
-import { toast } from "sonner";
+import { useState, useMemo } from "react";
+import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+
+const PAGE_SIZE = 15;
 
 export default function OrderListPage() {
-  const { user } = useAuth();
-  const isAdmin = user?.role === "admin" || user?.role === "manager";
-  const orders = useQuery(isAdmin ? api.orders.list : api.orders.listByUser);
-  const updateStatus = useMutation(api.orders.updateStatus);
+  const orders = useQuery(api.orders.list);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
 
-  const handleStatusChange = async (orderId: string, status: string) => {
-    try {
-      await updateStatus({ orderId: orderId as any, status: status as any });
-      toast.success("وضعیت سفارش بروزرسانی شد.");
-    } catch { toast.error("خطا در بروزرسانی وضعیت."); }
+  const filtered = useMemo(() => {
+    if (!orders) return [];
+    if (!search) return orders;
+    const q = search.toLowerCase();
+    return orders.filter((o: any) => o.orderNumber.toLowerCase().includes(q));
+  }, [orders, search]);
+
+  const paginated = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, page]);
+
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+
+  const statusMap: Record<string, { label: string; color: string }> = {
+    pending: { label: "در انتظار", color: "bg-amber-100 text-amber-700" },
+    paid: { label: "پرداخت شده", color: "bg-sky-100 text-sky-700" },
+    processing: { label: "در حال پردازش", color: "bg-violet-100 text-violet-700" },
+    shipped: { label: "ارسال شده", color: "bg-indigo-100 text-indigo-700" },
+    delivered: { label: "تحویل شده", color: "bg-emerald-100 text-emerald-700" },
+    cancelled: { label: "لغو شده", color: "bg-rose-100 text-rose-700" },
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">مدیریت سفارشات</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">{orders?.length ?? 0} سفارش ثبت‌شده</p>
+        <h1 className="text-2xl font-bold tracking-tight">سفارشات</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">{filtered.length} سفارش</p>
       </div>
 
-      {!orders || orders.length === 0 ? (
-        <div className="clay-card p-12 text-center"><p className="text-muted-foreground">هنوز سفارشی ثبت نشده است.</p></div>
-      ) : (
-        <div className="space-y-3">
-          {orders.map((order, i) => (
-            <motion.div key={order._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className="clay-card p-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-4">
-                  <div className="clay-icon flex h-10 w-10 items-center justify-center bg-primary/10 text-primary">
-                    <ExternalLink className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm">{order.orderNumber}</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {new Date(order.createdAt).toLocaleDateString("fa-IR")} · {order.items.length} کالا
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className="text-lg font-bold tracking-tight">{order.total.toLocaleString("fa-IR")} ت</span>
-                  <span className={`clay-badge px-3 py-1 text-[11px] font-medium ${
-                    order.status === "delivered" ? "bg-emerald-100 text-emerald-700" :
-                    order.status === "cancelled" ? "bg-rose-100 text-rose-700" :
-                    order.status === "paid" ? "bg-sky-100 text-sky-700" :
-                    "bg-amber-100 text-amber-700"
-                  }`}>
-                    {ORDER_STATUSES.find((s) => s.value === order.status)?.label || order.status}
+      <div className="clay-card p-3">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="جستجوی شماره سفارش..." className="clay-input w-full h-10 pl-9 pr-3 text-sm outline-none" />
+        </div>
+      </div>
+
+      <div className="clay-card overflow-hidden">
+        <table className="w-full text-sm">
+          <thead><tr className="border-b bg-muted/50">
+            <th className="p-3 text-right text-xs font-medium text-muted-foreground">شماره</th>
+            <th className="p-3 text-right text-xs font-medium text-muted-foreground">مبلغ</th>
+            <th className="p-3 text-right text-xs font-medium text-muted-foreground">تاریخ</th>
+            <th className="p-3 text-center text-xs font-medium text-muted-foreground">وضعیت</th>
+          </tr></thead>
+          <tbody>
+            {paginated.length === 0 ? (
+              <tr><td colSpan={4} className="p-8 text-center text-muted-foreground text-xs">سفارشی یافت نشد.</td></tr>
+            ) : paginated.map((o: any) => (
+              <tr key={o._id} className="border-b hover:bg-muted/30 transition-colors">
+                <td className="p-3 font-mono text-xs font-medium">{o.orderNumber}</td>
+                <td className="p-3 text-xs">{o.total.toLocaleString("fa-IR")} تومان</td>
+                <td className="p-3 text-xs text-muted-foreground">{new Date(o.createdAt).toLocaleDateString("fa-IR")}</td>
+                <td className="p-3 text-center">
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${statusMap[o.status]?.color || "bg-gray-100 text-gray-500"}`}>
+                    {statusMap[o.status]?.label || o.status}
                   </span>
-                  {isAdmin && (
-                    <select value={order.status} onChange={(e) => handleStatusChange(order._id, e.target.value)} className="clay-input px-2 py-1 text-xs outline-none">
-                      {ORDER_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                    </select>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between text-xs text-muted-foreground py-2">
+          <span>صفحه {page} از {totalPages} — مجموع {filtered.length} رکورد</span>
+          <div className="flex items-center gap-1">
+            <button onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+            <button onClick={() => setPage(Math.min(totalPages, page + 1))} disabled={page >= totalPages} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+          </div>
         </div>
       )}
     </div>
