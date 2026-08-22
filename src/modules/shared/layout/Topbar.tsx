@@ -3,7 +3,8 @@ import { useNavigate, Link } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Menu, Bell, Search, LogOut, ShoppingCart, Store } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { formatJalaliDate, formatPersianTime, toPersianDigits } from "@/lib/jalali";
 
 interface TopbarProps {
   onToggleSidebar: () => void;
@@ -15,6 +16,13 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const unreadCount = useQuery(api.notifications.getUnreadCount);
   const cartTotal = useQuery(api.cart.getCartTotal);
   const [searchQuery, setSearchQuery] = useState("");
+  const [now, setNow] = useState(Date.now());
+
+  // Update clock every minute
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   const handleSignOut = async () => {
     await signOut();
@@ -52,6 +60,13 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
         </form>
       </div>
 
+      {/* Jalali Date & Time */}
+      <div className="hidden lg:flex items-center gap-2 text-sm text-muted-foreground">
+        <span className="font-medium text-foreground/80">{formatPersianTime(now)}</span>
+        <span className="text-border">|</span>
+        <span>{formatJalaliDate(now)}</span>
+      </div>
+
       <div className="flex items-center gap-1.5">
         <Link
           to="/"
@@ -69,7 +84,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
           <ShoppingCart className="h-4 w-4" />
           {cartTotal && cartTotal.count > 0 && (
             <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-accent text-[9px] font-bold text-white">
-              {cartTotal.count}
+              {toPersianDigits(cartTotal.count)}
             </span>
           )}
         </Link>
@@ -82,7 +97,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
           <Bell className="h-4 w-4" />
           {unreadCount !== undefined && unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-destructive text-[9px] font-bold text-white">
-              {unreadCount}
+              {toPersianDigits(unreadCount)}
             </span>
           )}
         </Link>

@@ -1,10 +1,11 @@
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Package, ShoppingCart, ClipboardList, Users, Settings, Tag, Truck, LifeBuoy, Bell,
-  ChevronLeft, ChevronRight, Layers, BarChart3, FileText, Shield, Calendar, MessageSquare, User, Store, Tags,
+  ChevronLeft, ChevronRight, Layers, BarChart3, FileText, Shield, Calendar, MessageSquare, User, Tags, Search,
 } from "lucide-react";
+import { useState } from "react";
 
 interface SidebarProps { isOpen: boolean; onToggle: () => void; }
 
@@ -31,23 +32,64 @@ const navItems = [
 
 export function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredItems = searchQuery.trim()
+    ? navItems.filter((item) =>
+        item.label.includes(searchQuery.trim()) ||
+        item.path.toLowerCase().includes(searchQuery.trim().toLowerCase())
+      )
+    : navItems;
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/dashboard/products?search=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery("");
+    }
+  };
+
   return (
     <aside className={cn("clay-nav flex flex-col border-l transition-all duration-300 ease-in-out", isOpen ? "w-64" : "w-16")}>
+      {/* Brand */}
       <div className="flex h-14 items-center justify-between border-b px-4">
         {isOpen && <span className="text-base font-bold text-primary tracking-tight">Clubinex</span>}
         <button onClick={onToggle} className="clay-icon flex h-7 w-7 items-center justify-center rounded-lg bg-muted hover:bg-accent transition-colors">
           {isOpen ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
         </button>
       </div>
+
+      {/* User Info */}
       {isOpen && user && (
         <div className="border-b px-4 py-2.5">
           <p className="text-sm font-medium truncate">{user.name || "کاربر"}</p>
           <p className="text-[10px] text-muted-foreground truncate">{user.email || user.role || "user"}</p>
         </div>
       )}
+
+      {/* Search */}
+      {isOpen && (
+        <div className="px-3 py-2 border-b">
+          <form onSubmit={handleSearch}>
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="جستجو در منو..."
+                className="clay-input h-8 w-full pl-7 pr-3 text-xs outline-none"
+              />
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-2 px-1.5 space-y-0.5">
-        {navItems.map((item) => {
+        {filteredItems.map((item) => {
           const isActive = location.pathname === item.path || (item.path !== "/dashboard" && location.pathname.startsWith(item.path));
           return (
             <Link key={item.path} to={item.path} title={item.label}
@@ -59,6 +101,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
           );
         })}
       </nav>
+
       {isOpen && <div className="border-t px-4 py-2 text-[10px] text-muted-foreground text-center tracking-wide">Clubinex Commerce v1.0</div>}
     </aside>
   );

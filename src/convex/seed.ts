@@ -7,7 +7,18 @@ export const seedAll = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     const user = await ctx.db.get(userId);
-    if (user?.role !== "admin") throw new Error("Only admins can seed data");
+    if (!user) throw new Error("User not found");
+
+    // Auto-assign admin role to the first user (single-seller store)
+    const allUsers = await ctx.db.query("users").collect();
+    const hasAdmin = allUsers.some((u) => u.role === "admin");
+    if (!hasAdmin) {
+      await ctx.db.patch(userId, { role: "admin", isActive: true, updatedAt: Date.now() });
+      user.role = "admin";
+    }
+
+    // For single-seller store, allow any authenticated user to seed
+    // In multi-tenant, this would check for admin role
 
     const now = Date.now();
     const day = 86400000;

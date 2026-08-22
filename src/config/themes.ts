@@ -1,0 +1,328 @@
+/**
+ * Clubinex Commerce — 8 Built-in Claymorphism Theme Presets
+ * Each theme defines CSS custom properties that get applied to :root
+ */
+
+export interface ThemePreset {
+  id: string;
+  name: string;
+  nameFa: string;
+  preview: string; // CSS color for preview swatch
+  vars: Record<string, string>;
+  darkVars?: Record<string, string>;
+}
+
+export const THEME_PRESETS: ThemePreset[] = [
+  {
+    id: "indigo-clay",
+    name: "Indigo Clay",
+    nameFa: "ایندیگو",
+    preview: "oklch(0.55 0.14 260)",
+    vars: {
+      "--primary": "oklch(0.55 0.14 260)",
+      "--primary-foreground": "oklch(0.99 0 0)",
+      "--accent": "oklch(0.88 0.08 340)",
+      "--accent-foreground": "oklch(0.30 0.05 340)",
+      "--background": "oklch(0.975 0.003 270)",
+      "--foreground": "oklch(0.20 0.01 270)",
+      "--card": "oklch(0.99 0.002 270)",
+      "--card-foreground": "oklch(0.20 0.01 270)",
+      "--muted": "oklch(0.955 0.006 270)",
+      "--muted-foreground": "oklch(0.48 0.015 270)",
+      "--border": "oklch(0.90 0.01 270)",
+      "--input": "oklch(0.92 0.008 270)",
+      "--ring": "oklch(0.55 0.14 260)",
+    },
+    darkVars: {
+      "--primary": "oklch(0.65 0.16 260)",
+      "--primary-foreground": "oklch(0.12 0.02 260)",
+      "--accent": "oklch(0.32 0.06 340)",
+      "--accent-foreground": "oklch(0.92 0.01 340)",
+      "--background": "oklch(0.16 0.012 270)",
+      "--foreground": "oklch(0.94 0.004 270)",
+      "--card": "oklch(0.20 0.015 270)",
+      "--card-foreground": "oklch(0.94 0.004 270)",
+      "--muted": "oklch(0.24 0.01 270)",
+      "--muted-foreground": "oklch(0.58 0.01 270)",
+      "--border": "oklch(0.28 0.015 270)",
+      "--input": "oklch(0.26 0.015 270)",
+      "--ring": "oklch(0.65 0.16 260)",
+    },
+  },
+  {
+    id: "ocean-breeze",
+    name: "Ocean Breeze",
+    nameFa: "نسیم اقیانوس",
+    preview: "oklch(0.55 0.12 230)",
+    vars: {
+      "--primary": "oklch(0.55 0.12 230)",
+      "--primary-foreground": "oklch(0.99 0 0)",
+      "--accent": "oklch(0.75 0.10 180)",
+      "--accent-foreground": "oklch(0.25 0.04 230)",
+      "--background": "oklch(0.97 0.006 230)",
+      "--foreground": "oklch(0.18 0.02 230)",
+      "--card": "oklch(0.99 0.004 230)",
+      "--card-foreground": "oklch(0.18 0.02 230)",
+      "--muted": "oklch(0.94 0.008 230)",
+      "--muted-foreground": "oklch(0.45 0.02 230)",
+      "--border": "oklch(0.89 0.012 230)",
+      "--input": "oklch(0.91 0.01 230)",
+      "--ring": "oklch(0.55 0.12 230)",
+    },
+    darkVars: {
+      "--primary": "oklch(0.65 0.14 230)",
+      "--primary-foreground": "oklch(0.12 0.03 230)",
+      "--accent": "oklch(0.40 0.08 180)",
+      "--accent-foreground": "oklch(0.92 0.02 180)",
+      "--background": "oklch(0.15 0.015 230)",
+      "--foreground": "oklch(0.93 0.008 230)",
+      "--card": "oklch(0.19 0.018 230)",
+      "--card-foreground": "oklch(0.93 0.008 230)",
+      "--muted": "oklch(0.23 0.012 230)",
+      "--muted-foreground": "oklch(0.55 0.015 230)",
+      "--border": "oklch(0.27 0.015 230)",
+      "--input": "oklch(0.25 0.015 230)",
+      "--ring": "oklch(0.65 0.14 230)",
+    },
+  },
+  {
+    id: "forest-sage",
+    name: "Forest Sage",
+    nameFa: "جنگل سبز",
+    preview: "oklch(0.50 0.12 155)",
+    vars: {
+      "--primary": "oklch(0.50 0.12 155)",
+      "--primary-foreground": "oklch(0.99 0 0)",
+      "--accent": "oklch(0.80 0.08 85)",
+      "--accent-foreground": "oklch(0.28 0.04 155)",
+      "--background": "oklch(0.97 0.008 155)",
+      "--foreground": "oklch(0.18 0.02 155)",
+      "--card": "oklch(0.99 0.004 155)",
+      "--card-foreground": "oklch(0.18 0.02 155)",
+      "--muted": "oklch(0.94 0.01 155)",
+      "--muted-foreground": "oklch(0.42 0.02 155)",
+      "--border": "oklch(0.88 0.015 155)",
+      "--input": "oklch(0.91 0.01 155)",
+      "--ring": "oklch(0.50 0.12 155)",
+    },
+    darkVars: {
+      "--primary": "oklch(0.62 0.14 155)",
+      "--primary-foreground": "oklch(0.12 0.03 155)",
+      "--accent": "oklch(0.42 0.08 85)",
+      "--accent-foreground": "oklch(0.92 0.02 85)",
+      "--background": "oklch(0.15 0.015 155)",
+      "--foreground": "oklch(0.93 0.008 155)",
+      "--card": "oklch(0.19 0.018 155)",
+      "--card-foreground": "oklch(0.93 0.008 155)",
+      "--muted": "oklch(0.23 0.012 155)",
+      "--muted-foreground": "oklch(0.52 0.015 155)",
+      "--border": "oklch(0.27 0.015 155)",
+      "--input": "oklch(0.25 0.015 155)",
+      "--ring": "oklch(0.62 0.14 155)",
+    },
+  },
+  {
+    id: "sunset-glow",
+    name: "Sunset Glow",
+    nameFa: "غروب آفتاب",
+    preview: "oklch(0.58 0.14 45)",
+    vars: {
+      "--primary": "oklch(0.58 0.14 45)",
+      "--primary-foreground": "oklch(0.99 0 0)",
+      "--accent": "oklch(0.70 0.12 25)",
+      "--accent-foreground": "oklch(0.30 0.06 45)",
+      "--background": "oklch(0.98 0.006 60)",
+      "--foreground": "oklch(0.20 0.02 45)",
+      "--card": "oklch(0.995 0.003 60)",
+      "--card-foreground": "oklch(0.20 0.02 45)",
+      "--muted": "oklch(0.95 0.01 60)",
+      "--muted-foreground": "oklch(0.45 0.02 45)",
+      "--border": "oklch(0.90 0.015 60)",
+      "--input": "oklch(0.92 0.01 60)",
+      "--ring": "oklch(0.58 0.14 45)",
+    },
+    darkVars: {
+      "--primary": "oklch(0.68 0.16 45)",
+      "--primary-foreground": "oklch(0.15 0.03 45)",
+      "--accent": "oklch(0.45 0.10 25)",
+      "--accent-foreground": "oklch(0.92 0.02 25)",
+      "--background": "oklch(0.16 0.015 45)",
+      "--foreground": "oklch(0.93 0.008 45)",
+      "--card": "oklch(0.20 0.018 45)",
+      "--card-foreground": "oklch(0.93 0.008 45)",
+      "--muted": "oklch(0.24 0.012 45)",
+      "--muted-foreground": "oklch(0.55 0.015 45)",
+      "--border": "oklch(0.28 0.015 45)",
+      "--input": "oklch(0.26 0.015 45)",
+      "--ring": "oklch(0.68 0.16 45)",
+    },
+  },
+  {
+    id: "rose-petal",
+    name: "Rose Petal",
+    nameFa: "گل رز",
+    preview: "oklch(0.55 0.14 350)",
+    vars: {
+      "--primary": "oklch(0.55 0.14 350)",
+      "--primary-foreground": "oklch(0.99 0 0)",
+      "--accent": "oklch(0.75 0.10 30)",
+      "--accent-foreground": "oklch(0.30 0.06 350)",
+      "--background": "oklch(0.975 0.006 350)",
+      "--foreground": "oklch(0.20 0.015 350)",
+      "--card": "oklch(0.99 0.004 350)",
+      "--card-foreground": "oklch(0.20 0.015 350)",
+      "--muted": "oklch(0.95 0.008 350)",
+      "--muted-foreground": "oklch(0.46 0.02 350)",
+      "--border": "oklch(0.90 0.012 350)",
+      "--input": "oklch(0.92 0.008 350)",
+      "--ring": "oklch(0.55 0.14 350)",
+    },
+    darkVars: {
+      "--primary": "oklch(0.65 0.16 350)",
+      "--primary-foreground": "oklch(0.12 0.03 350)",
+      "--accent": "oklch(0.42 0.08 30)",
+      "--accent-foreground": "oklch(0.92 0.02 30)",
+      "--background": "oklch(0.16 0.012 350)",
+      "--foreground": "oklch(0.93 0.006 350)",
+      "--card": "oklch(0.20 0.015 350)",
+      "--card-foreground": "oklch(0.93 0.006 350)",
+      "--muted": "oklch(0.24 0.01 350)",
+      "--muted-foreground": "oklch(0.55 0.012 350)",
+      "--border": "oklch(0.28 0.015 350)",
+      "--input": "oklch(0.26 0.015 350)",
+      "--ring": "oklch(0.65 0.16 350)",
+    },
+  },
+  {
+    id: "midnight",
+    name: "Midnight",
+    nameFa: "نیمه‌شب",
+    preview: "oklch(0.60 0.12 270)",
+    vars: {
+      "--primary": "oklch(0.60 0.12 270)",
+      "--primary-foreground": "oklch(0.99 0 0)",
+      "--accent": "oklch(0.72 0.10 50)",
+      "--accent-foreground": "oklch(0.25 0.04 270)",
+      "--background": "oklch(0.96 0.004 270)",
+      "--foreground": "oklch(0.15 0.015 270)",
+      "--card": "oklch(0.98 0.003 270)",
+      "--card-foreground": "oklch(0.15 0.015 270)",
+      "--muted": "oklch(0.93 0.005 270)",
+      "--muted-foreground": "oklch(0.42 0.015 270)",
+      "--border": "oklch(0.88 0.01 270)",
+      "--input": "oklch(0.90 0.008 270)",
+      "--ring": "oklch(0.60 0.12 270)",
+    },
+    darkVars: {
+      "--primary": "oklch(0.70 0.14 270)",
+      "--primary-foreground": "oklch(0.10 0.03 270)",
+      "--accent": "oklch(0.50 0.10 50)",
+      "--accent-foreground": "oklch(0.92 0.02 50)",
+      "--background": "oklch(0.12 0.015 270)",
+      "--foreground": "oklch(0.92 0.006 270)",
+      "--card": "oklch(0.16 0.018 270)",
+      "--card-foreground": "oklch(0.92 0.006 270)",
+      "--muted": "oklch(0.20 0.01 270)",
+      "--muted-foreground": "oklch(0.50 0.012 270)",
+      "--border": "oklch(0.24 0.015 270)",
+      "--input": "oklch(0.22 0.015 270)",
+      "--ring": "oklch(0.70 0.14 270)",
+    },
+  },
+  {
+    id: "lavender-dream",
+    name: "Lavender Dream",
+    nameFa: "رویای اسطوخودو",
+    preview: "oklch(0.55 0.12 300)",
+    vars: {
+      "--primary": "oklch(0.55 0.12 300)",
+      "--primary-foreground": "oklch(0.99 0 0)",
+      "--accent": "oklch(0.78 0.08 330)",
+      "--accent-foreground": "oklch(0.30 0.05 300)",
+      "--background": "oklch(0.975 0.006 300)",
+      "--foreground": "oklch(0.18 0.015 300)",
+      "--card": "oklch(0.99 0.004 300)",
+      "--card-foreground": "oklch(0.18 0.015 300)",
+      "--muted": "oklch(0.95 0.008 300)",
+      "--muted-foreground": "oklch(0.44 0.02 300)",
+      "--border": "oklch(0.90 0.012 300)",
+      "--input": "oklch(0.92 0.008 300)",
+      "--ring": "oklch(0.55 0.12 300)",
+    },
+    darkVars: {
+      "--primary": "oklch(0.65 0.14 300)",
+      "--primary-foreground": "oklch(0.12 0.03 300)",
+      "--accent": "oklch(0.45 0.08 330)",
+      "--accent-foreground": "oklch(0.92 0.02 330)",
+      "--background": "oklch(0.16 0.015 300)",
+      "--foreground": "oklch(0.93 0.006 300)",
+      "--card": "oklch(0.20 0.018 300)",
+      "--card-foreground": "oklch(0.93 0.006 300)",
+      "--muted": "oklch(0.24 0.012 300)",
+      "--muted-foreground": "oklch(0.55 0.015 300)",
+      "--border": "oklch(0.28 0.015 300)",
+      "--input": "oklch(0.26 0.015 300)",
+      "--ring": "oklch(0.65 0.14 300)",
+    },
+  },
+  {
+    id: "warm-sand",
+    name: "Warm Sand",
+    nameFa: "شن‌های گرم",
+    preview: "oklch(0.55 0.08 70)",
+    vars: {
+      "--primary": "oklch(0.55 0.08 70)",
+      "--primary-foreground": "oklch(0.99 0 0)",
+      "--accent": "oklch(0.62 0.10 25)",
+      "--accent-foreground": "oklch(0.30 0.04 70)",
+      "--background": "oklch(0.98 0.005 70)",
+      "--foreground": "oklch(0.20 0.015 70)",
+      "--card": "oklch(0.995 0.003 70)",
+      "--card-foreground": "oklch(0.20 0.015 70)",
+      "--muted": "oklch(0.95 0.008 70)",
+      "--muted-foreground": "oklch(0.46 0.015 70)",
+      "--border": "oklch(0.90 0.012 70)",
+      "--input": "oklch(0.92 0.008 70)",
+      "--ring": "oklch(0.55 0.08 70)",
+    },
+    darkVars: {
+      "--primary": "oklch(0.65 0.10 70)",
+      "--primary-foreground": "oklch(0.12 0.03 70)",
+      "--accent": "oklch(0.45 0.08 25)",
+      "--accent-foreground": "oklch(0.92 0.02 25)",
+      "--background": "oklch(0.16 0.012 70)",
+      "--foreground": "oklch(0.93 0.006 70)",
+      "--card": "oklch(0.20 0.015 70)",
+      "--card-foreground": "oklch(0.93 0.006 70)",
+      "--muted": "oklch(0.24 0.01 70)",
+      "--muted-foreground": "oklch(0.55 0.012 70)",
+      "--border": "oklch(0.28 0.015 70)",
+      "--input": "oklch(0.26 0.015 70)",
+      "--ring": "oklch(0.65 0.10 70)",
+    },
+  },
+];
+
+/** Apply a theme preset by setting CSS variables on <html> */
+export function applyTheme(themeId: string) {
+  const preset = THEME_PRESETS.find((t) => t.id === themeId);
+  if (!preset) return;
+  const root = document.documentElement;
+  const isDark = root.classList.contains("dark");
+  const vars = isDark && preset.darkVars ? { ...preset.vars, ...preset.darkVars } : preset.vars;
+  for (const [key, value] of Object.entries(vars)) {
+    root.style.setProperty(key, value);
+  }
+  localStorage.setItem("clubinex-theme", themeId);
+}
+
+/** Load saved theme from localStorage and apply it */
+export function loadSavedTheme() {
+  const saved = localStorage.getItem("clubinex-theme");
+  if (saved) applyTheme(saved);
+}
+
+/** Get the current theme ID from localStorage */
+export function getCurrentTheme(): string {
+  return localStorage.getItem("clubinex-theme") || "indigo-clay";
+}

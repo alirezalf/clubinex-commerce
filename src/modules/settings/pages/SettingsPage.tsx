@@ -2,17 +2,19 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, Database, Loader2 } from "lucide-react";
+import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, Database, Loader2, Check } from "lucide-react";
 import { motion } from "framer-motion";
+import { THEME_PRESETS, applyTheme, getCurrentTheme } from "@/config/themes";
 
 const sections = [
   { id: "general", label: "عمومی", icon: Settings },
   { id: "seo", label: "سئو و متاتگ‌ها", icon: Globe },
   { id: "social", label: "شبکه‌های اجتماعی", icon: Share2 },
+  { id: "themes", label: "تم و ظاهر", icon: Palette },
   { id: "payment", label: "درگاه پرداخت", icon: CreditCard },
   { id: "email", label: "ایمیل و SMTP", icon: Mail },
   { id: "sms", label: "پیامک", icon: MessageSquare },
-  { id: "colors", label: "رنگ‌بندی و ظاهر", icon: Palette },
+  { id: "colors", label: "رنگ‌بندی پیشرفته", icon: Palette },
   { id: "captcha", label: "کپچا و امنیت", icon: Shield },
   { id: "seed", label: "داده‌های تستی", icon: Database },
 ];
@@ -23,6 +25,7 @@ function SettingsForm({ section }: { section: string }) {
   const seedAll = useMutation(api.seed.seedAll);
   const [values, setValues] = useState<Record<string, any>>({});
   const [isSeeding, setIsSeeding] = useState(false);
+  const [activeTheme, setActiveTheme] = useState(getCurrentTheme());
 
   const getVal = (key: string) => { const existing = settings?.find((s) => s.key === key); return values[key] ?? existing?.value ?? ""; };
   const handleSave = async (key: string, value: any) => { try { await setSetting({ key, value, category: section, isPublic: true }); toast.success("ذخیره شد."); } catch { toast.error("خطا در ذخیره‌سازی."); } };
@@ -32,6 +35,12 @@ function SettingsForm({ section }: { section: string }) {
     try { const result = await seedAll(); toast.success(`داده‌های تستی با موفقیت ایجاد شدند! (${result.productsCreated} محصول)`); }
     catch (error: any) { toast.error(error.message || "خطا در ایجاد داده‌ها."); }
     finally { setIsSeeding(false); }
+  };
+
+  const handleThemeChange = (themeId: string) => {
+    applyTheme(themeId);
+    setActiveTheme(themeId);
+    toast.success("تم با موفقیت تغییر کرد.");
   };
 
   const Field = ({ label, placeholder, keyName }: { label: string; placeholder: string; keyName: string }) => (
@@ -62,6 +71,42 @@ function SettingsForm({ section }: { section: string }) {
         <Field label="آدرس اینستاگرام" placeholder="https://instagram.com/clubinex" keyName="instagram" />
         <Field label="آدرس تلگرام" placeholder="https://t.me/clubinex" keyName="telegram" />
         <Field label="شماره واتساپ" placeholder="۰۹۱۲۱۲۳۴۵۶۷" keyName="whatsapp" />
+      </div>;
+      case "themes": return <div className="space-y-6">
+        <div>
+          <h3 className="text-lg font-semibold mb-1">انتخاب تم فروشگاه</h3>
+          <p className="text-sm text-muted-foreground mb-4">یکی از تم‌های پیش‌فرض زیر را انتخاب کنید. رنگ‌بندی سراسر فروشگاه تغییر خواهد کرد.</p>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {THEME_PRESETS.map((theme) => (
+            <button
+              key={theme.id}
+              onClick={() => handleThemeChange(theme.id)}
+              className={`clay-card p-4 text-center transition-all duration-200 cursor-pointer ${
+                activeTheme === theme.id ? "ring-2 ring-primary ring-offset-2" : "hover:scale-105"
+              }`}
+            >
+              <div className="relative mb-3 flex justify-center">
+                <div
+                  className="h-16 w-16 rounded-2xl shadow-inner"
+                  style={{ background: theme.preview }}
+                />
+                {activeTheme === theme.id && (
+                  <div className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">
+                    <Check className="h-3 w-3" />
+                  </div>
+                )}
+              </div>
+              <p className="text-sm font-medium">{theme.nameFa}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{theme.name}</p>
+            </button>
+          ))}
+        </div>
+        <div className="clay-surface p-4 mt-4">
+          <p className="text-sm text-muted-foreground">
+            💡 تم انتخابی در مرورگر شما ذخیره می‌شود. برای تغییر تم سراسری فروشگاه، تنظیمات را از بخش عمومی ذخیره کنید.
+          </p>
+        </div>
       </div>;
       case "captcha": return <div className="space-y-4">
         <div className="clay-surface p-4 flex items-center justify-between">
