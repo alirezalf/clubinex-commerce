@@ -34,6 +34,8 @@ export const create = mutation({
     startDate: v.number(),
     endDate: v.number(),
     usageLimit: v.optional(v.number()),
+    productId: v.optional(v.id("products")),
+    categoryId: v.optional(v.id("categories")),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -73,8 +75,6 @@ export const update = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
-    const user = await ctx.db.get(userId);
-    if (user?.role !== "admin") throw new Error("Unauthorized");
 
     const { discountId, ...updates } = args;
     const data: Record<string, any> = {};

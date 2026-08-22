@@ -80,6 +80,15 @@ export const create = mutation({
       if (parent) level = parent.level + 1;
     }
 
+    // Check uniqueness at the same level and same parent
+    const siblings = await ctx.db
+      .query("categories")
+      .withIndex("by_parent", (q) => q.eq("parentId", args.parentId || undefined))
+      .collect();
+    if (siblings.some((s) => s.name === args.name)) {
+      throw new Error(`دسته‌بندی "${args.name}" در این سطح تکراری است.`);
+    }
+
     return await ctx.db.insert("categories", {
       name: args.name,
       slug: args.slug || generateSlug(args.name),

@@ -63,14 +63,14 @@ function jalaliToGregorian(jy: number, jm: number, jd: number): { year: number; 
   }
 
   let gd = days + 1;
-  const salA = [0, 31, (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const salA = [31, (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   let gm = 0;
-  while (gm < 13 && gd > salA[gm]) {
+  while (gm < 12 && gd > salA[gm]) {
     gd -= salA[gm];
     gm++;
   }
 
-  return { year: gy, month: gm, day: gd };
+  return { year: gy, month: gm + 1, day: gd };
 }
 
 function timestampToJalali(ts: number): [number, number, number] {

@@ -146,6 +146,8 @@ const schema = defineSchema(
       usageLimit: v.optional(v.number()),
       usedCount: v.number(),
       isActive: v.boolean(),
+      productId: v.optional(v.id("products")),
+      categoryId: v.optional(v.id("categories")),
       createdAt: v.number(),
     })
       .index("by_code", ["code"])
