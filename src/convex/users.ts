@@ -40,6 +40,7 @@ export const makeAdmin = mutation({
 export const updateProfile = mutation({
   args: {
     name: v.optional(v.string()),
+    lastName: v.optional(v.string()),
     phone: v.optional(v.string()),
     nationalCode: v.optional(v.string()),
     address: v.optional(v.string()),
