@@ -3,7 +3,7 @@ import { api } from "@/convex/_generated/api";
 import { useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { motion } from "framer-motion";
-import { Search, SlidersHorizontal, Grid3X3, LayoutList, Star, ChevronDown, X, ArrowUpDown } from "lucide-react";
+import { Search, SlidersHorizontal, Grid3X3, LayoutList, Star, ChevronDown, X, ArrowUpDown, Home } from "lucide-react";
 
 function ProductCard({ product }: { product: any }) {
   const hasDiscount = product.salePrice && product.salePrice < product.price;
@@ -114,8 +114,15 @@ export default function StoreProductsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-white border-b border-gray-100">
+      <div className="bg-white border-b border-gray-100 sticky top-0 z-10">
         <div className="mx-auto max-w-7xl px-4 py-4">
+          {/* Top bar with home link */}
+          <div className="flex items-center justify-between mb-3">
+            <Link to="/" className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-primary transition-colors">
+              <Home className="h-3.5 w-3.5" />
+              بازگشت به خانه
+            </Link>
+          </div>
           <div className="flex items-center gap-3 mb-4">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -198,22 +205,27 @@ export default function StoreProductsPage() {
                 {/* Price Range */}
                 <div>
                   <h4 className="text-xs font-semibold text-gray-500 mb-2">محدوده قیمت</h4>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      value={priceRange[0]}
-                      onChange={(e) => setPriceRange([Number(e.target.value), priceRange[1]])}
-                      placeholder="از"
-                      className="flex-1 h-9 rounded-lg bg-gray-100 border-0 px-3 text-xs outline-none"
-                    />
-                    <span className="text-gray-300">—</span>
-                    <input
-                      type="number"
-                      value={priceRange[1]}
-                      onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
-                      placeholder="تا"
-                      className="flex-1 h-9 rounded-lg bg-gray-100 border-0 px-3 text-xs outline-none"
-                    />
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-gray-400 w-8">از</span>
+                      <input
+                        type="number"
+                        value={priceRange[0]}
+                        onChange={(e) => setPriceRange([Number(e.target.value), priceRange[1]])}
+                        className="flex-1 h-9 rounded-lg bg-gray-100 border-0 px-3 text-xs outline-none"
+                      />
+                      <span className="text-[10px] text-gray-400">ت</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-gray-400 w-8">تا</span>
+                      <input
+                        type="number"
+                        value={priceRange[1]}
+                        onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
+                        className="flex-1 h-9 rounded-lg bg-gray-100 border-0 px-3 text-xs outline-none"
+                      />
+                      <span className="text-[10px] text-gray-400">ت</span>
+                    </div>
                   </div>
                 </div>
               </div>

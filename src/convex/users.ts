@@ -17,6 +17,27 @@ export const getCurrentUser = async (ctx: any) => {
   return await ctx.db.get(userId);
 };
 
+// Make current user admin — for development only
+export const makeAdmin = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (!user) throw new Error("User not found");
+
+    // If no admin exists, make this user admin
+    const allUsers = await ctx.db.query("users").collect();
+    const hasAdmin = allUsers.some((u) => u.role === "admin");
+    if (hasAdmin && user.role !== "admin") {
+      throw new Error("An admin already exists");
+    }
+
+    await ctx.db.patch(userId, { role: "admin", isActive: true, updatedAt: Date.now() });
+    return { success: true };
+  },
+});
+
 export const updateProfile = mutation({
   args: {
     name: v.optional(v.string()),

@@ -61,12 +61,26 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
         </button>
       </div>
 
-      {/* User Info */}
+      {/* User Profile */}
       {isOpen && user && (
-        <div className="border-b px-4 py-2.5">
-          <p className="text-sm font-medium truncate">{user.name || "کاربر"}</p>
-          <p className="text-[10px] text-muted-foreground truncate">{user.email || user.role || "user"}</p>
-        </div>
+        <button
+          onClick={() => navigate("/dashboard/profile")}
+          className="border-b px-4 py-3 hover:bg-muted/50 transition-colors text-right w-full"
+        >
+          <div className="flex items-center gap-3">
+            {user.avatar ? (
+              <img src={user.avatar} alt={user.name || ""} className="h-9 w-9 rounded-full object-cover border-2 border-primary/20" />
+            ) : (
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-bold border-2 border-primary/20">
+                {user.name?.[0] || "?"}
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold truncate">{user.name || "کاربر"}</p>
+              <p className="text-[10px] text-muted-foreground truncate">{user.email || user.role || "user"}</p>
+            </div>
+          </div>
+        </button>
       )}
 
       {/* Search */}
@@ -87,8 +101,8 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
         </div>
       )}
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-2 px-1.5 space-y-0.5">
+      {/* Navigation — hidden scrollbar */}
+      <nav className="flex-1 overflow-y-auto py-2 px-1.5 space-y-0.5 sidebar-scroll">
         {filteredItems.map((item) => {
           const isActive = location.pathname === item.path || (item.path !== "/dashboard" && location.pathname.startsWith(item.path));
           return (

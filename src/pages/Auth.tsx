@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/input-otp";
 import { useAuth } from "@/hooks/use-auth";
 import logo from "@/assets/logo.svg";
-import { ArrowRight, Loader2, Mail, UserX } from "lucide-react";
+import { ArrowRight, Loader2, Mail, UserX, Home } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { motion } from "framer-motion";
@@ -82,13 +82,18 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4 relative">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
         className="clay-card w-full max-w-[420px] overflow-hidden"
       >
+        <button onClick={() => navigate("/")} className="absolute top-4 right-4 flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors z-10">
+          <Home className="h-4 w-4" />
+          بازگشت به خانه
+        </button>
+
         {step === "signIn" ? (
           <>
             <div className="p-8 pb-0 text-center">

@@ -2,7 +2,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, Database, Loader2, Check } from "lucide-react";
+import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, Database, Loader2, Check, Crown } from "lucide-react";
 import { motion } from "framer-motion";
 import { THEME_PRESETS, applyTheme, getCurrentTheme } from "@/config/themes";
 
@@ -23,8 +23,10 @@ function SettingsForm({ section }: { section: string }) {
   const settings = useQuery(api.settings.getByCategory, { category: section });
   const setSetting = useMutation(api.settings.set);
   const seedAll = useMutation(api.seed.seedAll);
+  const makeAdmin = useMutation(api.users.makeAdmin);
   const [values, setValues] = useState<Record<string, any>>({});
   const [isSeeding, setIsSeeding] = useState(false);
+  const [isMakingAdmin, setIsMakingAdmin] = useState(false);
   const [activeTheme, setActiveTheme] = useState(getCurrentTheme());
 
   const getVal = (key: string) => { const existing = settings?.find((s) => s.key === key); return values[key] ?? existing?.value ?? ""; };
@@ -35,6 +37,13 @@ function SettingsForm({ section }: { section: string }) {
     try { const result = await seedAll(); toast.success(`داده‌های تستی با موفقیت ایجاد شدند! (${result.productsCreated} محصول)`); }
     catch (error: any) { toast.error(error.message || "خطا در ایجاد داده‌ها."); }
     finally { setIsSeeding(false); }
+  };
+
+  const handleMakeAdmin = async () => {
+    setIsMakingAdmin(true);
+    try { await makeAdmin(); toast.success("شما اکنون ادمین هستید!"); }
+    catch (error: any) { toast.error(error.message || "خطا."); }
+    finally { setIsMakingAdmin(false); }
   };
 
   const handleThemeChange = (themeId: string) => {
@@ -143,6 +152,20 @@ function SettingsForm({ section }: { section: string }) {
           </ul>
           <button onClick={handleSeed} disabled={isSeeding} className="clay-button flex items-center gap-2 px-6 py-3 text-sm font-semibold">
             {isSeeding ? <><Loader2 className="h-4 w-4 animate-spin" /> در حال ایجاد داده‌ها...</> : <><Database className="h-4 w-4" /> ایجاد تمام داده‌های تستی</>}
+          </button>
+        </div>
+
+        {/* Make Admin */}
+        <div className="clay-card p-6 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="clay-icon flex h-12 w-12 items-center justify-center bg-amber-100 text-amber-600"><Crown className="h-6 w-6" /></div>
+            <div>
+              <h3 className="font-semibold">تبدیل به ادمین</h3>
+              <p className="text-sm text-muted-foreground">در مرحله توسعه، خود را ادمین کنید تا به همه بخش‌ها دسترسی داشته باشید</p>
+            </div>
+          </div>
+          <button onClick={handleMakeAdmin} disabled={isMakingAdmin} className="clay-button flex items-center gap-2 px-6 py-3 text-sm font-semibold bg-amber-500 hover:bg-amber-600">
+            {isMakingAdmin ? <><Loader2 className="h-4 w-4 animate-spin" /> ...</> : <><Crown className="h-4 w-4" /> تبدیل به ادمین</>}
           </button>
         </div>
       </div>;
