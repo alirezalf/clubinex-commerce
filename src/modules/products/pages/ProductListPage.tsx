@@ -1,71 +1,21 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link, useSearchParams } from "react-router";
-import { Star, Eye, Search, SlidersHorizontal } from "lucide-react";
 import { useState, useMemo } from "react";
 
-function ProductCard({ product }: { product: any }) {
-  const hasDiscount = product.salePrice && product.salePrice < product.price;
-  const discountPercent = hasDiscount
-    ? Math.round(((product.price - product.salePrice) / product.price) * 100)
-    : 0;
-
-  return (
-    <Link to={`/dashboard/products/${product.slug}`}>
-      <div className="clay-card overflow-hidden cursor-pointer group transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-        <div className="relative aspect-square bg-muted/50 overflow-hidden">
-          {product.images && product.images.length > 0 ? (
-            <img src={product.images[0]} alt={product.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" />
-          ) : (
-            <div className="flex h-full items-center justify-center text-4xl text-muted-foreground">📦</div>
-          )}
-          {hasDiscount && (
-            <span className="absolute top-3 right-3 bg-destructive text-white text-xs font-bold px-2 py-1 rounded-lg">
-              {discountPercent}%-
-            </span>
-          )}
-          {!product.isActive && (
-            <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
-              <span className="text-sm font-medium text-muted-foreground">غیرفعال</span>
-            </div>
-          )}
-        </div>
-        <div className="p-4">
-          <h3 className="font-semibold text-sm mb-1 line-clamp-1">{product.name}</h3>
-          <div className="flex items-center gap-1 mb-2">
-            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-            <span className="text-xs text-muted-foreground">{product.rating ?? 0} ({product.reviewCount ?? 0})</span>
-          </div>
-          <div className="flex items-center gap-2">
-            {hasDiscount ? (
-              <>
-                <span className="text-lg font-bold text-primary">{product.salePrice.toLocaleString("fa-IR")} ت</span>
-                <span className="text-xs text-muted-foreground line-through">{product.price.toLocaleString("fa-IR")} ت</span>
-              </>
-            ) : (
-              <span className="text-lg font-bold text-primary">{product.price.toLocaleString("fa-IR")} ت</span>
-            )}
-          </div>
-          <div className="flex items-center justify-between mt-2">
-            <span className={`text-xs font-medium ${product.stock > 0 ? "text-emerald-600" : "text-rose-500"}`}>
-              {product.stock > 0 ? `${product.stock} عدد موجود` : "ناموجود"}
-            </span>
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <Eye className="h-3 w-3" /> {product.views}
-            </span>
-          </div>
-        </div>
-      </div>
-    </Link>
-  );
-}
+const SORT_OPTIONS = [
+  { value: "newest", label: "جدیدترین" },
+  { value: "price_asc", label: "ارزان‌ترین" },
+  { value: "price_desc", label: "گران‌ترین" },
+  { value: "views", label: "پربازدیدترین" },
+] as const;
 
 export default function ProductListPage() {
   const products = useQuery(api.products.listActive);
   const [searchParams] = useSearchParams();
   const initialSearch = searchParams.get("search") || "";
   const [search, setSearch] = useState(initialSearch);
-  const [sortBy, setSortBy] = useState<"newest" | "price_asc" | "price_desc" | "views">("newest");
+  const [sortBy, setSortBy] = useState<string>("newest");
 
   const filteredProducts = useMemo(() => {
     if (!products) return [];
@@ -73,55 +23,173 @@ export default function ProductListPage() {
     if (search) {
       const q = search.toLowerCase();
       result = result.filter(
-        (p) => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.tags.some((t) => t.toLowerCase().includes(q))
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.description || "").toLowerCase().includes(q) ||
+          (p.tags || []).some((t) => t.toLowerCase().includes(q))
       );
     }
     switch (sortBy) {
-      case "price_asc": result.sort((a, b) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price)); break;
-      case "price_desc": result.sort((a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price)); break;
-      case "views": result.sort((a, b) => b.views - a.views); break;
-      default: result.sort((a, b) => b.createdAt - a.createdAt);
+      case "price_asc":
+        result.sort((a, b) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price));
+        break;
+      case "price_desc":
+        result.sort((a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price));
+        break;
+      case "views":
+        result.sort((a, b) => (b.views || 0) - (a.views || 0));
+        break;
+      default:
+        result.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
     return result;
   }, [products, search, sortBy]);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">محصولات فروشگاه</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{products?.length ?? 0} محصول در فروشگاه</p>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {products?.length ?? 0} محصول
+          </p>
         </div>
-        <Link to="/dashboard/products/new" className="clay-button px-4 py-2 text-sm font-semibold">
+        <Link
+          to="/dashboard/products/new"
+          className="clay-button px-4 py-2 text-sm font-semibold"
+        >
           + افزودن محصول
         </Link>
       </div>
 
+      {/* Filters */}
       <div className="clay-card p-4 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجو بر اساس نام، توضیحات یا تگ..." className="clay-input h-10 w-full pl-9 pr-3 text-sm outline-none" />
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none">
+            🔍
+          </span>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="جستجو بر اساس نام، توضیحات یا تگ..."
+            className="clay-input h-10 w-full pr-9 pl-3 text-sm outline-none"
+          />
         </div>
-        <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)} className="clay-input h-10 px-3 text-sm outline-none">
-            <option value="newest">جدیدترین</option>
-            <option value="price_asc">ارزان‌ترین</option>
-            <option value="price_desc">گران‌ترین</option>
-            <option value="views">پربازدیدترین</option>
-          </select>
-        </div>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          className="clay-input h-10 px-3 text-sm outline-none"
+        >
+          {SORT_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
 
+      {/* Product Grid */}
       {filteredProducts.length === 0 ? (
         <div className="clay-card p-12 text-center">
-          <p className="text-muted-foreground">محصولی یافت نشد.</p>
+          <p className="text-4xl mb-3">📦</p>
+          <p className="text-muted-foreground">
+            {search ? "محصولی با این مشخصات یافت نشد." : "هنوز محصولی اضافه نشده است."}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
+          {filteredProducts.map((product) => {
+            const hasDiscount =
+              product.salePrice && product.salePrice < product.price;
+            const discountPercent = hasDiscount
+              ? Math.round(
+                  ((product.price - product.salePrice!) / product.price) * 100
+                )
+              : 0;
+
+            return (
+              <Link
+                key={product._id}
+                to={`/dashboard/products/${product.slug}`}
+              >
+                <div className="clay-card overflow-hidden cursor-pointer group transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+                  {/* Image */}
+                  <div className="relative aspect-square bg-muted/50 overflow-hidden">
+                    {product.images && product.images.length > 0 ? (
+                      <img
+                        src={product.images[0]}
+                        alt={product.name}
+                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-4xl text-muted-foreground">
+                        📦
+                      </div>
+                    )}
+                    {hasDiscount && (
+                      <span className="absolute top-3 right-3 bg-destructive text-white text-xs font-bold px-2 py-1 rounded-lg">
+                        {discountPercent}%-
+                      </span>
+                    )}
+                    {!product.isActive && (
+                      <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
+                        <span className="text-sm font-medium text-muted-foreground">
+                          غیرفعال
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Info */}
+                  <div className="p-4">
+                    <h3 className="font-semibold text-sm mb-1 line-clamp-1">
+                      {product.name}
+                    </h3>
+                    <div className="flex items-center gap-1 mb-2">
+                      <span className="text-amber-400 text-xs">★</span>
+                      <span className="text-xs text-muted-foreground">
+                        {product.rating ?? 0} ({product.reviewCount ?? 0})
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {hasDiscount ? (
+                        <>
+                          <span className="text-lg font-bold text-primary">
+                            {product.salePrice!.toLocaleString("fa-IR")} ت
+                          </span>
+                          <span className="text-xs text-muted-foreground line-through">
+                            {product.price.toLocaleString("fa-IR")} ت
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-lg font-bold text-primary">
+                          {product.price.toLocaleString("fa-IR")} ت
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between mt-2">
+                      <span
+                        className={`text-xs font-medium ${
+                          product.stock > 0
+                            ? "text-emerald-600"
+                            : "text-rose-500"
+                        }`}
+                      >
+                        {product.stock > 0
+                          ? `${product.stock} عدد موجود`
+                          : "ناموجود"}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        👁 {product.views || 0}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>
