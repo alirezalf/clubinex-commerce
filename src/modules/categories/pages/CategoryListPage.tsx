@@ -1,31 +1,113 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { motion } from "framer-motion";
-import { Plus, FolderTree, Trash2, ChevronRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Layers, Plus, Edit3, Trash2, ChevronRight, ChevronDown, FolderOpen } from "lucide-react";
 
-function CategoryItem({ category, allCategories, depth = 0 }: { category: any; allCategories: any[]; depth?: number }) {
-  const [expanded, setExpanded] = useState(true);
-  const removeCategory = useMutation(api.categories.remove);
+interface Category {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  image?: string;
+  parentId?: string;
+  level: number;
+  order: number;
+  isActive: boolean;
+}
+
+function CategoryTreeItem({
+  category,
+  allCategories,
+  depth = 0,
+  expanded,
+  onToggle,
+  onEdit,
+  onDelete,
+}: {
+  category: Category;
+  allCategories: Category[];
+  depth?: number;
+  expanded: Set<string>;
+  onToggle: (id: string) => void;
+  onEdit: (cat: Category) => void;
+  onDelete: (id: string) => void;
+}) {
   const children = allCategories.filter((c) => c.parentId === category._id);
+  const hasChildren = children.length > 0;
+  const isExpanded = expanded.has(category._id);
 
   return (
     <div>
-      <div className="clay-surface p-3 flex items-center gap-2" style={{ marginRight: `${depth * 24}px` }}>
-        {children.length > 0 ? (
-          <button onClick={() => setExpanded(!expanded)} className="text-muted-foreground">
-            {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-          </button>
-        ) : <div className="w-4" />}
-        <FolderTree className="h-4 w-4 text-primary" />
-        <span className="text-sm font-medium flex-1">{category.name}</span>
-        <span className="text-[11px] text-muted-foreground">سطح {category.level}</span>
-        <button onClick={() => { removeCategory({ categoryId: category._id }); toast.success("دسته‌بندی حذف شد."); }} className="text-rose-500 hover:text-rose-700">
-          <Trash2 className="h-4 w-4" />
+      <div
+        className={`flex items-center gap-3 py-3 px-4 rounded-xl transition-all hover:bg-muted/50 group`}
+        style={{ paddingRight: `${depth * 2.5 + 1}rem` }}
+      >
+        {/* Expand/collapse button */}
+        <button
+          onClick={() => hasChildren && onToggle(category._id)}
+          className={`flex h-6 w-6 items-center justify-center rounded-lg transition-colors shrink-0 ${
+            hasChildren ? "text-foreground hover:bg-muted" : "text-transparent"
+          }`}
+        >
+          {hasChildren ? (
+            isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />
+          ) : (
+            <FolderOpen className="h-3.5 w-3.5 text-muted-foreground" />
+          )}
         </button>
+
+        {/* Category image */}
+        {category.image && (
+          <div className="h-8 w-8 rounded-lg overflow-hidden bg-muted shrink-0">
+            <img src={category.image} alt={category.name} className="h-full w-full object-cover" />
+          </div>
+        )}
+
+        {/* Name and info */}
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium truncate">{category.name}</p>
+          <div className="flex items-center gap-2 mt-0.5">
+            <span className="text-[10px] text-muted-foreground">/{category.slug}</span>
+            {hasChildren && (
+              <span className="text-[10px] text-primary font-medium">{children.length} زیرمجموعه</span>
+            )}
+            <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${category.isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
+              {category.isActive ? "فعال" : "غیرفعال"}
+            </span>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button onClick={() => onEdit(category)} className="clay-icon flex h-7 w-7 items-center justify-center rounded-lg bg-muted hover:bg-accent transition-colors">
+            <Edit3 className="h-3.5 w-3.5" />
+          </button>
+          <button onClick={() => onDelete(category._id)} className="clay-icon flex h-7 w-7 items-center justify-center rounded-lg bg-destructive/10 hover:bg-destructive/20 text-destructive transition-colors">
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
-      {expanded && children.map((child) => <CategoryItem key={child._id} category={child} allCategories={allCategories} depth={depth + 1} />)}
+
+      {/* Children */}
+      {isExpanded && children.length > 0 && (
+        <div className="space-y-0.5">
+          {children
+            .sort((a, b) => a.order - b.order)
+            .map((child) => (
+              <CategoryTreeItem
+                key={child._id}
+                category={child}
+                allCategories={allCategories}
+                depth={depth + 1}
+                expanded={expanded}
+                onToggle={onToggle}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
+            ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -33,59 +115,128 @@ function CategoryItem({ category, allCategories, depth = 0 }: { category: any; a
 export default function CategoryListPage() {
   const categories = useQuery(api.categories.list);
   const createCategory = useMutation(api.categories.create);
+  const updateCategory = useMutation(api.categories.update);
+  const deleteCategory = useMutation(api.categories.remove);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [showForm, setShowForm] = useState(false);
-  const [name, setName] = useState("");
-  const [parentId, setParentId] = useState<string>("");
-  const [description, setDescription] = useState("");
+  const [editCat, setEditCat] = useState<Category | null>(null);
+  const [form, setForm] = useState({ name: "", slug: "", description: "", parentId: "", isActive: true });
 
-  const rootCategories = categories?.filter((c) => !c.parentId) ?? [];
+  const rootCategories = (categories || []).filter((c: Category) => !c.parentId).sort((a: Category, b: Category) => a.order - b.order);
 
-  const handleCreate = async () => {
-    if (!name) { toast.error("نام دسته‌بندی را وارد کنید."); return; }
+  const toggleExpand = (id: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const expandAll = () => {
+    const allIds = new Set((categories || []).map((c: Category) => c._id));
+    setExpanded(allIds);
+  };
+
+  const handleSubmit = async () => {
+    if (!form.name.trim()) { toast.error("نام دسته‌بندی الزامی است."); return; }
     try {
-      await createCategory({ name, parentId: (parentId || undefined) as any, description: description || undefined });
-      toast.success("دسته‌بندی جدید ایجاد شد.");
-      setShowForm(false); setName(""); setParentId(""); setDescription("");
-    } catch { toast.error("خطا در ایجاد دسته‌بندی."); }
+      if (editCat) {
+        await updateCategory({ categoryId: editCat._id as any, name: form.name, slug: form.slug, description: form.description || undefined });
+        toast.success("دسته‌بندی بروزرسانی شد.");
+      } else {
+        const level = form.parentId ? (categories?.find((c: Category) => c._id === form.parentId)?.level ?? 0) + 1 : 0;
+        await createCategory({ name: form.name, slug: form.slug || undefined, description: form.description || undefined, parentId: (form.parentId || undefined) as any, order: categories?.length || 0 });
+        toast.success("دسته‌بندی جدید ایجاد شد.");
+      }
+      setShowForm(false);
+      setEditCat(null);
+      setForm({ name: "", slug: "", description: "", parentId: "", isActive: true });
+    } catch { toast.error("خطا در ذخیره‌سازی."); }
+  };
+
+  const handleEdit = (cat: Category) => {
+    setEditCat(cat);
+    setForm({ name: cat.name, slug: cat.slug, description: cat.description || "", parentId: cat.parentId || "", isActive: cat.isActive });
+    setShowForm(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("آیا از حذف این دسته‌بندی مطمئن هستید؟")) return;
+    try {        await deleteCategory({ categoryId: id as any }); toast.success("حذف شد."); }
+    catch { toast.error("خطا در حذف."); }
   };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">دسته‌بندی محصولات</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">مدیریت ساختار درختی دسته‌بندی‌ها</p>
+          <h1 className="text-2xl font-bold tracking-tight">دسته‌بندی‌ها</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">مدیریت ساختار درختی دسته‌بندی محصولات</p>
         </div>
-        <button onClick={() => setShowForm(!showForm)} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
-          <Plus className="h-4 w-4" /> دسته جدید
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={expandAll} className="clay-button px-4 py-2 text-xs font-semibold">باز کردن همه</button>
+          <button onClick={() => { setEditCat(null); setForm({ name: "", slug: "", description: "", parentId: "", isActive: true }); setShowForm(true); }} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
+            <Plus className="h-4 w-4" /> دسته جدید
+          </button>
+        </div>
       </div>
 
+      {/* Form */}
       {showForm && (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="clay-card p-6 space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام دسته‌بندی" className="clay-input p-3 text-sm outline-none" />
-            <select value={parentId} onChange={(e) => setParentId(e.target.value)} className="clay-input p-3 text-sm outline-none">
-              <option value="">دسته اصلی (بدون والد)</option>
-              {categories?.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-            </select>
+        <div className="clay-card p-6 animate-slide-up space-y-4">
+          <h3 className="font-semibold">{editCat ? "ویرایش دسته‌بندی" : "دسته‌بندی جدید"}</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">نام</label>
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="clay-input w-full p-3 text-sm outline-none" />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">اسلاگ</label>
+              <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="auto-generated" className="clay-input w-full p-3 text-sm outline-none" />
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">دسته والد</label>
+              <select value={form.parentId} onChange={(e) => setForm({ ...form, parentId: e.target.value })} className="clay-input w-full p-3 text-sm outline-none">
+                <option value="">— بدون والد (ریشه) —</option>
+                {(categories || []).map((c: Category) => (
+                  <option key={c._id} value={c._id}>{`${"—".repeat(c.level)} ${c.name}`}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-sm text-muted-foreground mb-1 block">توضیحات</label>
+              <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="clay-input w-full p-3 text-sm outline-none" />
+            </div>
           </div>
-          <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="توضیحات (اختیاری)" className="clay-input w-full p-3 text-sm outline-none" />
           <div className="flex gap-2">
-            <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ذخیره</button>
-            <button onClick={() => setShowForm(false)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
+            <button onClick={handleSubmit} className="clay-button px-6 py-2 text-sm font-semibold">{editCat ? "بروزرسانی" : "ایجاد"}</button>
+            <button onClick={() => { setShowForm(false); setEditCat(null); }} className="clay-surface px-6 py-2 text-sm font-medium hover:bg-muted transition-colors">انصراف</button>
           </div>
-        </motion.div>
+        </div>
       )}
 
-      <div className="clay-card p-4 space-y-2">
+      {/* Tree */}
+      <div className="clay-card p-2">
         {rootCategories.length === 0 ? (
-          <div className="text-center py-10">
-            <FolderTree className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-            <p className="text-muted-foreground">هنوز دسته‌بندی‌ای ایجاد نشده است.</p>
+          <div className="py-12 text-center text-muted-foreground">
+            <Layers className="h-12 w-12 mx-auto mb-3 opacity-30" />
+            <p>هنوز دسته‌بندی ایجاد نشده است.</p>
           </div>
         ) : (
-          rootCategories.map((cat) => <CategoryItem key={cat._id} category={cat} allCategories={categories || []} />)
+          <div className="space-y-0.5">
+            {rootCategories.map((cat: Category) => (
+              <CategoryTreeItem
+                key={cat._id}
+                category={cat}
+                allCategories={categories || []}
+                expanded={expanded}
+                onToggle={toggleExpand}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            ))}
+          </div>
         )}
       </div>
     </div>

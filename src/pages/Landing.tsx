@@ -2,11 +2,12 @@ import { HeroSlider } from "@/modules/landing/components/HeroSlider";
 import { CategoryShowcase } from "@/modules/landing/components/CategoryShowcase";
 import { FeaturedProducts } from "@/modules/landing/components/FeaturedProducts";
 import { LandingFooter } from "@/modules/landing/components/Footer";
+import { LiveChatWidget } from "@/modules/shared/ui/LiveChatWidget";
 import { motion } from "framer-motion";
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Star, ArrowLeft, Eye, Zap, Shield, Truck, Headphones } from "lucide-react";
+import { Star, ArrowLeft, Eye, Zap, Shield, Truck, Headphones, CheckCircle2, Users, Package, TrendingUp } from "lucide-react";
 
 function ProductCard({ product }: { product: any }) {
   const hasDiscount = product.salePrice && product.salePrice < product.price;
@@ -53,10 +54,10 @@ function ProductCard({ product }: { product: any }) {
 
 function FeaturesSection() {
   const features = [
-    { icon: Truck, title: "ارسال سریع و مطمئن", desc: "تحویل سفارش‌ها در کوتاه‌ترین زمان ممکن" },
-    { icon: Shield, title: "ضمانت اصالت کالا", desc: "تمام محصولات با ضمانت اصل بودن عرضه می‌شوند" },
-    { icon: Headphones, title: "پشتیبانی همیشگی", desc: "تیم پشتیبانی ما در تمام ساعات پاسخگوی شماست" },
-    { icon: Zap, title: "پرداخت امن و سریع", desc: "اتصال مستقیم به درگاه‌های معتبر بانکی" },
+    { icon: Truck, title: "ارسال سریع و مطمئن", desc: "تحویل سفارش‌ها در کوتاه‌ترین زمان ممکن به سراسر کشور" },
+    { icon: Shield, title: "ضمانت اصالت کالا", desc: "تمام محصولات با ضمانت اصل بودن و گارانتی معتبر عرضه می‌شوند" },
+    { icon: Headphones, title: "پشتیبانی ۲۴ ساعته", desc: "تیم پشتیبانی ما در تمام ساعات شبانه‌روز پاسخگوی شماست" },
+    { icon: Zap, title: "پرداخت امن و سریع", desc: "اتصال مستقیم به درگاه‌های معتبر بانکی با رمزنگاری پیشرفته" },
   ];
 
   return (
@@ -77,6 +78,87 @@ function FeaturesSection() {
               </div>
               <h3 className="font-semibold text-sm mb-1">{f.title}</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StatsSection() {
+  const stats = [
+    { icon: Users, value: "+۱۰,۰۰۰", label: "مشتری راضی" },
+    { icon: Package, value: "+۵,۰۰۰", label: "محصول متنوع" },
+    { icon: TrendingUp, value: "+۹۸٪", label: "رضایتمندی" },
+    { icon: CheckCircle2, value: "۲۴ ساعته", label: "پشتیبانی" },
+  ];
+
+  return (
+    <section className="py-12 px-4 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5">
+      <div className="mx-auto max-w-6xl">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {stats.map((s, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1 }}
+              className="text-center"
+            >
+              <div className="clay-icon mx-auto flex h-12 w-12 items-center justify-center bg-primary/10 text-primary mb-3">
+                <s.icon className="h-6 w-6" />
+              </div>
+              <p className="text-2xl font-extrabold text-primary mb-1">{s.value}</p>
+              <p className="text-sm text-muted-foreground">{s.label}</p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TestimonialsSection() {
+  const testimonials = [
+    { name: "علی محمدی", role: "خریدار", text: "کیفیت محصولات عالی بود و ارسال خیلی سریع انجام شد. قطعاً دوباره خرید می‌کنم.", rating: 5 },
+    { name: "سارا احمدی", role: "خریدار", text: "طراحی سایت خیلی زیباست و پیدا کردن محصولات راحته. پشتیبانی هم عالی بود.", rating: 5 },
+    { name: "محمد رضایی", role: "خریدار", text: "قیمت‌ها مناسب‌تر از بقیه فروشگاه‌هاست و ضمانت اصالت کالا هم دارند.", rating: 4 },
+  ];
+
+  return (
+    <section className="py-16 px-4">
+      <div className="mx-auto max-w-6xl">
+        <div className="text-center mb-10">
+          <h2 className="text-2xl font-bold mb-2">نظرات مشتریان ما</h2>
+          <p className="text-sm text-muted-foreground">ببینید مشتریان ما چه می‌گویند</p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-6">
+          {testimonials.map((t, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.15 }}
+              className="clay-card p-6"
+            >
+              <div className="flex items-center gap-1 mb-3">
+                {Array.from({ length: 5 }).map((_, si) => (
+                  <Star key={si} className={`h-3.5 w-3.5 ${si < t.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`} />
+                ))}
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed mb-4">"{t.text}"</p>
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-bold">
+                  {t.name[0]}
+                </div>
+                <div>
+                  <p className="text-sm font-medium">{t.name}</p>
+                  <p className="text-[10px] text-muted-foreground">{t.role}</p>
+                </div>
+              </div>
             </motion.div>
           ))}
         </div>
@@ -170,11 +252,14 @@ export default function Landing() {
       <Navbar />
       <HeroSlider />
       <FeaturesSection />
+      <StatsSection />
       <CategoryShowcase />
       <FeaturedProducts />
       <NewestProducts />
+      <TestimonialsSection />
       <CTASection />
       <LandingFooter />
+      <LiveChatWidget />
     </div>
   );
 }
