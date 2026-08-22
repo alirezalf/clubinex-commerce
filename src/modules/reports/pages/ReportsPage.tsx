@@ -212,6 +212,8 @@ export default function ReportsPage() {
       case "brands": return (brands ?? []).map((b) => ({
         _id: b._id, name: b.name, slug: b.slug, isActive: b.isActive, createdAt: b.createdAt,
       }));
+      case "shipping": return [];
+      case "tickets": return [];
       default: return [];
     }
   })();
@@ -463,35 +465,7 @@ export default function ReportsPage() {
 
       {/* ── Dynamic Report ── */}
       {activeTab === "dynamic" && (
-        <div className="space-y-4">
-          {/* Table Selector */}
-          <div className="clay-card p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Database className="h-4 w-4 text-primary" />
-              <span className="text-sm font-semibold">انتخاب جدول</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {TABLES.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => setDynamicTable(t.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                    dynamicTable === t.id
-                      ? "bg-primary text-primary-foreground shadow-md"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
-                >
-                  <span>{t.icon}</span>
-                  {t.label}
-                  <span className="text-[10px] opacity-70">({t.labelEn})</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Dynamic Report Builder */}
-          <DynamicReportBuilder data={dynamicData} tableName={dynamicTable} />
-        </div>
+        <DynamicReportBuilder data={dynamicData} tableName={dynamicTable} onTableChange={setDynamicTable} />
       )}
 
       {/* ── Invoice Modal ── */}

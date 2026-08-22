@@ -1,14 +1,15 @@
 import { useState, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import {
-  Database, Columns, Filter, Play, Download, Printer, CheckSquare, Square,
-  ChevronDown, ChevronUp, Search,
+  Columns, Filter, Download, Printer, CheckSquare, Square,
+  ChevronDown, ChevronUp, Search, Calendar,
 } from "lucide-react";
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "@/config/constants";
 import { formatJalaliDate } from "@/lib/jalali";
 import { ReportSettings, DEFAULT_SETTINGS, type ReportSettingsData } from "./ReportSettings";
+import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
 
-// ── Table Definitions ──
+// ── Table Definitions (Persian + English names) ──
 interface ColumnDef {
   key: string;
   label: string;
@@ -26,14 +27,14 @@ interface TableDef {
   columns: ColumnDef[];
 }
 
-const TABLES: TableDef[] = [
+export const TABLES: TableDef[] = [
   {
     id: "products",
     label: "محصولات",
     labelEn: "Products",
     icon: "📦",
     columns: [
-      { key: "name", label: "نام محصول", labelEn: "Name", type: "text", filterable: true, sortable: true },
+      { key: "name", label: "نام محصول", labelEn: "Product Name", type: "text", filterable: true, sortable: true },
       { key: "price", label: "قیمت", labelEn: "Price", type: "number", filterable: true, sortable: true },
       { key: "salePrice", label: "قیمت ویژه", labelEn: "Sale Price", type: "number", filterable: false, sortable: true },
       { key: "stock", label: "موجودی", labelEn: "Stock", type: "number", filterable: true, sortable: true },
@@ -42,7 +43,7 @@ const TABLES: TableDef[] = [
       { key: "brand", label: "برند", labelEn: "Brand", type: "text", filterable: true, sortable: true },
       { key: "isActive", label: "وضعیت", labelEn: "Status", type: "boolean", filterable: true, sortable: false },
       { key: "isFeatured", label: "ویژه", labelEn: "Featured", type: "boolean", filterable: true, sortable: false },
-      { key: "createdAt", label: "تاریخ ایجاد", labelEn: "Created", type: "date", filterable: false, sortable: true },
+      { key: "createdAt", label: "تاریخ ایجاد", labelEn: "Created At", type: "date", filterable: false, sortable: true },
     ],
   },
   {
@@ -54,9 +55,9 @@ const TABLES: TableDef[] = [
       { key: "orderNumber", label: "شماره سفارش", labelEn: "Order #", type: "text", filterable: true, sortable: true },
       { key: "total", label: "مبلغ کل", labelEn: "Total", type: "number", filterable: true, sortable: true },
       { key: "status", label: "وضعیت سفارش", labelEn: "Order Status", type: "status", filterable: true, sortable: true },
-      { key: "paymentStatus", label: "وضعیت پرداخت", labelEn: "Payment", type: "status", filterable: true, sortable: true },
+      { key: "paymentStatus", label: "وضعیت پرداخت", labelEn: "Payment Status", type: "status", filterable: true, sortable: true },
       { key: "paymentMethod", label: "روش پرداخت", labelEn: "Payment Method", type: "text", filterable: true, sortable: false },
-      { key: "shippingMethod", label: "روش ارسال", labelEn: "Shipping", type: "text", filterable: true, sortable: false },
+      { key: "shippingMethod", label: "روش ارسال", labelEn: "Shipping Method", type: "text", filterable: true, sortable: false },
       { key: "address", label: "آدرس", labelEn: "Address", type: "text", filterable: false, sortable: false },
       { key: "createdAt", label: "تاریخ", labelEn: "Date", type: "date", filterable: false, sortable: true },
     ],
@@ -72,7 +73,7 @@ const TABLES: TableDef[] = [
       { key: "phone", label: "تلفن", labelEn: "Phone", type: "text", filterable: true, sortable: false },
       { key: "role", label: "نقش", labelEn: "Role", type: "text", filterable: true, sortable: true },
       { key: "isActive", label: "فعال", labelEn: "Active", type: "boolean", filterable: true, sortable: false },
-      { key: "createdAt", label: "تاریخ ثبت‌نام", labelEn: "Joined", type: "date", filterable: false, sortable: true },
+      { key: "createdAt", label: "تاریخ ثبت‌نام", labelEn: "Joined At", type: "date", filterable: false, sortable: true },
     ],
   },
   {
@@ -84,10 +85,10 @@ const TABLES: TableDef[] = [
       { key: "code", label: "کد تخفیف", labelEn: "Code", type: "text", filterable: true, sortable: true },
       { key: "type", label: "نوع", labelEn: "Type", type: "text", filterable: true, sortable: false },
       { key: "value", label: "مقدار", labelEn: "Value", type: "number", filterable: true, sortable: true },
-      { key: "usedCount", label: "تعداد استفاده", labelEn: "Used", type: "number", filterable: false, sortable: true },
+      { key: "usedCount", label: "تعداد استفاده", labelEn: "Used Count", type: "number", filterable: false, sortable: true },
       { key: "isActive", label: "فعال", labelEn: "Active", type: "boolean", filterable: true, sortable: false },
-      { key: "startDate", label: "تاریخ شروع", labelEn: "Start", type: "date", filterable: false, sortable: true },
-      { key: "endDate", label: "تاریخ پایان", labelEn: "End", type: "date", filterable: false, sortable: true },
+      { key: "startDate", label: "تاریخ شروع", labelEn: "Start Date", type: "date", filterable: false, sortable: true },
+      { key: "endDate", label: "تاریخ پایان", labelEn: "End Date", type: "date", filterable: false, sortable: true },
     ],
   },
   {
@@ -96,15 +97,41 @@ const TABLES: TableDef[] = [
     labelEn: "Brands",
     icon: "🏷️",
     columns: [
-      { key: "name", label: "نام برند", labelEn: "Name", type: "text", filterable: true, sortable: true },
+      { key: "name", label: "نام برند", labelEn: "Brand Name", type: "text", filterable: true, sortable: true },
       { key: "slug", label: "اسلاگ", labelEn: "Slug", type: "text", filterable: false, sortable: true },
       { key: "isActive", label: "فعال", labelEn: "Active", type: "boolean", filterable: true, sortable: false },
-      { key: "createdAt", label: "تاریخ ایجاد", labelEn: "Created", type: "date", filterable: false, sortable: true },
+      { key: "createdAt", label: "تاریخ ایجاد", labelEn: "Created At", type: "date", filterable: false, sortable: true },
+    ],
+  },
+  {
+    id: "shipping",
+    label: "روش‌های ارسال",
+    labelEn: "Shipping Methods",
+    icon: "🚚",
+    columns: [
+      { key: "name", label: "نام (انگلیسی)", labelEn: "Name", type: "text", filterable: true, sortable: true },
+      { key: "nameFa", label: "نام (فارسی)", labelEn: "Name (FA)", type: "text", filterable: true, sortable: true },
+      { key: "type", label: "نوع ارسال", labelEn: "Type", type: "text", filterable: true, sortable: false },
+      { key: "cost", label: "هزینه", labelEn: "Cost", type: "number", filterable: true, sortable: true },
+      { key: "isActive", label: "فعال", labelEn: "Active", type: "boolean", filterable: true, sortable: false },
+    ],
+  },
+  {
+    id: "tickets",
+    label: "تیکت‌ها",
+    labelEn: "Tickets",
+    icon: "🎫",
+    columns: [
+      { key: "subject", label: "موضوع", labelEn: "Subject", type: "text", filterable: true, sortable: true },
+      { key: "category", label: "دسته‌بندی", labelEn: "Category", type: "text", filterable: true, sortable: true },
+      { key: "priority", label: "اولویت", labelEn: "Priority", type: "text", filterable: true, sortable: true },
+      { key: "status", label: "وضعیت", labelEn: "Status", type: "status", filterable: true, sortable: true },
+      { key: "createdAt", label: "تاریخ ایجاد", labelEn: "Created At", type: "date", filterable: false, sortable: true },
     ],
   },
 ];
 
-// ── Helpers ──
+// ── Export Helpers ──
 function exportToCSV(data: Record<string, any>[], filename: string) {
   if (data.length === 0) return;
   const headers = Object.keys(data[0]);
@@ -131,14 +158,7 @@ function exportToExcel(data: Record<string, any>[], filename: string) {
   <Worksheet ss:Name="${filename}">
     <Table>
       <Row>${headers.map((h) => `<Cell><Data ss:Type="String">${h}</Data></Cell>`).join("")}</Row>
-      ${data
-        .map(
-          (row) =>
-            `<Row>${headers
-              .map((h) => `<Cell><Data ss:Type="String">${String(row[h] ?? "")}</Data></Cell>`)
-              .join("")}</Row>`
-        )
-        .join("\n      ")}
+      ${data.map((row) => `<Row>${headers.map((h) => `<Cell><Data ss:Type="String">${String(row[h] ?? "")}</Data></Cell>`).join("")}</Row>`).join("\n      ")}
     </Table>
   </Worksheet>
 </Workbook>`;
@@ -147,10 +167,6 @@ function exportToExcel(data: Record<string, any>[], filename: string) {
   link.href = URL.createObjectURL(blob);
   link.download = `${filename}.xls`;
   link.click();
-}
-
-function printReport() {
-  window.print();
 }
 
 function formatValue(value: any, type: string, key: string): string {
@@ -171,13 +187,81 @@ function formatValue(value: any, type: string, key: string): string {
   }
 }
 
-// ── Component ──
+// ── Searchable Table Dropdown ──
+function TableDropdown({ tables, value, onChange }: { tables: TableDef[]; value: string; onChange: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const filtered = tables.filter(
+    (t) =>
+      t.label.includes(query) ||
+      t.labelEn.toLowerCase().includes(query.toLowerCase()) ||
+      t.id.includes(query.toLowerCase())
+  );
+
+  const selected = tables.find((t) => t.id === value);
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setOpen(!open)}
+        className="clay-input w-full p-3 text-sm outline-none text-right flex items-center gap-2"
+      >
+        <span>{selected?.icon}</span>
+        <span className="font-medium">{selected?.label}</span>
+        <span className="text-muted-foreground text-xs" dir="ltr">({selected?.labelEn})</span>
+        <ChevronDown className={`h-3.5 w-3.5 mr-auto transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div className="absolute top-full left-0 mt-1 w-full bg-background border border-border rounded-xl shadow-xl z-50 overflow-hidden">
+          {/* Search */}
+          <div className="p-2 border-b">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="جستجوی جدول..."
+                className="w-full h-8 pl-7 pr-3 text-xs outline-none bg-muted/50 rounded-lg"
+                autoFocus
+              />
+            </div>
+          </div>
+          {/* Options */}
+          <div className="max-h-48 overflow-y-auto">
+            {filtered.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => { onChange(t.id); setOpen(false); setQuery(""); }}
+                className={`w-full px-3 py-2.5 text-right text-sm hover:bg-muted/50 transition-colors flex items-center gap-2 ${
+                  value === t.id ? "bg-primary/10 text-primary font-medium" : ""
+                }`}
+              >
+                <span>{t.icon}</span>
+                <span>{t.label}</span>
+                <span className="text-xs text-muted-foreground mr-auto" dir="ltr">({t.labelEn})</span>
+                <span className="text-[10px] text-muted-foreground">{t.columns.length} ستون</span>
+              </button>
+            ))}
+            {filtered.length === 0 && (
+              <p className="p-3 text-xs text-muted-foreground text-center">جدولی یافت نشد</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Main Component ──
 interface DynamicReportBuilderProps {
   data: Record<string, any>[];
   tableName: string;
+  onTableChange: (id: string) => void;
 }
 
-export function DynamicReportBuilder({ data: allData, tableName }: DynamicReportBuilderProps) {
+export function DynamicReportBuilder({ data: allData, tableName, onTableChange }: DynamicReportBuilderProps) {
   const tableDef = TABLES.find((t) => t.id === tableName) || TABLES[0];
   const [selectedColumns, setSelectedColumns] = useState<string[]>(
     tableDef.columns.slice(0, 6).map((c) => c.key)
@@ -189,11 +273,39 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
   const [search, setSearch] = useState("");
   const [exportFormat, setExportFormat] = useState<"csv" | "excel" | "pdf">("excel");
   const [settings, setSettings] = useState<ReportSettingsData>(DEFAULT_SETTINGS);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const reportRef = useRef<HTMLDivElement>(null);
+
+  // When table changes, reset columns to first 6
+  const handleTableChange = (id: string) => {
+    const newTable = TABLES.find((t) => t.id === id);
+    if (newTable) {
+      setSelectedColumns(newTable.columns.slice(0, 6).map((c) => c.key));
+      setFilters({});
+      setSearch("");
+      setSortKey("");
+      setDateFrom("");
+      setDateTo("");
+    }
+    onTableChange(id);
+  };
 
   // Filter data
   const filteredData = useMemo(() => {
     let result = [...(allData || [])];
+
+    // Date range filter
+    const hasDateCol = tableDef.columns.some((c) => c.type === "date" && c.key === "createdAt");
+    if (hasDateCol && (dateFrom || dateTo)) {
+      const fromTs = dateFrom ? new Date(dateFrom).getTime() : 0;
+      const toTs = dateTo ? new Date(dateTo).getTime() + 86400000 : Infinity;
+      result = result.filter((row) => {
+        const ts = row.createdAt;
+        if (!ts) return false;
+        return ts >= fromTs && ts <= toTs;
+      });
+    }
 
     // Text search
     if (search.trim()) {
@@ -235,9 +347,9 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
     }
 
     return result;
-  }, [allData, search, filters, sortKey, sortDir, tableDef]);
+  }, [allData, search, filters, sortKey, sortDir, tableDef, dateFrom, dateTo]);
 
-  // Export only visible columns
+  // Export data
   const exportData = useMemo(() => {
     return filteredData.map((row) => {
       const out: Record<string, any> = {};
@@ -253,7 +365,7 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
     const filename = `گزارش-${tableDef.label}-${new Date().toLocaleDateString("fa-IR")}`;
     if (exportFormat === "csv") exportToCSV(exportData, filename);
     else if (exportFormat === "excel") exportToExcel(exportData, filename);
-    else printReport();
+    else window.print();
   };
 
   const toggleColumn = (key: string) => {
@@ -264,34 +376,40 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
 
   const visibleCols = tableDef.columns.filter((c) => selectedColumns.includes(c.key));
 
-  // Paper size dimensions (mm → approximate px at 96dpi)
-  const paperDims: Record<string, { w: number; h: number }> = {
-    A4: { w: 210, h: 297 },
-    A5: { w: 148, h: 210 },
-    Letter: { w: 216, h: 279 },
-    Legal: { w: 216, h: 356 },
-  };
-  const dim = paperDims[settings.paperSize] || paperDims.A4;
-  const isLandscape = settings.orientation === "landscape";
-  const pageW = isLandscape ? dim.h : dim.w;
-  const pageH = isLandscape ? dim.w : dim.h;
-
   const fontSizeClass = settings.fontSize === "small" ? "text-[10px]" : settings.fontSize === "large" ? "text-sm" : "text-xs";
 
   return (
     <div className="space-y-4">
-      {/* Print-only Report */}
+      {/* Print CSS */}
       <style>{`
         @media print {
-          body * { visibility: hidden; }
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          body * { visibility: hidden !important; }
           .print-report, .print-report * { visibility: visible !important; }
-          .print-report { position: absolute; left: 0; top: 0; }
+          .print-report {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            box-shadow: none !important;
+            border: none !important;
+            margin: 0 !important;
+          }
           .no-print { display: none !important; }
+          @page { margin: 10mm !important; }
         }
       `}</style>
 
-      {/* Controls */}
+      {/* ── Controls (no-print) ── */}
       <div className="no-print space-y-4">
+        {/* Table Selector (searchable dropdown) */}
+        <div className="clay-card p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-sm font-semibold">انتخاب جدول</span>
+          </div>
+          <TableDropdown tables={TABLES} value={tableName} onChange={handleTableChange} />
+        </div>
+
         {/* Column Selector */}
         <div className="clay-card p-4">
           <div className="flex items-center justify-between mb-3">
@@ -301,18 +419,8 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
               <span className="text-[10px] text-muted-foreground">({selectedColumns.length}/{tableDef.columns.length})</span>
             </div>
             <div className="flex items-center gap-2">
-              <button
-                onClick={() => setSelectedColumns(tableDef.columns.map((c) => c.key))}
-                className="text-[10px] text-primary hover:underline"
-              >
-                انتخاب همه
-              </button>
-              <button
-                onClick={() => setSelectedColumns([])}
-                className="text-[10px] text-muted-foreground hover:underline"
-              >
-                حذف همه
-              </button>
+              <button onClick={() => setSelectedColumns(tableDef.columns.map((c) => c.key))} className="text-[10px] text-primary hover:underline">انتخاب همه</button>
+              <button onClick={() => setSelectedColumns([])} className="text-[10px] text-muted-foreground hover:underline">حذف همه</button>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -326,29 +434,41 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
                     : "bg-muted text-muted-foreground hover:bg-muted/80"
                 }`}
               >
-                {selectedColumns.includes(col.key) ? (
-                  <CheckSquare className="h-3 w-3" />
-                ) : (
-                  <Square className="h-3 w-3" />
-                )}
+                {selectedColumns.includes(col.key) ? <CheckSquare className="h-3 w-3" /> : <Square className="h-3 w-3" />}
                 {col.label}
+                <span className="text-[9px] opacity-60" dir="ltr">{col.labelEn}</span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Filters */}
-        <div className="clay-card p-4">
+        {/* Date Range & Filters */}
+        <div className="clay-card p-4 space-y-3">
+          {/* Date Range */}
+          {tableDef.columns.some((c) => c.key === "createdAt") && (
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Calendar className="h-4 w-4 text-primary" />
+                <span className="text-sm font-semibold">محدوده تاریخ</span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <JalaliDatePicker label="از تاریخ" value={dateFrom} onChange={setDateFrom} />
+                <JalaliDatePicker label="تا تاریخ" value={dateTo} onChange={setDateTo} />
+              </div>
+            </div>
+          )}
+
+          {/* Column Filters */}
           <button
             onClick={() => setShowFilters(!showFilters)}
             className="flex items-center gap-2 text-sm font-semibold w-full"
           >
             <Filter className="h-4 w-4 text-primary" />
-            فیلترها
+            فیلترهای پیشرفته
             {showFilters ? <ChevronUp className="h-3 w-3 mr-auto" /> : <ChevronDown className="h-3 w-3 mr-auto" />}
           </button>
           {showFilters && (
-            <div className="mt-3 space-y-2">
+            <div className="space-y-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <input
@@ -361,7 +481,7 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                 {tableDef.columns.filter((c) => c.filterable).map((col) => (
                   <div key={col.key}>
-                    <label className="text-[10px] text-muted-foreground mb-0.5 block">{col.label}</label>
+                    <label className="text-[10px] text-muted-foreground mb-0.5 block">{col.label} <span className="opacity-60">/ {col.labelEn}</span></label>
                     {col.type === "boolean" ? (
                       <select
                         value={filters[col.key] || ""}
@@ -369,8 +489,8 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
                         className="clay-input w-full p-1.5 text-[11px] outline-none"
                       >
                         <option value="">همه</option>
-                        <option value="true">فعال</option>
-                        <option value="false">غیرفعال</option>
+                        <option value="true">فعال / Active</option>
+                        <option value="false">غیرفعال / Inactive</option>
                       </select>
                     ) : (
                       <input
@@ -383,23 +503,14 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
                   </div>
                 ))}
               </div>
-              <button
-                onClick={() => { setFilters({}); setSearch(""); }}
-                className="text-[10px] text-muted-foreground hover:text-foreground"
-              >
-                پاک کردن فیلترها
-              </button>
+              <button onClick={() => { setFilters({}); setSearch(""); }} className="text-[10px] text-muted-foreground hover:text-foreground">پاک کردن فیلترها</button>
             </div>
           )}
         </div>
 
         {/* Export Controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          <select
-            value={exportFormat}
-            onChange={(e) => setExportFormat(e.target.value as any)}
-            className="clay-input px-3 py-2 text-xs outline-none"
-          >
+          <select value={exportFormat} onChange={(e) => setExportFormat(e.target.value as any)} className="clay-input px-3 py-2 text-xs outline-none">
             <option value="excel">خروجی Excel (.xls)</option>
             <option value="csv">خروجی CSV (.csv)</option>
             <option value="pdf">چاپ / PDF</option>
@@ -407,7 +518,7 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
           <button onClick={handleExport} className="clay-button flex items-center gap-1.5 px-4 py-2 text-xs font-semibold">
             <Download className="h-3.5 w-3.5" /> خروجی بگیر
           </button>
-          <button onClick={printReport} className="clay-button flex items-center gap-1.5 px-4 py-2 text-xs bg-muted text-foreground">
+          <button onClick={() => window.print()} className="clay-button flex items-center gap-1.5 px-4 py-2 text-xs bg-muted text-foreground">
             <Printer className="h-3.5 w-3.5" /> چاپ
           </button>
           <div className="mr-auto">
@@ -415,51 +526,60 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
           </div>
         </div>
 
-        {/* Results count */}
         <p className="text-xs text-muted-foreground">
           {filteredData.length} رکورد از {allData?.length || 0} — {selectedColumns.length} ستون انتخاب شده
         </p>
       </div>
 
-      {/* ── Printable Report ── */}
+      {/* ── Printable Report (centered) ── */}
       <div
         ref={reportRef}
-        className="print-report bg-white shadow-lg rounded-2xl overflow-hidden"
+        className="print-report bg-white shadow-lg rounded-2xl overflow-hidden mx-auto"
         style={{
           direction: settings.direction,
-          maxWidth: `${pageW * 2.5}px`, // Approximate mm to px scaling
-          margin: "0 auto",
+          maxWidth: "900px",
           border: settings.showBorder ? "1px solid #e5e7eb" : "none",
         }}
       >
-        {/* Report Header */}
+        {/* Header */}
         <div
-          className="p-6 border-b border-gray-200"
-          style={{ padding: `${settings.marginTop}px ${settings.marginRight}px ${settings.marginTop}px ${settings.marginLeft}px` }}
+          className="border-b border-gray-200 flex items-center justify-between"
+          style={{
+            padding: `${settings.marginTop}px ${settings.marginRight}px`,
+            paddingBottom: `${settings.marginTop}px`,
+          }}
         >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {settings.logoUrl && (
-                <img src={settings.logoUrl} alt="Logo" className="h-12 w-12 object-contain" />
-              )}
-              <div>
-                <h2 className="font-bold text-lg">{settings.header}</h2>
-                <p className="text-xs text-gray-500">{settings.companyName}</p>
-              </div>
+          <div className="flex items-center gap-3">
+            {settings.logoUrl && (
+              <img src={settings.logoUrl} alt="Logo" className="h-12 w-12 object-contain" />
+            )}
+            <div>
+              <h2 className="font-bold text-lg">{settings.header}</h2>
+              <p className="text-xs text-gray-500">{settings.companyName}</p>
             </div>
-            <div className="text-left text-xs text-gray-500">
-              {settings.showDate && <p>{formatJalaliDate(Date.now())}</p>}
-              <p>جدول: {tableDef.label}</p>
-            </div>
+          </div>
+          <div className="text-left text-xs text-gray-500 space-y-0.5">
+            {settings.showDate && <p>{formatJalaliDate(Date.now())}</p>}
+            <p>جدول: {tableDef.label} / {tableDef.labelEn}</p>
+            {(dateFrom || dateTo) && (
+              <p className="text-primary">
+                {dateFrom ? `از ${formatJalaliDate(new Date(dateFrom).getTime())}` : ""}
+                {dateFrom && dateTo ? " — " : ""}
+                {dateTo ? `تا ${formatJalaliDate(new Date(dateTo).getTime())}` : ""}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Report Table */}
-        <div className="overflow-x-auto" style={{ padding: `${settings.marginTop / 2}px ${settings.marginRight}px ${settings.marginBottom / 2}px ${settings.marginLeft}px` }}>
+        {/* Table */}
+        <div
+          className="overflow-x-auto"
+          style={{ padding: `${settings.marginTop / 2}px ${settings.marginRight}px ${settings.marginBottom / 2}px ${settings.marginLeft}px` }}
+        >
           <table className={`w-full border-collapse ${fontSizeClass}`}>
             <thead>
-              <tr className="bg-gray-50">
-                <th className="p-2 text-right border-b-2 border-gray-300 font-bold text-gray-700">#</th>
+              <tr className="bg-gray-100">
+                <th className="p-2 text-right border-b-2 border-gray-300 font-bold text-gray-700 w-8">#</th>
                 {visibleCols.map((col) => (
                   <th
                     key={col.key}
@@ -468,9 +588,10 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
                       if (sortKey === col.key) setSortDir(sortDir === "asc" ? "desc" : "asc");
                       else { setSortKey(col.key); setSortDir("asc"); }
                     }}
-                    className={`p-2 text-right border-b-2 border-gray-300 font-bold text-gray-700 ${col.sortable ? "cursor-pointer hover:bg-gray-100" : ""}`}
+                    className={`p-2 text-right border-b-2 border-gray-300 font-bold text-gray-700 whitespace-nowrap ${col.sortable ? "cursor-pointer hover:bg-gray-200" : ""}`}
                   >
                     {col.label}
+                    <span className="text-[9px] font-normal text-gray-400 mr-1" dir="ltr">{col.labelEn}</span>
                     {sortKey === col.key && (sortDir === "asc" ? " ↑" : " ↓")}
                   </th>
                 ))}
@@ -479,16 +600,14 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
             <tbody>
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={visibleCols.length + 1} className="p-8 text-center text-gray-400">
-                    داده‌ای یافت نشد
-                  </td>
+                  <td colSpan={visibleCols.length + 1} className="p-8 text-center text-gray-400">داده‌ای یافت نشد</td>
                 </tr>
               ) : (
                 filteredData.map((row, i) => (
-                  <tr key={row._id || i} className={i % 2 === 0 ? "bg-white" : "bg-gray-50/50"}>
+                  <tr key={row._id || i} className={`${i % 2 === 0 ? "bg-white" : "bg-gray-50/50"} hover:bg-gray-100/50`}>
                     <td className="p-2 border-b border-gray-100 text-gray-400">{i + 1}</td>
                     {visibleCols.map((col) => (
-                      <td key={col.key} className="p-2 border-b border-gray-100">
+                      <td key={col.key} className="p-2 border-b border-gray-100 whitespace-nowrap">
                         {formatValue(row[col.key], col.type, col.key)}
                       </td>
                     ))}
@@ -499,9 +618,9 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
           </table>
         </div>
 
-        {/* Report Footer */}
+        {/* Footer */}
         <div
-          className="p-4 border-t border-gray-200 flex items-center justify-between text-[10px] text-gray-400"
+          className="border-t border-gray-200 flex items-center justify-between text-[10px] text-gray-400"
           style={{ padding: `${settings.marginBottom / 2}px ${settings.marginRight}px ${settings.marginBottom}px ${settings.marginLeft}px` }}
         >
           <span>{settings.footer}</span>
@@ -511,5 +630,3 @@ export function DynamicReportBuilder({ data: allData, tableName }: DynamicReport
     </div>
   );
 }
-
-export { TABLES };
