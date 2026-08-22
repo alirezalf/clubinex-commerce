@@ -1,9 +1,9 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useParams, Link } from "react-router";
+import { useParams, Link, useNavigate } from "react-router";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ChevronLeft, Plus, Minus, Check, Package, ZoomIn, ZoomOut, Send } from "lucide-react";
+import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ChevronLeft, Plus, Minus, Package, ZoomIn, ZoomOut, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -18,6 +18,7 @@ function generateSessionId() {
 
 export default function StoreProductDetailPage() {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const product = useQuery(api.products.getBySlug, slug ? { slug } : "skip");
   const addToCart = useMutation(api.cart.addItem);
   const trackView = useMutation(api.products.trackView);
@@ -57,6 +58,12 @@ export default function StoreProductDetailPage() {
   const discountPercent = hasDiscount ? Math.round(((product.price - product.salePrice!) / product.price) * 100) : 0;
 
   const handleAddToCart = async () => {
+    // If not logged in, redirect to auth with return to product page
+    if (!user) {
+      toast.info("برای افزودن به سبد خرید، لطفاً ابتدا وارد حساب شوید.");
+      navigate(`/auth?returnTo=${encodeURIComponent(`/products/${slug}`)}`);
+      return;
+    }
     try {
       await addToCart({ productId: product._id, quantity });
       toast.success("محصول به سبد خرید اضافه شد.");
@@ -117,9 +124,9 @@ export default function StoreProductDetailPage() {
                 )}
               </div>
               {product.images && product.images.length > 1 && (
-                <div className="flex gap-2 p-4 border-t border-gray-100">
+                <div className="flex gap-2 p-4 border-t border-gray-100 overflow-x-auto">
                   {product.images.map((img: string, i: number) => (
-                    <button key={i} onClick={() => setSelectedImage(i)} className={`h-16 w-16 rounded-xl overflow-hidden border-2 transition-all ${selectedImage === i ? "border-primary" : "border-transparent hover:border-gray-200"}`}>
+                    <button key={i} onClick={() => { setSelectedImage(i); setIsZoomed(false); }} className={`h-16 w-16 rounded-xl overflow-hidden border-2 transition-all shrink-0 ${selectedImage === i ? "border-primary" : "border-transparent hover:border-gray-200"}`}>
                       <img src={img} alt="" className="h-full w-full object-cover" />
                     </button>
                   ))}
@@ -183,7 +190,7 @@ export default function StoreProductDetailPage() {
                   </button>
                 </div>
                 <button onClick={handleAddToCart} disabled={product.stock === 0} className="flex-1 flex items-center justify-center gap-2 h-12 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20 disabled:opacity-40 disabled:cursor-not-allowed">
-                  <ShoppingCart className="h-4.5 w-4.5" />
+                  <ShoppingCart className="h-5 w-5" />
                   {product.stock === 0 ? "ناموجود" : "افزودن به سبد خرید"}
                 </button>
               </div>
@@ -234,15 +241,10 @@ export default function StoreProductDetailPage() {
         <div className="mt-8 bg-white rounded-3xl border border-gray-100 p-6 md:p-8">
           <h2 className="text-lg font-extrabold text-gray-900 mb-6">ثبت نظر</h2>
 
-          {/* Rating Stars */}
           <div className="flex items-center gap-1 mb-4">
             <span className="text-sm text-gray-500 ml-2">امتیاز شما:</span>
             {Array.from({ length: 5 }).map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setReviewRating(i + 1)}
-                className="transition-transform hover:scale-125"
-              >
+              <button key={i} onClick={() => setReviewRating(i + 1)} className="transition-transform hover:scale-125">
                 <Star className={`h-6 w-6 cursor-pointer ${i < reviewRating ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200 hover:text-amber-300"}`} />
               </button>
             ))}
@@ -258,15 +260,12 @@ export default function StoreProductDetailPage() {
                 className="w-full h-10 rounded-xl bg-gray-50 border border-gray-200 px-4 text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all"
               />
             </div>
-            <div>
-              <label className="text-sm text-gray-500 mb-1 block">نام شما</label>
-              <input
-                value={user?.name || reviewName}
-                readOnly
-                placeholder="نام شما"
-                className="w-full h-10 rounded-xl bg-gray-50 border border-gray-200 px-4 text-sm outline-none text-gray-400"
-              />
-            </div>
+            {user && (
+              <div>
+                <label className="text-sm text-gray-500 mb-1 block">ایمیل شما</label>
+                <input value={user.email || ""} readOnly className="w-full h-10 rounded-xl bg-gray-50 border border-gray-200 px-4 text-sm outline-none text-gray-400" />
+              </div>
+            )}
           </div>
 
           <div className="mb-4">

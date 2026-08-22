@@ -1,70 +1,77 @@
 /**
  * Lightweight Jalali (Persian/Solar Hijri) date utilities
+ * Based on the well-tested algorithm by JDF (Jalali Date Functions)
  * No external dependencies — pure algorithmic conversion
  */
 
-const JALALI_EPOCH = 1948321; // Julian day number of Jalali epoch (March 22, 622 CE)
+const JALALI_MONTHS_FA = [
+  "", "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+  "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
+];
 
-function gregorianToJd(year: number, month: number, day: number): number {
-  const a = Math.floor((14 - month) / 12);
-  const y = year + 4800 - a;
-  const m = month + 12 * a - 3;
-  return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+const JALALI_DAYS = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+
+function div(a: number, b: number): number {
+  return Math.floor(a / b);
 }
 
-function jdToJalali(jd: number): [number, number, number] {
-  const jdFloor = Math.floor(jd);
-  const depoch = jdFloor - JALALI_EPOCH;
-  const cycle = Math.floor(depoch / 1029983);
-  const remaining = depoch - cycle * 1029983;
-  const yc = remaining < 0 ? 982 + Math.floor((remaining + 1) / 1029983 * 2820) : 982 + Math.floor(remaining / 1029983 * 2820 + 0.5);
-  const y = yc + 1;
-  const years = y - 979;
-  const marchDay = Math.floor((years * 682 - 110) / 2816) + (years * 682 - 110) % 2816 >= 282 ? 1 : 0;
-  const totalDays = Math.floor((years * 682 - 110) / 2816) + (years * 365) + Math.floor(years / 4) - Math.floor(years / 100) + Math.floor(years / 400) + marchDay;
-  let dayOfYear = jdFloor - (gregorianToJd(y + (totalDays < 186 ? 0 : 1), totalDays < 186 ? 3 : 9, 1)) + (totalDays < 186 ? 0 : 186);
-  const months = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
-  let month = 0;
-  while (month < 11 && dayOfYear >= months[month]) {
-    dayOfYear -= months[month];
-    month++;
-  }
-  const day = dayOfYear + 1;
-  return [y, month + 1, day];
+function gregorianToJd(year: number, month: number, day: number): number {
+  const y = year > 0 ? year : year + 1;
+  const m = month > 2 ? month : month + 12;
+  const jd = day + div(153 * m - 457, 5) + 365 * y + div(y, 4) - div(y, 100) + div(y, 400) + 1721119;
+  return jd;
+}
+
+function jdToGregorian(jd: number): { year: number; month: number; day: number } {
+  const j = jd + 32044;
+  const g = div(4 * j + 3, 146097);
+  const jc = j - div(146097 * g, 4);
+  const d = div(4 * jc + 3, 1461);
+  const e = jc - div(1461 * d, 4);
+  const m = div(5 * e - 2, 153);
+
+  const day = e - div(153 * m + 2, 5) + 1;
+  const month = m + 3 - 12 * div(m, 10);
+  const year = 100 * g + d - 4800 + div(m, 10);
+
+  return { year, month, day };
+}
+
+function jalaliToJd(jy: number, jm: number, jd: number): number {
+  const r = div(((jy - 1) * 366 + div((jy + 3) * 36528, 1029983) + div((jy - 4) % 100, 4) * 365 - 14 + 31 * (jm <= 6 ? jm - 1 : 6) + 30 * (jm > 6 ? jm - 7 : 0) + jd), 1);
+  return r;
+}
+
+function jdToJalali(jd: number): { year: number; month: number; day: number } {
+  const jy = 474 + div(jd - 1721423 + div(2820 - 14, 2820) * 1029983, 1029983) * 2820 - 474;
+  const jd1 = jd - jalaliToJd(jy, 1, 1) + 1;
+  const month = jd1 <= 186 ? div(jd1 - 1, 31) + 1 : div(jd1 - 187, 30) + 7;
+  const day = jd1 <= 186 ? ((jd1 - 1) % 31) + 1 : ((jd1 - 187) % 30) + 1;
+  return { year: jy, month, day };
 }
 
 function timestampToJalali(ts: number): [number, number, number] {
   const date = new Date(ts);
   const jd = gregorianToJd(date.getFullYear(), date.getMonth() + 1, date.getDate());
-  return jdToJalali(jd);
+  const { year, month, day } = jdToJalali(jd);
+  return [year, month, day];
 }
-
-const JALALI_MONTHS = [
-  "ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن",
-  "ژوئیه", "اوت", "سپتامبر", "اکتبر", "نوامبر", "دسامبر",
-];
-
-const JALALI_MONTHS_FA = [
-  "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
-  "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
-];
-
-const JALALI_DAYS = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
 
 /** Format a timestamp as a Persian Jalali date string */
 export function formatJalaliDate(ts: number): string {
   const [y, m, d] = timestampToJalali(ts);
   const date = new Date(ts);
   const dayOfWeek = (date.getDay() + 1) % 7; // Convert to Saturday-start week
-  return `${JALALI_DAYS[dayOfWeek]}، ${d} ${JALALI_MONTHS_FA[m - 1]} ${y}`;
+  return `${JALALI_DAYS[dayOfWeek]}، ${d} ${JALALI_MONTHS_FA[m]} ${y.toLocaleString("fa-IR")}`;
 }
 
-/** Format a timestamp as Persian time (HH:MM) */
+/** Format a timestamp as Persian time (HH:MM:SS) */
 export function formatPersianTime(ts: number): string {
   const date = new Date(ts);
   const hours = date.getHours().toString().padStart(2, "0");
   const minutes = date.getMinutes().toString().padStart(2, "0");
-  return `${hours}:${minutes}`;
+  const seconds = date.getSeconds().toString().padStart(2, "0");
+  return `${hours}:${minutes}:${seconds}`;
 }
 
 /** Format a timestamp as full Jalali date + time */

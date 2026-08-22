@@ -18,9 +18,9 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [now, setNow] = useState(Date.now());
 
-  // Update clock every minute
+  // Update clock every second for live seconds display
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 60000);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -32,7 +32,8 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/dashboard/products?search=${encodeURIComponent(searchQuery)}`);
+      navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
+      setSearchQuery("");
     }
   };
 
@@ -53,7 +54,7 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="جستجو در فروشگاه..."
+              placeholder="جستجوی محصولات..."
               className="clay-input h-8 w-56 pl-8 pr-3 text-sm outline-none"
             />
           </div>
