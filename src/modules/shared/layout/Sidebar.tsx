@@ -13,6 +13,7 @@ const navItems = [
   { path: "/dashboard", label: "داشبورد", icon: LayoutDashboard },
   { path: "/dashboard/products", label: "محصولات", icon: Package },
   { path: "/dashboard/categories", label: "دسته‌بندی‌ها", icon: Layers },
+  { path: "/dashboard/features", label: "ویژگی محصولات", icon: Settings },
   { path: "/dashboard/brands", label: "برندها", icon: Tags },
   { path: "/dashboard/orders", label: "سفارشات", icon: ClipboardList },
   { path: "/dashboard/cart", label: "سبد خرید", icon: ShoppingCart },

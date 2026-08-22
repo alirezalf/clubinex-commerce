@@ -5,6 +5,7 @@ import { Plus, Calendar, Trash2, CheckCircle, XCircle, Clock } from "lucide-reac
 import { useState } from "react";
 import { toast } from "sonner";
 import { formatJalaliDate } from "@/lib/jalali";
+import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
 
 const BOOKING_SERVICES = ["مشاوره خرید تلفنی", "خدمات پس از فروش", "تعمیر و سرویس", "آموزش استفاده از محصول"];
 
@@ -48,10 +49,7 @@ export default function BookingListPage() {
               <option value="">انتخاب خدمت</option>
               {BOOKING_SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
-            <div>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="clay-input p-3 text-sm outline-none w-full" />
-              {date && <p className="text-[10px] text-muted-foreground mt-1">{formatJalaliDate(new Date(date).getTime())}</p>}
-            </div>
+            <JalaliDatePicker value={date} onChange={setDate} />
             <select value={time} onChange={(e) => setTime(e.target.value)} className="clay-input p-3 text-sm outline-none">
               {["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00"].map((t) => <option key={t} value={t}>{t}</option>)}
             </select>

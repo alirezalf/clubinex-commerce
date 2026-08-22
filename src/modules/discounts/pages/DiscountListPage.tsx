@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Plus, Trash2, Tag, Edit3, Calendar, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
 
 function generateCode(): string {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -132,26 +133,10 @@ export default function DiscountListPage() {
             </div>
 
             {/* Start Date */}
-            <div>
-              <label className="text-sm text-muted-foreground mb-1 block">تاریخ شروع</label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="clay-input w-full p-3 text-sm outline-none"
-              />
-            </div>
+            <JalaliDatePicker label="تاریخ شروع" value={startDate} onChange={setStartDate} />
 
             {/* End Date */}
-            <div>
-              <label className="text-sm text-muted-foreground mb-1 block">تاریخ پایان</label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="clay-input w-full p-3 text-sm outline-none"
-              />
-            </div>
+            <JalaliDatePicker label="تاریخ پایان" value={endDate} onChange={setEndDate} />
 
             {/* Usage Limit */}
             <div>

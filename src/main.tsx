@@ -39,6 +39,7 @@ const TemplateListPage = lazy(() => import("./modules/templates/pages/TemplateLi
 const BrandListPage = lazy(() => import("./modules/brands/pages/BrandListPage.tsx"));
 const BookingListPage = lazy(() => import("./modules/bookings/pages/BookingListPage.tsx"));
 const ChatPage = lazy(() => import("./modules/chat/pages/ChatPage.tsx"));
+const FeaturesPage = lazy(() => import("./modules/products/pages/FeaturesPage.tsx"));
 
 function RouteLoading() {
   return <div className="min-h-screen flex items-center justify-center"><div className="animate-pulse text-muted-foreground">Loading...</div></div>;
@@ -79,6 +80,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="products/new" element={<ProductFormPage />} />
                 <Route path="products/:slug" element={<ProductDetailPage />} />
                 <Route path="categories" element={<CategoryListPage />} />
+                <Route path="features" element={<FeaturesPage />} />
                 <Route path="brands" element={<BrandListPage />} />
                 <Route path="orders" element={<OrderListPage />} />
                 <Route path="cart" element={<CartPage />} />
