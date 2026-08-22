@@ -43,8 +43,14 @@ export function JalaliDatePicker({ value, onChange, label, className }: JalaliDa
         setShowCalendar(false);
       }
     };
-    if (showCalendar) document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    if (showCalendar) {
+      // Use setTimeout to avoid the click that opened it from immediately closing it
+      const timer = setTimeout(() => document.addEventListener("mousedown", handler), 0);
+      return () => {
+        clearTimeout(timer);
+        document.removeEventListener("mousedown", handler);
+      };
+    }
   }, [showCalendar]);
 
   const handleSelectDay = (day: number) => {
@@ -86,12 +92,11 @@ export function JalaliDatePicker({ value, onChange, label, className }: JalaliDa
 
       {showCalendar && (
         <div
-          className="fixed z-[9999] rounded-2xl shadow-2xl border border-border p-4 w-72"
+          className="absolute left-0 top-full mt-1 rounded-2xl shadow-2xl border border-border p-4 w-72"
           style={{
             direction: "rtl",
             background: "var(--card)",
-            top: containerRef.current ? Math.min(containerRef.current.getBoundingClientRect().bottom + 4, window.innerHeight - 320) : 0,
-            left: containerRef.current ? Math.min(containerRef.current.getBoundingClientRect().left, window.innerWidth - 300) : 0,
+            zIndex: 60,
           }}
         >
           <div className="flex items-center justify-between mb-3">

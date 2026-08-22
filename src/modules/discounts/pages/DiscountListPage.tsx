@@ -3,13 +3,14 @@ import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
 import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
-import { Search, Plus, Edit3, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, Plus, Trash2, ChevronLeft, ChevronRight, ToggleLeft, ToggleRight } from "lucide-react";
 
 const PAGE_SIZE = 15;
 
 export default function DiscountListPage() {
   const discounts = useQuery(api.discounts.list);
   const createDiscount = useMutation(api.discounts.create);
+  const updateDiscount = useMutation(api.discounts.update);
   const removeDiscount = useMutation(api.discounts.remove);
 
   const [showForm, setShowForm] = useState(false);
@@ -44,6 +45,13 @@ export default function DiscountListPage() {
     } catch { toast.error("خطا در ایجاد تخفیف."); }
   };
 
+  const toggleActive = async (discountId: string, currentStatus: boolean) => {
+    try {
+      await updateDiscount({ discountId: discountId as any, isActive: !currentStatus });
+      toast.success(currentStatus ? "تخفیف غیرفعال شد." : "تخفیف فعال شد.");
+    } catch { toast.error("خطا در تغییر وضعیت."); }
+  };
+
   const filtered = (discounts || []).filter((d: any) => !search || d.code.toLowerCase().includes(search.toLowerCase()));
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
@@ -61,7 +69,7 @@ export default function DiscountListPage() {
       </div>
 
       {showForm && (
-        <div className="clay-card p-6 space-y-4">
+        <div className="clay-card p-6 space-y-4 relative z-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex gap-2">
               <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="کد تخفیف" className="clay-input flex-1 p-3 text-sm outline-none font-mono" />
@@ -75,11 +83,11 @@ export default function DiscountListPage() {
             </div>
             <input type="number" value={value || ""} onChange={(e) => setValue(Number(e.target.value))} placeholder="مقدار تخفیف" className="clay-input p-3 text-sm outline-none" />
             <input type="number" value={minOrder || ""} onChange={(e) => setMinOrder(Number(e.target.value))} placeholder="حداقل مبلغ سفارش" className="clay-input p-3 text-sm outline-none" />
-            <div>
+            <div className="relative z-20">
               <label className="text-xs text-muted-foreground mb-1 block">تاریخ شروع</label>
               <JalaliDatePicker label="" value={startDate} onChange={setStartDate} />
             </div>
-            <div>
+            <div className="relative z-20">
               <label className="text-xs text-muted-foreground mb-1 block">تاریخ پایان</label>
               <JalaliDatePicker label="" value={endDate} onChange={setEndDate} />
             </div>
@@ -110,9 +118,21 @@ export default function DiscountListPage() {
                 <td className="p-3 text-xs">{d.type === "percentage" ? "درصدی" : "مبلغ ثابت"}</td>
                 <td className="p-3 text-xs">{d.type === "percentage" ? `${d.value}%` : `${d.value.toLocaleString("fa-IR")} تومان`}</td>
                 <td className="p-3 text-center">
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${d.isActive ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"}`}>
-                    {d.isActive ? "فعال" : "غیرفعال"}
-                  </span>
+                  <button
+                    onClick={() => toggleActive(d._id, d.isActive)}
+                    className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                      d.isActive
+                        ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                        : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                    }`}
+                    title={d.isActive ? "کلیک برای غیرفعال کردن" : "کلیک برای فعال کردن"}
+                  >
+                    {d.isActive ? (
+                      <><ToggleRight className="h-3.5 w-3.5" /> فعال</>
+                    ) : (
+                      <><ToggleLeft className="h-3.5 w-3.5" /> غیرفعال</>
+                    )}
+                  </button>
                 </td>
                 <td className="p-3 text-center">
                   <button onClick={() => { if (confirm("حذف شود؟")) { removeDiscount({ discountId: d._id }); toast.success("حذف شد."); } }} className="p-1.5 rounded-lg hover:bg-rose-50 transition-colors">
