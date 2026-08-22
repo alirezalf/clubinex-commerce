@@ -1,21 +1,41 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useParams, Link } from "react-router";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ChevronLeft, Plus, Minus, Check, Package } from "lucide-react";
+import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ChevronLeft, Plus, Minus, Check, Package, ZoomIn, ZoomOut } from "lucide-react";
 import { toast } from "sonner";
+
+function generateSessionId() {
+  if (typeof window !== "undefined") {
+    let id = localStorage.getItem("sessionId");
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem("sessionId", id); }
+    return id;
+  }
+  return "server";
+}
 
 export default function StoreProductDetailPage() {
   const { slug } = useParams();
   const product = useQuery(api.products.getBySlug, slug ? { slug } : "skip");
   const addToCart = useMutation(api.cart.addItem);
+  const trackView = useMutation(api.products.trackView);
   const relatedProducts = useQuery(
     api.products.listActive
   );
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const viewTracked = useRef(false);
+
+  // Track product view
+  useEffect(() => {
+    if (product && !viewTracked.current) {
+      viewTracked.current = true;
+      trackView({ productId: product._id, sessionId: generateSessionId() }).catch(() => {});
+    }
+  }, [product, trackView]);
 
   if (!product) {
     return (
@@ -62,17 +82,25 @@ export default function StoreProductDetailPage() {
           {/* Image Gallery */}
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
             <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden">
-              {/* Main Image */}
-              <div className="aspect-square bg-gray-50 relative">
+              {/* Main Image with Zoom */}
+              <div className="aspect-square bg-gray-50 relative overflow-hidden">
                 {product.images && product.images.length > 0 ? (
                   <img
                     src={product.images[selectedImage] || product.images[0]}
                     alt={product.name}
-                    className="h-full w-full object-contain p-8"
+                    className={`h-full w-full object-contain p-8 transition-transform duration-300 cursor-${isZoomed ? "zoom-out" : "zoom-in"} ${isZoomed ? "scale-150" : "scale-100"}`}
+                    onClick={() => setIsZoomed(!isZoomed)}
                   />
                 ) : (
                   <div className="h-full flex items-center justify-center text-8xl text-gray-200">📦</div>
                 )}
+                {/* Zoom button */}
+                <button
+                  onClick={() => setIsZoomed(!isZoomed)}
+                  className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm rounded-xl p-2 shadow-lg hover:bg-white transition-colors"
+                >
+                  {isZoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
+                </button>
                 {hasDiscount && (
                   <div className="absolute top-4 right-4 bg-red-500 text-white text-sm font-bold px-3 py-1.5 rounded-xl shadow-lg">
                     {discountPercent}٪ تخفیف

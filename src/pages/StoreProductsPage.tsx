@@ -2,8 +2,9 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
-import { motion } from "framer-motion";
-import { Search, SlidersHorizontal, Grid3X3, LayoutList, Star, ChevronDown, X, ArrowUpDown, Home } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Search, SlidersHorizontal, Star, Home, ShoppingCart, Eye } from "lucide-react";
+import { toast } from "sonner";
 
 function ProductCard({ product }: { product: any }) {
   const hasDiscount = product.salePrice && product.salePrice < product.price;
@@ -12,10 +13,11 @@ function ProductCard({ product }: { product: any }) {
   return (
     <Link to={`/products/${product.slug}`}>
       <motion.div
-        whileHover={{ y: -3 }}
-        transition={{ duration: 0.2 }}
-        className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl hover:shadow-gray-200/50 transition-all duration-300"
+        whileHover={{ y: -6, scale: 1.02 }}
+        transition={{ duration: 0.25 }}
+        className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-2xl hover:shadow-gray-200/60 transition-all duration-300 relative"
       >
+        {/* Image */}
         <div className="relative bg-gray-50 overflow-hidden">
           <div className="aspect-square">
             {product.images?.[0] ? (
@@ -29,9 +31,27 @@ function ProductCard({ product }: { product: any }) {
               {discountPercent}٪-
             </div>
           )}
+
+          {/* Hover overlay with quick actions */}
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+            <motion.div
+              initial={{ y: 10, opacity: 0 }}
+              whileHover={{ y: 0, opacity: 1 }}
+              className="flex items-center gap-2"
+            >
+              <div className="bg-white rounded-xl px-3 py-2 text-xs font-semibold text-gray-700 shadow-lg flex items-center gap-1.5">
+                <Eye className="h-3.5 w-3.5" />
+                مشاهده جزئیات
+              </div>
+            </motion.div>
+          </div>
         </div>
+
+        {/* Info */}
         <div className="p-4">
-          <h3 className="font-semibold text-sm text-gray-800 line-clamp-2 mb-2 leading-relaxed">{product.name}</h3>
+          <h3 className="font-semibold text-sm text-gray-800 line-clamp-2 mb-2 leading-relaxed group-hover:text-primary transition-colors">{product.name}</h3>
+
+          {/* Rating */}
           <div className="flex items-center gap-1 mb-3">
             <div className="flex items-center gap-0.5">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -40,6 +60,8 @@ function ProductCard({ product }: { product: any }) {
             </div>
             <span className="text-[11px] text-gray-400">({product.reviewCount || 0})</span>
           </div>
+
+          {/* Price */}
           <div className="flex items-end justify-between">
             <div>
               {hasDiscount ? (
@@ -53,6 +75,22 @@ function ProductCard({ product }: { product: any }) {
               <span className="text-[10px] text-gray-400 mr-1">تومان</span>
             </div>
           </div>
+
+          {/* Stock */}
+          {product.stock <= (product.stockAlert || 5) && product.stock > 0 && (
+            <div className="mt-2 flex items-center gap-1">
+              <div className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+              <span className="text-[10px] text-amber-600 font-medium">فقط {product.stock} عدد باقی‌مانده</span>
+            </div>
+          )}
+
+          {/* Views */}
+          {product.views > 0 && (
+            <div className="mt-1.5 flex items-center gap-1 text-[10px] text-gray-400">
+              <Eye className="h-3 w-3" />
+              {product.views.toLocaleString("fa-IR")} بازدید
+            </div>
+          )}
         </div>
       </motion.div>
     </Link>
@@ -74,7 +112,6 @@ export default function StoreProductsPage() {
     if (!products) return [];
     let result = [...products];
 
-    // Search
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter(
@@ -82,15 +119,12 @@ export default function StoreProductsPage() {
       );
     }
 
-    // Category
     if (selectedCategory) {
       result = result.filter((p) => p.categoryId === selectedCategory);
     }
 
-    // Price
     result = result.filter((p) => p.price >= priceRange[0] && p.price <= priceRange[1]);
 
-    // Sort
     switch (sortBy) {
       case "price-asc": result.sort((a, b) => a.price - b.price); break;
       case "price-desc": result.sort((a, b) => b.price - a.price); break;
@@ -116,13 +150,13 @@ export default function StoreProductsPage() {
       {/* Header */}
       <div className="bg-white border-b border-gray-100 sticky top-0 z-10">
         <div className="mx-auto max-w-7xl px-4 py-4">
-          {/* Top bar with home link */}
           <div className="flex items-center justify-between mb-3">
             <Link to="/" className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-primary transition-colors">
               <Home className="h-3.5 w-3.5" />
               بازگشت به خانه
             </Link>
           </div>
+
           <div className="flex items-center gap-3 mb-4">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -143,22 +177,19 @@ export default function StoreProductsPage() {
             </button>
           </div>
 
-          {/* Sort & Count */}
           <div className="flex items-center justify-between">
             <span className="text-sm text-gray-500">{filtered.length} محصول یافت شد</span>
-            <div className="flex items-center gap-2">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="h-9 rounded-lg bg-gray-100 border-0 px-3 text-xs font-medium text-gray-700 outline-none cursor-pointer"
-              >
-                <option value="newest">جدیدترین</option>
-                <option value="popular">پرطرفدارترین</option>
-                <option value="price-asc">ارزان‌ترین</option>
-                <option value="price-desc">گران‌ترین</option>
-                <option value="rating">بهترین امتیاز</option>
-              </select>
-            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="h-9 rounded-lg bg-gray-100 border-0 px-3 text-xs font-medium text-gray-700 outline-none cursor-pointer"
+            >
+              <option value="newest">جدیدترین</option>
+              <option value="popular">پرطرفدارترین</option>
+              <option value="price-asc">ارزان‌ترین</option>
+              <option value="price-desc">گران‌ترین</option>
+              <option value="rating">بهترین امتیاز</option>
+            </select>
           </div>
         </div>
       </div>
