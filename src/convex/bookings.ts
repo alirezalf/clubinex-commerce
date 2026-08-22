@@ -16,7 +16,7 @@ export const list = query({
 });
 
 export const create = mutation({
-  args: { service: v.string(), date: v.number(), time: v.string(), notes: v.optional(v.string()) },
+  args: { service: v.string(), date: v.number(), time: v.string(), notes: v.optional(v.string()), description: v.optional(v.string()), customerName: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");

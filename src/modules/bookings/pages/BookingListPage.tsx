@@ -1,91 +1,117 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { motion } from "framer-motion";
-import { Plus, Calendar, Trash2, CheckCircle, XCircle, Clock } from "lucide-react";
 import { useState } from "react";
+import { Plus, Calendar } from "lucide-react";
 import { toast } from "sonner";
-import { formatJalaliDate } from "@/lib/jalali";
 import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
-
-const BOOKING_SERVICES = ["مشاوره خرید تلفنی", "خدمات پس از فروش", "تعمیر و سرویس", "آموزش استفاده از محصول"];
+import { formatJalaliDate } from "@/lib/jalali";
 
 export default function BookingListPage() {
   const bookings = useQuery(api.bookings.list);
   const createBooking = useMutation(api.bookings.create);
-  const updateStatus = useMutation(api.bookings.updateStatus);
-  const removeBooking = useMutation(api.bookings.remove);
   const [showForm, setShowForm] = useState(false);
-  const [service, setService] = useState("");
   const [date, setDate] = useState("");
-  const [time, setTime] = useState("09:00");
-  const [notes, setNotes] = useState("");
+  const [time, setTime] = useState("");
+  const [description, setDescription] = useState("");
+  const [name, setName] = useState("");
+  const [service, setService] = useState("consultation");
 
   const handleCreate = async () => {
-    if (!service || !date) { toast.error("خدمات و تاریخ را انتخاب کنید."); return; }
+    if (!date || !time) { toast.error("لطفاً تاریخ و ساعت را انتخاب کنید."); return; }
     try {
-      await createBooking({ service, date: new Date(date).getTime(), time, notes: notes || undefined });
-      toast.success("نوبت با موفقیت ثبت شد.");
-      setShowForm(false); setService(""); setDate(""); setNotes("");
-    } catch { toast.error("خطا در ثبت نوبت."); }
+      const dateTs = date ? new Date(date).getTime() : Date.now();
+      await createBooking({ service, date: dateTs, time, description, customerName: name });
+      toast.success("نوبت رزرو شد.");
+      setShowForm(false); setDate(""); setTime(""); setDescription(""); setName("");
+    } catch { toast.error("خطا در رزرو."); }
   };
-
-  const statusIcons: Record<string, any> = { pending: Clock, confirmed: CheckCircle, cancelled: XCircle, completed: CheckCircle };
-  const statusLabels: Record<string, string> = { pending: "در انتظار", confirmed: "تأیید شده", cancelled: "لغو شده", completed: "انجام شده" };
-  const statusColors: Record<string, string> = { pending: "bg-amber-100 text-amber-700", confirmed: "bg-sky-100 text-sky-700", cancelled: "bg-rose-100 text-rose-700", completed: "bg-emerald-100 text-emerald-700" };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">نوبت‌دهی و رزرو</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">مدیریت رزروها و نوبت‌های خدماتی</p>
-        </div>
-        <button onClick={() => setShowForm(!showForm)} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold"><Plus className="h-4 w-4" /> نوبت جدید</button>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">نوبت‌دهی و رزرو</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">رزرو زمان برای ملاقات، مشاوره یا خدمات</p>
+        <p className="text-xs text-muted-foreground mt-1">💡 از طریق این بخش می‌توانید برای ملاقات حضوری، مشاوره تلفنی یا هر نوع خدمات زمان‌بندی‌شده، نوبت رزرو کنید. تاریخ و ساعت مورد نظر را انتخاب کنید و در صورت نیاز توضیحات اضافه کنید.</p>
       </div>
+
+      <button onClick={() => setShowForm(!showForm)} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
+        <Plus className="h-4 w-4" /> {showForm ? "بستن فرم" : "رزرو جدید"}
+      </button>
+
       {showForm && (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="clay-card p-6 space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <select value={service} onChange={(e) => setService(e.target.value)} className="clay-input p-3 text-sm outline-none">
-              <option value="">انتخاب خدمت</option>
-              {BOOKING_SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-            <JalaliDatePicker value={date} onChange={setDate} />
-            <select value={time} onChange={(e) => setTime(e.target.value)} className="clay-input p-3 text-sm outline-none">
-              {["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00"].map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
-            <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="یادداشت (اختیاری)" className="clay-input p-3 text-sm outline-none" />
+        <div className="clay-card p-6 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">نام مراجعه‌کننده</label>
+              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام کامل" className="clay-input w-full p-3 text-sm outline-none" />
+            </div>
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">نوع خدمت</label>
+              <select value={service} onChange={(e) => setService(e.target.value)} className="clay-input w-full p-3 text-sm outline-none">
+                <option value="consultation">مشاوره</option>
+                <option value="meeting">ملاقات حضوری</option>
+                <option value="phone">مشاوره تلفنی</option>
+                <option value="service">خدمات فنی</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">تاریخ رزرو</label>
+              <JalaliDatePicker label="" value={date} onChange={setDate} />
+            </div>
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">ساعت رزرو</label>
+              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" />
+              {time && <p className="text-[11px] text-muted-foreground mt-1">ساعت انتخابی: {time}</p>}
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-xs text-muted-foreground mb-1 block">توضیحات (اختیاری)</label>
+              <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="موضوع ملاقات..." className="clay-input w-full p-3 text-sm outline-none" />
+            </div>
           </div>
           <div className="flex gap-2">
-            <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ثبت نوبت</button>
+            <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ثبت رزرو</button>
             <button onClick={() => setShowForm(false)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
           </div>
-        </motion.div>
+        </div>
       )}
+
       {!bookings || bookings.length === 0 ? (
-        <div className="clay-card p-12 text-center"><Calendar className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" /><p className="text-muted-foreground">هنوز نوبتی ثبت نشده.</p></div>
+        <div className="clay-card p-12 text-center">
+          <Calendar className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+          <p className="text-muted-foreground">هنوز رزروی ثبت نشده است.</p>
+        </div>
       ) : (
-        <div className="space-y-3">
-          {bookings.map((b, i) => {
-            const Icon = statusIcons[b.status] || Clock;
-            return (
-              <motion.div key={b._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className="clay-card p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="clay-icon flex h-10 w-10 items-center justify-center bg-primary/10 text-primary"><Calendar className="h-4 w-4" /></div>
-                  <div>
-                    <p className="font-semibold text-sm">{b.service}</p>
-                    <p className="text-[11px] text-muted-foreground">{new Date(b.date).toLocaleDateString("fa-IR")} ساعت {b.time}{b.notes ? ` · ${b.notes}` : ""}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className={`clay-badge px-3 py-1 text-[11px] font-medium ${statusColors[b.status]}`}>{statusLabels[b.status]}</span>
-                  <select value={b.status} onChange={(e) => { updateStatus({ bookingId: b._id, status: e.target.value as any }); toast.success("بروزرسانی شد."); }} className="clay-input px-2 py-1 text-xs outline-none">
-                    <option value="pending">در انتظار</option><option value="confirmed">تأیید</option><option value="completed">انجام شده</option><option value="cancelled">لغو</option>
-                  </select>
-                  <button onClick={() => { removeBooking({ bookingId: b._id }); toast.success("حذف شد."); }} className="text-rose-500 hover:text-rose-700"><Trash2 className="h-4 w-4" /></button>
-                </div>
-              </motion.div>
-            );
-          })}
+        <div className="clay-card overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b bg-muted/50">
+                <th className="p-3 text-right text-xs font-medium text-muted-foreground">تاریخ</th>
+                <th className="p-3 text-right text-xs font-medium text-muted-foreground">ساعت</th>
+                <th className="p-3 text-right text-xs font-medium text-muted-foreground">نام</th>
+                <th className="p-3 text-right text-xs font-medium text-muted-foreground">توضیحات</th>
+                <th className="p-3 text-center text-xs font-medium text-muted-foreground">وضعیت</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bookings.map((b: any) => (
+                <tr key={b._id} className="border-b hover:bg-muted/30 transition-colors">
+                  <td className="p-3 text-xs">{formatJalaliDate(b.date)}</td>
+                  <td className="p-3 text-xs font-mono">{b.time || "—"}</td>
+                  <td className="p-3 text-xs font-medium">{b.customerName || "—"}</td>
+                  <td className="p-3 text-xs text-muted-foreground max-w-[200px] truncate">{b.description || b.notes || "—"}</td>
+                  <td className="p-3 text-center">
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full ${
+                      b.status === "confirmed" ? "bg-emerald-100 text-emerald-700" :
+                      b.status === "cancelled" ? "bg-rose-100 text-rose-700" :
+                      "bg-amber-100 text-amber-700"
+                    }`}>
+                      {b.status === "confirmed" ? "تأیید شده" : b.status === "cancelled" ? "لغو شده" : "در انتظار"}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

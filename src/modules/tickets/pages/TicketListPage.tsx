@@ -1,6 +1,5 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { motion } from "framer-motion";
 import { Plus, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -26,33 +25,39 @@ export default function TicketListPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">تیکت‌های پشتیبانی</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">ارسال و پیگیری درخواست‌های پشتیبانی</p>
-        </div>
-        <button onClick={() => setShowForm(!showForm)} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
-          <Plus className="h-4 w-4" /> تیکت جدید
-        </button>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">تیکت‌های پشتیبانی</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">ارسال و پیگیری درخواست‌های پشتیبانی — سوالات، مشکلات فنی، مسائل مالی و غیره</p>
+        <p className="text-xs text-muted-foreground mt-1">💡 از طریق این بخش می‌توانید مشکلات خود را به تیم پشتیبانی ارسال کنید. هر تیکت شامل موضوع، دسته‌بندی و اولویت است و پاسخ‌ها در همین صفحه نمایش داده می‌شود.</p>
       </div>
 
+      <button onClick={() => setShowForm(!showForm)} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
+        <Plus className="h-4 w-4" /> {showForm ? "بستن فرم" : "تیکت جدید"}
+      </button>
+
       {showForm && (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="clay-card p-6 space-y-4">
+        <div className="clay-card p-6 space-y-4 transition-all duration-200">
           <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="موضوع تیکت" className="clay-input w-full p-3 text-sm outline-none" />
           <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="توضیحات مشکل یا سؤال خود را بنویسید..." className="clay-input w-full p-3 text-sm outline-none min-h-[100px]" />
-          <div className="flex gap-3">
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className="clay-input p-3 text-sm outline-none">
-              {TICKET_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-            </select>
-            <select value={priority} onChange={(e) => setPriority(e.target.value)} className="clay-input p-3 text-sm outline-none">
-              {TICKET_PRIORITIES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-            </select>
+          <div className="flex gap-3 flex-wrap">
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">دسته‌بندی</label>
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className="clay-input p-3 text-sm outline-none">
+                {TICKET_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">اولویت</label>
+              <select value={priority} onChange={(e) => setPriority(e.target.value)} className="clay-input p-3 text-sm outline-none">
+                {TICKET_PRIORITIES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+              </select>
+            </div>
           </div>
           <div className="flex gap-2">
             <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ارسال تیکت</button>
             <button onClick={() => setShowForm(false)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
           </div>
-        </motion.div>
+        </div>
       )}
 
       {!tickets || tickets.length === 0 ? (
@@ -62,8 +67,8 @@ export default function TicketListPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {tickets.map((t, i) => (
-            <motion.div key={t._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className="clay-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {tickets.map((t) => (
+            <div key={t._id} className="clay-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="clay-icon flex h-10 w-10 items-center justify-center bg-primary/10 text-primary"><MessageSquare className="h-4 w-4" /></div>
                 <div>
@@ -74,7 +79,7 @@ export default function TicketListPage() {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className={`clay-badge px-3 py-1 text-[11px] font-medium ${
+                <span className={`px-3 py-1 text-[11px] font-medium rounded-full ${
                   t.status === "open" ? "bg-sky-100 text-sky-700" :
                   t.status === "answered" ? "bg-emerald-100 text-emerald-700" :
                   t.status === "closed" ? "bg-slate-100 text-slate-600" :
@@ -82,11 +87,11 @@ export default function TicketListPage() {
                 }`}>
                   {TICKET_STATUSES.find((s) => s.value === t.status)?.label}
                 </span>
-                <span className={`text-[11px] font-medium ${TICKET_PRIORITIES.find((p) => p.value === t.priority)?.color}`}>
+                <span className={`text-[11px] font-medium ${TICKET_PRIORITIES.find((p) => p.value === t.priority)?.color || ""}`}>
                   {TICKET_PRIORITIES.find((p) => p.value === t.priority)?.label}
                 </span>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       )}

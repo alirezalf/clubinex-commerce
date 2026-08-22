@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 import { formatJalaliDate, formatPersianTime, toPersianDigits } from "@/lib/jalali";
 
 interface TopbarProps {
-  onToggleSidebar: () => void;
+  onToggleSidebar?: () => void;
 }
 
 export function Topbar({ onToggleSidebar }: TopbarProps) {

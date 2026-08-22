@@ -3,7 +3,6 @@ import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { toast } from "sonner";
-import { motion } from "framer-motion";
 import { Save, ArrowRight, Send, Eye, EyeOff } from "lucide-react";
 import { SearchableSelect } from "@/modules/shared/ui/SearchableSelect";
 import { ImageUpload, ImageItem } from "@/modules/shared/ui/ImageUpload";
@@ -65,7 +64,7 @@ export default function ProductFormPage() {
 
       <h1 className="text-2xl font-bold tracking-tight">افزودن محصول جدید</h1>
 
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="clay-card p-6 space-y-5">
+      <div className="clay-card p-6 space-y-5 transition-all duration-300">
         {/* Basic Info */}
         <div className="grid grid-cols-2 gap-4">
           <div><label className="text-sm text-muted-foreground mb-1 block">نام محصول (فارسی) *</label><input value={name} onChange={(e) => setName(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" placeholder="نام کامل محصول" /></div>
@@ -139,7 +138,7 @@ export default function ProductFormPage() {
           </button>
           <Link to="/dashboard/products" className="clay-button flex items-center gap-2 px-5 py-2.5 text-sm bg-muted text-foreground"><ArrowRight className="h-4 w-4" /> بازگشت</Link>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

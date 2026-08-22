@@ -1,133 +1,157 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { motion } from "framer-motion";
-import { Plus, Tag, Trash2, Edit3, Search } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { Search, Plus, Edit3, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
+
+const PAGE_SIZE = 15;
 
 export default function BrandListPage() {
   const brands = useQuery(api.brands.list);
   const createBrand = useMutation(api.brands.create);
   const updateBrand = useMutation(api.brands.update);
   const removeBrand = useMutation(api.brands.remove);
+
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [nameFa, setNameFa] = useState("");
+  const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [logo, setLogo] = useState("");
-  const [search, setSearch] = useState("");
 
-  const resetForm = () => { setName(""); setDescription(""); setLogo(""); setEditId(null); };
+  const resetForm = () => { setName(""); setNameFa(""); setSlug(""); setDescription(""); setLogo(""); setEditId(null); setShowForm(false); };
 
-  const handleSave = async () => {
-    if (!name) { toast.error("نام برند را وارد کنید."); return; }
+  const handleSubmit = async () => {
+    if (!name.trim()) { toast.error("نام برند را وارد کنید."); return; }
     try {
       if (editId) {
-        await updateBrand({ brandId: editId as any, name, description: description || undefined, logo: logo || undefined });
-        toast.success("برند بروزرسانی شد.");
+        await updateBrand({ brandId: editId as any, name, description, logo });
+        toast.success("برند ویرایش شد.");
       } else {
-        await createBrand({ name, description: description || undefined, logo: logo || undefined });
-        toast.success("برند جدید ایجاد شد.");
+        await createBrand({ name, description, logo });
+        toast.success("برند جدید اضافه شد.");
       }
-      setShowForm(false); resetForm();
+      resetForm();
     } catch { toast.error("خطا در ذخیره‌سازی."); }
   };
 
   const handleEdit = (b: any) => {
-    setEditId(b._id); setName(b.name); setDescription(b.description || ""); setLogo(b.logo || "");
-    setShowForm(true);
-  };
-
-  const handleToggleActive = async (b: any) => {
-    try {
-      await updateBrand({ brandId: b._id, isActive: !b.isActive });
-      toast.success(b.isActive ? "برند غیرفعال شد." : "برند فعال شد.");
-    } catch { toast.error("خطا."); }
+    setEditId(b._id); setName(b.name); setNameFa(b.nameFa || ""); setSlug(b.slug); setDescription(b.description || ""); setLogo(b.logo || ""); setShowForm(true);
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("آیا از حذف این برند مطمئن هستید؟")) return;
-    try { await removeBrand({ brandId: id as any }); toast.success("برند حذف شد."); }
-    catch (error: any) { toast.error(error.message || "خطا در حذف."); }
+    try { await removeBrand({ brandId: id as any }); toast.success("برند حذف شد."); } catch { toast.error("خطا در حذف."); }
   };
 
-  const filtered = brands?.filter((b) => !search || b.name.toLowerCase().includes(search.toLowerCase())) || [];
+  const filtered = useMemo(() => {
+    if (!brands) return [];
+    if (!search) return brands;
+    const q = search.toLowerCase();
+    return brands.filter((b: any) => b.name.toLowerCase().includes(q) || (b.nameFa || "").includes(q) || b.slug.toLowerCase().includes(q));
+  }, [brands, search]);
+
+  const paginated = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, page]);
+
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">برندها و تولیدکنندگان</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{brands?.length || 0} برند تعریف‌شده</p>
+          <h1 className="text-2xl font-bold tracking-tight">برندها</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">{filtered.length} برند ثبت شده</p>
         </div>
-        <button onClick={() => { resetForm(); setShowForm(!showForm); }} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
-          <Plus className="h-4 w-4" /> {editId ? "ویرایش" : "برند جدید"}
+        <button onClick={() => { resetForm(); setShowForm(true); }} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
+          <Plus className="h-4 w-4" /> برند جدید
         </button>
       </div>
 
       {showForm && (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="clay-card p-6 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label className="text-sm text-muted-foreground mb-1 block">نام برند *</label>
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="مثلاً Samsung" className="clay-input p-3 text-sm outline-none" />
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground mb-1 block">توضیحات</label>
-              <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="توضیحات اختیاری" className="clay-input p-3 text-sm outline-none" />
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground mb-1 block">لینک لوگو</label>
-              <input value={logo} onChange={(e) => setLogo(e.target.value)} placeholder="https://..." className="clay-input p-3 text-sm outline-none" dir="ltr" />
-            </div>
+        <div className="clay-card p-6 space-y-3">
+          <h3 className="font-semibold text-sm">{editId ? "ویرایش برند" : "برند جدید"}</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام انگلیسی *" className="clay-input p-3 text-sm outline-none" />
+            <input value={nameFa} onChange={(e) => setNameFa(e.target.value)} placeholder="نام فارسی" className="clay-input p-3 text-sm outline-none" />
+            <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="اسلاگ" className="clay-input p-3 text-sm outline-none" dir="ltr" />
+            <input value={logo} onChange={(e) => setLogo(e.target.value)} placeholder="آدرس لوگو" className="clay-input p-3 text-sm outline-none" dir="ltr" />
           </div>
+          <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="توضیحات" className="clay-input p-3 text-sm outline-none w-full" />
           <div className="flex gap-2">
-            <button onClick={handleSave} className="clay-button px-6 py-2 text-sm font-semibold">{editId ? "بروزرسانی" : "ذخیره"}</button>
-            <button onClick={() => { setShowForm(false); resetForm(); }} className="clay-surface px-6 py-2 text-sm font-medium hover:bg-muted transition-colors">انصراف</button>
+            <button onClick={handleSubmit} className="clay-button px-4 py-2 text-sm font-semibold">{editId ? "ذخیره" : "ایجاد"}</button>
+            <button onClick={resetForm} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
           </div>
-        </motion.div>
+        </div>
       )}
 
-      {/* Search */}
       <div className="clay-card p-3">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجوی برند..." className="clay-input h-10 w-full pl-9 pr-3 text-sm outline-none" />
+          <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="جستجوی برند..." className="clay-input w-full h-10 pl-9 pr-3 text-sm outline-none" />
         </div>
       </div>
 
-      {!filtered || filtered.length === 0 ? (
-        <div className="clay-card p-12 text-center"><Tag className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" /><p className="text-muted-foreground">هنوز برندی ایجاد نشده.</p></div>
-      ) : (
-        <div className="space-y-3">
-          {filtered.map((b: any, i: number) => (
-            <motion.div key={b._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} className="clay-card p-4 flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                {b.logo ? (
-                  <div className="h-12 w-12 rounded-xl overflow-hidden bg-muted border border-gray-100 shrink-0">
-                    <img src={b.logo} alt={b.name} className="h-full w-full object-contain p-1" />
+      <div className="clay-card overflow-hidden">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b bg-muted/50">
+              <th className="p-3 text-right text-xs font-medium text-muted-foreground w-8">#</th>
+              <th className="p-3 text-right text-xs font-medium text-muted-foreground">لوگو</th>
+              <th className="p-3 text-right text-xs font-medium text-muted-foreground">نام</th>
+              <th className="p-3 text-right text-xs font-medium text-muted-foreground">نام فارسی</th>
+              <th className="p-3 text-right text-xs font-medium text-muted-foreground">اسلاگ</th>
+              <th className="p-3 text-center text-xs font-medium text-muted-foreground">وضعیت</th>
+              <th className="p-3 text-center text-xs font-medium text-muted-foreground">عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {paginated.length === 0 ? (
+              <tr><td colSpan={7} className="p-8 text-center text-muted-foreground text-xs">برندی یافت نشد.</td></tr>
+            ) : paginated.map((b: any, i: number) => (
+              <tr key={b._id} className="border-b hover:bg-muted/30 transition-colors">
+                <td className="p-3 text-xs text-muted-foreground">{(page - 1) * PAGE_SIZE + i + 1}</td>
+                <td className="p-3">
+                  {b.logo ? <img src={b.logo} alt="" className="w-8 h-8 rounded object-cover" /> : <div className="w-8 h-8 rounded bg-muted flex items-center justify-center text-xs">🏷️</div>}
+                </td>
+                <td className="p-3 font-medium text-xs">{b.name}</td>
+                <td className="p-3 text-xs">{b.nameFa || "—"}</td>
+                <td className="p-3 text-xs text-muted-foreground" dir="ltr">{b.slug}</td>
+                <td className="p-3 text-center">
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${b.isActive ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"}`}>
+                    {b.isActive ? "فعال" : "غیرفعال"}
+                  </span>
+                </td>
+                <td className="p-3 text-center">
+                  <div className="flex items-center justify-center gap-1">
+                    <button onClick={() => handleEdit(b)} className="p-1.5 rounded-lg hover:bg-muted transition-colors"><Edit3 className="h-3.5 w-3.5 text-muted-foreground" /></button>
+                    <button onClick={() => handleDelete(b._id)} className="p-1.5 rounded-lg hover:bg-rose-50 transition-colors"><Trash2 className="h-3.5 w-3.5 text-rose-500" /></button>
                   </div>
-                ) : (
-                  <div className="clay-icon flex h-12 w-12 items-center justify-center bg-primary/10 text-primary font-bold text-lg shrink-0">{b.name[0]}</div>
-                )}
-                <div>
-                  <p className="font-semibold text-sm">{b.name}</p>
-                  <p className="text-[11px] text-muted-foreground">{b.description || "بدون توضیحات"} · /{b.slug}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button onClick={() => handleToggleActive(b)} className={`clay-badge px-3 py-1 text-[11px] font-medium cursor-pointer transition-colors ${b.isActive ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" : "bg-rose-100 text-rose-700 hover:bg-rose-200"}`}>
-                  {b.isActive ? "فعال" : "غیرفعال"}
-                </button>
-                <button onClick={() => handleEdit(b)} className="clay-icon flex h-8 w-8 items-center justify-center rounded-lg bg-muted hover:bg-accent transition-colors">
-                  <Edit3 className="h-3.5 w-3.5" />
-                </button>
-                <button onClick={() => handleDelete(b._id)} className="clay-icon flex h-8 w-8 items-center justify-center rounded-lg bg-destructive/10 hover:bg-destructive/20 text-destructive transition-colors">
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </motion.div>
-          ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between text-xs text-muted-foreground py-2">
+          <span>صفحه {page} از {totalPages} — مجموع {filtered.length} رکورد</span>
+          <div className="flex items-center gap-1">
+            <button onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30"><ChevronRight className="h-4 w-4" /></button>
+            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+              const start = Math.max(1, Math.min(page - 2, totalPages - 4));
+              const p = start + i;
+              if (p > totalPages) return null;
+              return <button key={p} onClick={() => setPage(p)} className={`w-7 h-7 rounded-lg text-xs font-medium ${p === page ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>{p}</button>;
+            })}
+            <button onClick={() => setPage(Math.min(totalPages, page + 1))} disabled={page >= totalPages} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
+          </div>
         </div>
       )}
     </div>

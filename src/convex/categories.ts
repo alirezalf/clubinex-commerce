@@ -89,6 +89,7 @@ export const create = mutation({
       level,
       order: args.order ?? 0,
       isActive: true,
+      features: args.features || [],
     });
   },
 });
@@ -124,5 +125,55 @@ export const remove = mutation({
     const user = await ctx.db.get(userId);
     if (user?.role !== "admin") throw new Error("Unauthorized");
     await ctx.db.delete(args.categoryId);
+  },
+});
+
+export const addFeature = mutation({
+  args: {
+    categoryId: v.id("categories"),
+    key: v.string(),
+    label: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin" && user?.role !== "manager")
+      throw new Error("Unauthorized");
+
+    const cat = await ctx.db.get(args.categoryId);
+    if (!cat) throw new Error("Category not found");
+
+    const existingFeatures = (cat as any).features || [];
+    // Don't add duplicate keys
+    if (existingFeatures.some((f: any) => f.key === args.key)) {
+      throw new Error("Feature with this key already exists");
+    }
+
+    await ctx.db.patch(args.categoryId, {
+      features: [...existingFeatures, { key: args.key, label: args.label }],
+    });
+  },
+});
+
+export const removeFeature = mutation({
+  args: {
+    categoryId: v.id("categories"),
+    key: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin" && user?.role !== "manager")
+      throw new Error("Unauthorized");
+
+    const cat = await ctx.db.get(args.categoryId);
+    if (!cat) throw new Error("Category not found");
+
+    const existingFeatures = (cat as any).features || [];
+    await ctx.db.patch(args.categoryId, {
+      features: existingFeatures.filter((f: any) => f.key !== args.key),
+    });
   },
 });
