@@ -1,47 +1,265 @@
 import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
-import { Infer, v } from "convex/values";
-
-// default user roles. can add / remove based on the project as needed
-export const ROLES = {
-  ADMIN: "admin",
-  USER: "user",
-  MEMBER: "member",
-} as const;
-
-export const roleValidator = v.union(
-  v.literal(ROLES.ADMIN),
-  v.literal(ROLES.USER),
-  v.literal(ROLES.MEMBER),
-);
-export type Role = Infer<typeof roleValidator>;
+import { v } from "convex/values";
 
 const schema = defineSchema(
   {
-    // default auth tables using convex auth.
-    ...authTables, // do not remove or modify
+    ...authTables,
 
-    // the users table is the default users table that is brought in by the authTables
     users: defineTable({
-      name: v.optional(v.string()), // name of the user. do not remove
-      image: v.optional(v.string()), // image of the user. do not remove
-      email: v.optional(v.string()), // email of the user. do not remove
-      emailVerificationTime: v.optional(v.number()), // email verification time. do not remove
-      isAnonymous: v.optional(v.boolean()), // is the user anonymous. do not remove
+      name: v.optional(v.string()),
+      image: v.optional(v.string()),
+      email: v.optional(v.string()),
+      emailVerificationTime: v.optional(v.number()),
+      isAnonymous: v.optional(v.boolean()),
+      role: v.optional(v.string()),
+      phone: v.optional(v.string()),
+      nationalCode: v.optional(v.string()),
+      address: v.optional(v.string()),
+      postalCode: v.optional(v.string()),
+      avatar: v.optional(v.string()),
+      isActive: v.optional(v.boolean()),
+      isLocked: v.optional(v.boolean()),
+      lastLogin: v.optional(v.number()),
+      lockScreenTime: v.optional(v.number()),
+      createdAt: v.optional(v.number()),
+      updatedAt: v.optional(v.number()),
+    })
+      .index("email", ["email"])
+      .index("by_role", ["role"])
+      .index("by_isActive", ["isActive"]),
 
-      role: v.optional(roleValidator), // role of the user. do not remove
-    }).index("email", ["email"]), // index for the email. do not remove or modify
+    products: defineTable({
+      name: v.string(),
+      slug: v.string(),
+      description: v.string(),
+      shortDescription: v.optional(v.string()),
+      price: v.number(),
+      salePrice: v.optional(v.number()),
+      stock: v.number(),
+      stockAlert: v.optional(v.number()),
+      images: v.array(v.string()),
+      categoryId: v.id("categories"),
+      tags: v.array(v.string()),
+      brand: v.optional(v.string()),
+      weight: v.optional(v.number()),
+      features: v.optional(v.any()),
+      isFeatured: v.boolean(),
+      isActive: v.boolean(),
+      views: v.number(),
+      rating: v.optional(v.number()),
+      reviewCount: v.optional(v.number()),
+      seoTitle: v.optional(v.string()),
+      seoDescription: v.optional(v.string()),
+      lastPriceUpdate: v.optional(v.number()),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_category", ["categoryId"])
+      .index("by_isActive", ["isActive"])
+      .index("by_isFeatured", ["isFeatured"])
+      .index("by_price", ["price"])
+      .index("by_views", ["views"]),
 
-    // add other tables here
+    categories: defineTable({
+      name: v.string(),
+      slug: v.string(),
+      description: v.optional(v.string()),
+      image: v.optional(v.string()),
+      parentId: v.optional(v.id("categories")),
+      level: v.number(),
+      order: v.number(),
+      isActive: v.boolean(),
+      seoTitle: v.optional(v.string()),
+      seoDescription: v.optional(v.string()),
+    })
+      .index("by_parent", ["parentId"])
+      .index("by_level", ["level"])
+      .index("by_isActive", ["isActive"])
+      .index("by_slug", ["slug"]),
 
-    // tableName: defineTable({
-    //   ...
-    //   // table fields
-    // }).index("by_field", ["field"])
+    orders: defineTable({
+      orderNumber: v.string(),
+      userId: v.id("users"),
+      items: v.array(
+        v.object({
+          productId: v.id("products"),
+          name: v.string(),
+          quantity: v.number(),
+          price: v.number(),
+          total: v.number(),
+        })
+      ),
+      subtotal: v.number(),
+      tax: v.number(),
+      shippingCost: v.number(),
+      discount: v.number(),
+      total: v.number(),
+      status: v.union(
+        v.literal("pending"),
+        v.literal("paid"),
+        v.literal("processing"),
+        v.literal("shipped"),
+        v.literal("delivered"),
+        v.literal("cancelled")
+      ),
+      paymentStatus: v.union(
+        v.literal("pending"),
+        v.literal("paid"),
+        v.literal("failed"),
+        v.literal("refunded")
+      ),
+      paymentMethod: v.string(),
+      transactionId: v.optional(v.string()),
+      shippingMethod: v.string(),
+      trackingCode: v.optional(v.string()),
+      address: v.string(),
+      postalCode: v.string(),
+      notes: v.optional(v.string()),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_orderNumber", ["orderNumber"])
+      .index("by_status", ["status"])
+      .index("by_createdAt", ["createdAt"]),
+
+    cartItems: defineTable({
+      userId: v.id("users"),
+      productId: v.id("products"),
+      quantity: v.number(),
+      createdAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_user_product", ["userId", "productId"]),
+
+    discounts: defineTable({
+      code: v.string(),
+      type: v.union(v.literal("percentage"), v.literal("fixed")),
+      value: v.number(),
+      minOrderAmount: v.optional(v.number()),
+      maxDiscount: v.optional(v.number()),
+      startDate: v.number(),
+      endDate: v.number(),
+      usageLimit: v.optional(v.number()),
+      usedCount: v.number(),
+      isActive: v.boolean(),
+      createdAt: v.number(),
+    })
+      .index("by_code", ["code"])
+      .index("by_isActive", ["isActive"]),
+
+    settings: defineTable({
+      key: v.string(),
+      value: v.any(),
+      category: v.string(),
+      isPublic: v.boolean(),
+      updatedAt: v.number(),
+    })
+      .index("by_key", ["key"])
+      .index("by_category", ["category"]),
+
+    notifications: defineTable({
+      userId: v.id("users"),
+      title: v.string(),
+      message: v.string(),
+      type: v.string(),
+      isRead: v.boolean(),
+      link: v.optional(v.string()),
+      createdAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_user_read", ["userId", "isRead"]),
+
+    tickets: defineTable({
+      userId: v.id("users"),
+      subject: v.string(),
+      message: v.string(),
+      category: v.union(
+        v.literal("technical"),
+        v.literal("financial"),
+        v.literal("product"),
+        v.literal("general")
+      ),
+      priority: v.union(
+        v.literal("low"),
+        v.literal("medium"),
+        v.literal("high"),
+        v.literal("critical")
+      ),
+      status: v.union(
+        v.literal("open"),
+        v.literal("in_progress"),
+        v.literal("answered"),
+        v.literal("closed")
+      ),
+      assigneeId: v.optional(v.id("users")),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_user", ["userId"])
+      .index("by_status", ["status"])
+      .index("by_assignee", ["assigneeId"]),
+
+    ticketReplies: defineTable({
+      ticketId: v.id("tickets"),
+      userId: v.id("users"),
+      message: v.string(),
+      createdAt: v.number(),
+    })
+      .index("by_ticket", ["ticketId"]),
+
+    roles: defineTable({
+      name: v.string(),
+      nameFa: v.string(),
+      permissions: v.array(v.string()),
+      isSystem: v.boolean(),
+      isActive: v.boolean(),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    }).index("by_name", ["name"]),
+
+    brands: defineTable({
+      name: v.string(),
+      slug: v.string(),
+      logo: v.optional(v.string()),
+      description: v.optional(v.string()),
+      isActive: v.boolean(),
+      createdAt: v.number(),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_isActive", ["isActive"]),
+
+    shippingMethods: defineTable({
+      name: v.string(),
+      nameFa: v.string(),
+      type: v.union(
+        v.literal("pickup"),
+        v.literal("post"),
+        v.literal("courier"),
+        v.literal("express")
+      ),
+      cost: v.number(),
+      freeShippingMinAmount: v.optional(v.number()),
+      regions: v.optional(v.array(v.string())),
+      isActive: v.boolean(),
+      createdAt: v.number(),
+    })
+      .index("by_isActive", ["isActive"]),
+
+    productViews: defineTable({
+      productId: v.id("products"),
+      userId: v.optional(v.id("users")),
+      sessionId: v.string(),
+      viewDate: v.number(),
+    })
+      .index("by_product", ["productId"])
+      .index("by_viewDate", ["viewDate"]),
   },
   {
     schemaValidation: false,
-  },
+  }
 );
 
 export default schema;

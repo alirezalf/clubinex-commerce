@@ -1,0 +1,170 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+
+function generateOrderNumber(): string {
+  const now = new Date();
+  const prefix = "ORD";
+  const date = now.getFullYear().toString().slice(2) +
+    String(now.getMonth() + 1).padStart(2, "0") +
+    String(now.getDate()).padStart(2, "0");
+  const random = Math.floor(Math.random() * 10000).toString().padStart(4, "0");
+  return `${prefix}${date}${random}`;
+}
+
+export const list = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("orders").order("desc").collect();
+  },
+});
+
+export const listByUser = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return [];
+    return await ctx.db
+      .query("orders")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .order("desc")
+      .collect();
+  },
+});
+
+export const getById = query({
+  args: { orderId: v.id("orders") },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.orderId);
+  },
+});
+
+export const getByOrderNumber = query({
+  args: { orderNumber: v.string() },
+  handler: async (ctx, args) => {
+    const result = await ctx.db
+      .query("orders")
+      .withIndex("by_orderNumber", (q) => q.eq("orderNumber", args.orderNumber))
+      .first();
+    return result;
+  },
+});
+
+export const create = mutation({
+  args: {
+    items: v.array(
+      v.object({
+        productId: v.id("products"),
+        name: v.string(),
+        quantity: v.number(),
+        price: v.number(),
+        total: v.number(),
+      })
+    ),
+    subtotal: v.number(),
+    tax: v.number(),
+    shippingCost: v.number(),
+    discount: v.number(),
+    total: v.number(),
+    paymentMethod: v.string(),
+    shippingMethod: v.string(),
+    address: v.string(),
+    postalCode: v.string(),
+    notes: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+
+    const orderNumber = generateOrderNumber();
+    const now = Date.now();
+
+    for (const item of args.items) {
+      const product = await ctx.db.get(item.productId);
+      if (!product) throw new Error(`Product not found: ${item.productId}`);
+      if (product.stock < item.quantity)
+        throw new Error(`Insufficient stock for ${product.name}`);
+      await ctx.db.patch(item.productId, {
+        stock: product.stock - item.quantity,
+        updatedAt: now,
+      });
+    }
+
+    const orderId = await ctx.db.insert("orders", {
+      orderNumber,
+      userId,
+      items: args.items,
+      subtotal: args.subtotal,
+      tax: args.tax,
+      shippingCost: args.shippingCost,
+      discount: args.discount,
+      total: args.total,
+      status: "pending",
+      paymentStatus: "pending",
+      paymentMethod: args.paymentMethod,
+      shippingMethod: args.shippingMethod,
+      address: args.address,
+      postalCode: args.postalCode,
+      notes: args.notes,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    // Clear cart
+    const cartItems = await ctx.db
+      .query("cartItems")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .collect();
+    for (const ci of cartItems) {
+      await ctx.db.delete(ci._id);
+    }
+
+    return orderId;
+  },
+});
+
+export const updateStatus = mutation({
+  args: {
+    orderId: v.id("orders"),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("paid"),
+      v.literal("processing"),
+      v.literal("shipped"),
+      v.literal("delivered"),
+      v.literal("cancelled")
+    ),
+    trackingCode: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin" && user?.role !== "manager")
+      throw new Error("Unauthorized");
+
+    const data: Record<string, any> = {
+      status: args.status,
+      updatedAt: Date.now(),
+    };
+    if (args.trackingCode) data.trackingCode = args.trackingCode;
+    if (args.status === "paid") data.paymentStatus = "paid";
+    await ctx.db.patch(args.orderId, data);
+  },
+});
+
+export const getStats = query({
+  args: {},
+  handler: async (ctx) => {
+    const orders = await ctx.db.query("orders").collect();
+    const totalRevenue = orders
+      .filter((o) => o.paymentStatus === "paid")
+      .reduce((sum, o) => sum + o.total, 0);
+    const pendingOrders = orders.filter((o) => o.status === "pending").length;
+    const deliveredOrders = orders.filter(
+      (o) => o.status === "delivered"
+    ).length;
+    const totalOrders = orders.length;
+    return { totalRevenue, pendingOrders, deliveredOrders, totalOrders };
+  },
+});

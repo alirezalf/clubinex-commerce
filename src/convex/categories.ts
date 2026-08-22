@@ -1,0 +1,126 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+
+function generateSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9\u0600-\u06FF\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .trim();
+}
+
+export const list = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("categories").collect();
+  },
+});
+
+export const listActive = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("categories")
+      .withIndex("by_isActive", (q) => q.eq("isActive", true))
+      .collect();
+  },
+});
+
+export const getRoot = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("categories")
+      .withIndex("by_parent", (q) => q.eq("parentId", undefined))
+      .order("asc")
+      .collect();
+  },
+});
+
+export const getChildren = query({
+  args: { parentId: v.id("categories") },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("categories")
+      .withIndex("by_parent", (q) => q.eq("parentId", args.parentId))
+      .order("asc")
+      .collect();
+  },
+});
+
+export const getById = query({
+  args: { categoryId: v.id("categories") },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.categoryId);
+  },
+});
+
+export const create = mutation({
+  args: {
+    name: v.string(),
+    slug: v.optional(v.string()),
+    description: v.optional(v.string()),
+    image: v.optional(v.string()),
+    parentId: v.optional(v.id("categories")),
+    order: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin" && user?.role !== "manager")
+      throw new Error("Unauthorized");
+
+    let level = 0;
+    if (args.parentId) {
+      const parent = await ctx.db.get(args.parentId);
+      if (parent) level = parent.level + 1;
+    }
+
+    return await ctx.db.insert("categories", {
+      name: args.name,
+      slug: args.slug || generateSlug(args.name),
+      description: args.description,
+      image: args.image,
+      parentId: args.parentId,
+      level,
+      order: args.order ?? 0,
+      isActive: true,
+    });
+  },
+});
+
+export const update = mutation({
+  args: {
+    categoryId: v.id("categories"),
+    name: v.optional(v.string()),
+    slug: v.optional(v.string()),
+    description: v.optional(v.string()),
+    image: v.optional(v.string()),
+    order: v.optional(v.number()),
+    isActive: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin" && user?.role !== "manager")
+      throw new Error("Unauthorized");
+
+    const { categoryId, ...updates } = args;
+    await ctx.db.patch(categoryId, updates);
+  },
+});
+
+export const remove = mutation({
+  args: { categoryId: v.id("categories") },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin") throw new Error("Unauthorized");
+    await ctx.db.delete(args.categoryId);
+  },
+});
