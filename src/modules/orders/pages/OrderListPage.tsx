@@ -2,7 +2,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link } from "react-router";
 import { useState, useMemo } from "react";
-import { Search, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Eye, Truck, Package, Check, X, Printer } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Eye, Truck, Package, Check, X, Printer, RotateCcw, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { formatJalaliDate } from "@/lib/jalali";
 import { ORDER_STATUSES } from "@/config/constants";
@@ -239,6 +239,28 @@ export default function OrderListPage() {
               {selectedOrder.discount > 0 && <div className="flex justify-between text-rose-600"><span>تخفیف:</span><span>-{selectedOrder.discount.toLocaleString("fa-IR")} تومان</span></div>}
               <div className="flex justify-between font-bold border-t pt-1"><span>مبلغ نهایی:</span><span>{selectedOrder.total.toLocaleString("fa-IR")} تومان</span></div>
             </div>
+
+            {/* دکمه بازپرداخت */}
+            {selectedOrder.paymentStatus === "paid" && selectedOrder.status !== "cancelled" && (
+              <div className="border-t pt-3">
+                <button
+                  onClick={async () => {
+                    if (!confirm(`آیا از بازپرداخت سفارش ${selectedOrder.orderNumber} به مبلغ ${selectedOrder.total.toLocaleString("fa-IR")} تومان اطمینان دارید؟`)) return;
+                    try {
+                      // Update status to cancelled
+                      await updateStatus({ orderId: selectedOrder._id, status: "cancelled" });
+                      toast.success("بازپرداخت با موفقیت ثبت شد.");
+                      setSelectedOrder(null);
+                    } catch (err: any) {
+                      toast.error(err.message || "خطا در بازپرداخت.");
+                    }
+                  }}
+                  className="clay-button w-full py-2 text-xs font-semibold flex items-center justify-center gap-2 bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> بازپرداخت (Refund)
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

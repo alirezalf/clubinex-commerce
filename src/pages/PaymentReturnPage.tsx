@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router";
-import { CheckCircle, XCircle, ArrowRight, ShoppingCart } from "lucide-react";
+import { CheckCircle, XCircle, ArrowRight, ShoppingCart, Printer, FileText } from "lucide-react";
 
 export default function PaymentReturnPage() {
   const [searchParams] = useSearchParams();
@@ -35,15 +35,22 @@ export default function PaymentReturnPage() {
         </div>
 
         {isSuccess && orderId && (
-          <div className="clay-surface p-4 text-sm">
+          <div className="clay-surface p-4 text-sm space-y-3">
             <p className="text-muted-foreground">شماره سفارش شما:</p>
             <p className="font-bold text-lg font-mono" dir="ltr">{orderId}</p>
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 mt-3">
+              <p className="text-xs text-emerald-700 font-semibold">✅ رسید دیجیتال پرداخت</p>
+              <p className="text-[11px] text-emerald-600 mt-1">پرداخت شما با موفقیت ثبت شد. این رسید به عنوان مدرک پرداخت شما ذخیره شده است.</p>
+            </div>
           </div>
         )}
 
         <div className="flex flex-col gap-3">
           {isSuccess ? (
             <>
+              <Link to={`/dashboard/orders/${orderId}/invoice`} className="clay-button px-4 py-3 text-sm font-semibold flex items-center justify-center gap-2">
+                <Printer className="h-4 w-4" /> چاپ فاکتور
+              </Link>
               <Link to="/dashboard/orders" className="clay-button px-4 py-3 text-sm font-semibold flex items-center justify-center gap-2">
                 مشاهده سفارشات <ArrowRight className="h-4 w-4" />
               </Link>

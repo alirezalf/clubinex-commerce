@@ -181,6 +181,154 @@ export const initiatePayPing = action({
 });
 
 // ============================================================
+// Saman Payment Gateway
+// ============================================================
+
+export const initiateSaman = action({
+  args: {
+    orderId: v.string(),
+    amount: v.number(),
+    description: v.string(),
+    callbackUrl: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const merchantId = process.env.SAMAN_MERCHANT_ID;
+    if (!merchantId) throw new Error("Saman merchant ID not configured. Please set SAMAN_MERCHANT_ID in Keys/API keys tab.");
+
+    // Saman API: Generate a token, then redirect to gateway
+    try {
+      const response = await fetch("https://sadad.shaparak.ir/v4/api/payments/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          MerchantId: merchantId,
+          Amount: args.amount,
+          RedirectUrl: args.callbackUrl,
+          TerminalId: merchantId,
+        }),
+      });
+      const data = await response.json();
+      if (data.Token) {
+        return { success: true, gatewayUrl: `https://sadad.shaparak.ir/v4/api/payments/pay/${data.Token}`, token: data.Token };
+      }
+      return { success: false, error: data.Message || "خطا در اتصال به درگاه سامان" };
+    } catch (error: any) {
+      return { success: false, error: `خطا در اتصال به درگاه سامان: ${error.message}` };
+    }
+  },
+});
+
+// ============================================================
+// Pasargad Payment Gateway
+// ============================================================
+
+export const initiatePasargad = action({
+  args: {
+    orderId: v.string(),
+    amount: v.number(),
+    description: v.string(),
+    callbackUrl: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const merchantCode = process.env.PASARGAD_MERCHANT_CODE;
+    const terminalCode = process.env.PASARGAD_TERMINAL_CODE;
+    if (!merchantCode || !terminalCode) throw new Error("Pasargad credentials not configured.");
+
+    try {
+      // Pasargad uses a redirect-based payment
+      const params = new URLSearchParams({
+        nnc: args.orderId,
+        amount: String(args.amount),
+        merchantCode,
+        terminalCode,
+        redirectUrl: args.callbackUrl,
+        description: args.description,
+      });
+      return {
+        success: true,
+        gatewayUrl: `https://pep.shaparak.ir/payment.aspx?${params.toString()}`,
+      };
+    } catch (error: any) {
+      return { success: false, error: `خطا در اتصال به درگاه پاسارگاد: ${error.message}` };
+    }
+  },
+});
+
+// ============================================================
+// Mellat Payment Gateway
+// ============================================================
+
+export const initiateMellat = action({
+  args: {
+    orderId: v.string(),
+    amount: v.number(),
+    description: v.string(),
+    callbackUrl: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const terminalId = process.env.MELLAT_TERMINAL_ID;
+    const username = process.env.MELLAT_USERNAME;
+    const password = process.env.MELLAT_PASSWORD;
+    if (!terminalId || !username || !password) throw new Error("Mellat credentials not configured.");
+
+    const amountInRials = args.amount * 10;
+    try {
+      const response = await fetch("https://bpm.shaparak.ir/pgwchannel/services/pgw", {
+        method: "POST",
+        headers: { "Content-Type": "application/xml" },
+        body: `<BPAYServerRequest>
+  <makePolicy>
+    <orderId>${args.orderId}</orderId>
+    <amount>${amountInRials}</amount>
+    <terminalId>${terminalId}</terminalId>
+    <user>${username}</user>
+    <password>${password}</password>
+    <callBackUrl>${args.callbackUrl}</callBackUrl>
+  </makePolicy>
+</BPAYServerRequest>`,
+      });
+      const text = await response.text();
+      const refIdMatch = text.match(/<refId>(\d+)<\/refId>/);
+      if (refIdMatch) {
+        return { success: true, gatewayUrl: `https://bpm.shaparak.ir/pgwchannel/merchants/refundpayment?RefId=${refIdMatch[1]}` };
+      }
+      return { success: false, error: "خطا در اتصال به درگاه ملت" };
+    } catch (error: any) {
+      return { success: false, error: `خطا در اتصال به درگاه ملت: ${error.message}` };
+    }
+  },
+});
+
+// ============================================================
+// Digital receipt generation
+// ============================================================
+
+export const getReceipt = query({
+  args: { orderId: v.string() },
+  handler: async (ctx, args) => {
+    const order = await ctx.db.query("orders").withIndex("by_orderNumber", (q) => q.eq("orderNumber", args.orderId)).first();
+    if (!order) return null;
+    const user = await ctx.db.get(order.userId);
+    return {
+      orderNumber: order.orderNumber,
+      date: new Date(order.createdAt).toLocaleDateString("fa-IR"),
+      items: order.items,
+      subtotal: order.subtotal,
+      tax: order.tax,
+      shippingCost: order.shippingCost,
+      discount: order.discount,
+      total: order.total,
+      paymentMethod: order.paymentMethod,
+      shippingMethod: order.shippingMethod,
+      address: order.address,
+      status: order.status,
+      userName: user ? `${user.name || ""} ${user.lastName || ""}`.trim() : "",
+      userEmail: user?.email || "",
+    };
+  },
+});
+
+// ============================================================
 // Get payment settings (for checkout to know which gateway to use)
 // ============================================================
 

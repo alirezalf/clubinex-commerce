@@ -235,11 +235,24 @@ function SettingsForm({ section }: { section: string }) {
  <h3 className="text-sm font-semibold">درگاه‌های پرداخت</h3>
  <p className="text-xs text-muted-foreground">کلید API درگاه‌های پرداخت بانکی را وارد کنید.</p>
  </div>
- <Field label="زرین‌پال — کلید اصلی" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" keyName="zarinpal_merchant" />
- <Field label="پی‌پینگ — توکن" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" keyName="payping_token" />
- <Field label="سامان — مرچنت کد" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" keyName="saman_merchant" />
- <Field label="آدرس بازگشت موفق" placeholder="/payment/return?status=success" keyName="payment_return_success" />
- <Field label="آدرس بازگشت ناموفق" placeholder="/payment/return?status=failed" keyName="payment_return_failed" />
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  <Field label="زرین‌پال — کلید اصلی" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" keyName="zarinpal_merchant" />
+  <Field label="پی‌پینگ — توکن" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" keyName="payping_token" />
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  <Field label="سامان — مرچنت کد" placeholder="Terminal ID" keyName="saman_merchant" />
+  <Field label="پاسارگاد — کد پذیرنده" placeholder="Merchant Code" keyName="pasargad_merchant" />
+ </div>
+ <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+  <Field label="پاسارگاد — ترمینال" placeholder="Terminal Code" keyName="pasargad_terminal" />
+  <Field label="ملت — شماره ترمینال" placeholder="Terminal ID" keyName="mellat_terminal" />
+  <Field label="ملت — نام کاربری" placeholder="Username" keyName="mellat_username" />
+ </div>
+ <Field label="ملت — رمز عبور" placeholder="Password" keyName="mellat_password" />
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  <Field label="آدرس بازگشت موفق" placeholder="/payment/return?status=success" keyName="payment_return_success" />
+  <Field label="آدرس بازگشت ناموفق" placeholder="/payment/return?status=failed" keyName="payment_return_failed" />
+ </div>
  </div>;
  case "email": return <div className="space-y-4">
  <div className="clay-surface p-4 rounded-2xl space-y-3">
