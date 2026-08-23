@@ -34,6 +34,10 @@ export default function CheckoutPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [discountCode, setDiscountCode] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [discountError, setDiscountError] = useState("");
+  const [discountApplied, setDiscountApplied] = useState(false);
+  const validateDiscount = useMutation(api.giftCards.validate);
 
   if (!user) {
     return (
@@ -73,7 +77,7 @@ export default function CheckoutPage() {
   const freeShippingThreshold = 500000;
   const actualShipping = subtotal >= freeShippingThreshold ? 0 : shippingCost;
   const tax = Math.round(subtotal * 0.09);
-  const total = subtotal + tax + actualShipping;
+  const total = subtotal + tax + actualShipping - discountAmount;
 
   const handleOrderSubmit = async () => {
     if (!address.trim()) { toast.error("آدرس ارسال الزامی است."); return; }
@@ -95,8 +99,8 @@ export default function CheckoutPage() {
         subtotal,
         tax,
         shippingCost: actualShipping,
-        discount: 0,
-        total,
+        discount: discountAmount,
+        total: total,
         paymentMethod,
         shippingMethod,
         address,
@@ -104,14 +108,11 @@ export default function CheckoutPage() {
         notes: notes || undefined,
       });
 
+      setOrderResult({ orderId: orderId as string, orderNumber: `ORD-${Date.now()}` });
+      setStep("result");
       if (paymentMethod === "cod") {
-        setOrderResult({ orderId: orderId as string, orderNumber: `ORD-${Date.now()}` });
-        setStep("result");
         toast.success("سفارش شما با موفقیت ثبت شد.");
       } else {
-        // Simulate redirect to payment gateway
-        setOrderResult({ orderId: orderId as string, orderNumber: `ORD-${Date.now()}` });
-        setStep("result");
         toast.success("سفارش ثبت شد. در حال انتقال به درگاه پرداخت...");
       }
     } catch (error: any) {
@@ -312,12 +313,35 @@ export default function CheckoutPage() {
               <div className="flex gap-2">
                 <input
                   value={discountCode}
-                  onChange={(e) => setDiscountCode(e.target.value)}
+                  onChange={(e) => { setDiscountCode(e.target.value); setDiscountError(""); }}
                   placeholder="کد تخفیف"
                   className="clay-input flex-1 p-2.5 text-xs outline-none font-mono"
                 />
-                <button className="clay-button px-3 py-2 text-xs bg-muted text-foreground">اعمال</button>
+                <button
+                  onClick={async () => {
+                    if (!discountCode.trim()) return;
+                    try {
+                      const res = await validateDiscount({ code: discountCode, orderAmount: subtotal });
+                      setDiscountAmount(res.discountAmount);
+                      setDiscountApplied(true);
+                      setDiscountError("");
+                      toast.success(`کد تخفیف «${res.code}» اعمال شد!`);
+                    } catch (err: any) {
+                      setDiscountAmount(0);
+                      setDiscountApplied(false);
+                      setDiscountError(err.message || "خطا در اعتبارسنجی کد");
+                    }
+                  }}
+                  className="clay-button px-3 py-2 text-xs bg-muted text-foreground"
+                >اعمال</button>
               </div>
+              {discountAmount > 0 && (
+                <div className="flex items-center justify-between text-xs text-emerald-600 bg-emerald-50 p-2 rounded-lg">
+                  <span>✓ کد تخفیف اعمال شد</span>
+                  <span className="font-bold">-{discountAmount.toLocaleString("fa-IR")} تومان</span>
+                </div>
+              )}
+              {discountError && <p className="text-[11px] text-red-500">{discountError}</p>}
 
               <div className="border-t pt-3 space-y-2 text-sm">
                 <div className="flex justify-between">
@@ -338,6 +362,12 @@ export default function CheckoutPage() {
                     )}
                   </span>
                 </div>
+                {discountAmount > 0 && (
+                  <div className="flex justify-between text-emerald-600">
+                    <span className="text-xs">تخفیف</span>
+                    <span className="text-xs font-bold">-{discountAmount.toLocaleString("fa-IR")} تومان</span>
+                  </div>
+                )}
                 <div className="flex justify-between font-bold border-t pt-2">
                   <span className="text-sm">مبلغ نهایی</span>
                   <span className="text-primary text-lg">{total.toLocaleString("fa-IR")} تومان</span>

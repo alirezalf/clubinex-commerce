@@ -119,6 +119,34 @@ export const create = mutation({
       await ctx.db.delete(ci._id);
     }
 
+    // Notify user about their order
+    await ctx.db.insert("notifications", {
+      userId,
+      title: "سفارش ثبت شد",
+      message: `سفارش ${orderNumber} با موفقیت ثبت شد. مبلغ: ${args.total.toLocaleString("fa-IR")} تومان`,
+      type: "order",
+      isRead: false,
+      createdAt: now,
+    });
+
+    // Notify all admins/managers
+    const admins = await ctx.db
+      .query("users")
+      .withIndex("by_role", (q) => q.gte("role", "admin"))
+      .collect();
+    for (const admin of admins) {
+      if (admin._id !== userId) {
+        await ctx.db.insert("notifications", {
+          userId: admin._id,
+          title: "سفارش جدید",
+          message: `سفارش جدید ${orderNumber} ثبت شد. مبلغ: ${args.total.toLocaleString("fa-IR")} تومان`,
+          type: "order",
+          isRead: false,
+          createdAt: now,
+        });
+      }
+    }
+
     return orderId;
   },
 });
