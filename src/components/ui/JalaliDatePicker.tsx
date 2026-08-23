@@ -1,6 +1,6 @@
 /**
  * JalaliDatePicker — فیلد تاریخ شمسی
- * از Portal برای فرار از stacking context والدین (clay-card transform/filter) استفاده می‌کند
+ * Portal + محاسبه موقعیت هوشمند + طراحی پاستیلی شیشه‌ای
  */
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
@@ -38,6 +38,7 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const now = new Date();
   const todayJalali = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
 
   const parseValue = (v?: string) => {
     if (!v) return { jy: todayJalali[0], jm: todayJalali[1], jd: todayJalali[2] };
@@ -53,16 +54,47 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
   const [viewMonth, setViewMonth] = useState(initial.jm);
   const [selectedDay, setSelectedDay] = useState<number | null>(initial.jd || null);
 
+  const CAL_W = isMobile ? 260 : 280;
+  const CAL_H = isMobile ? 300 : 320;
+
   const calcPos = useCallback(() => {
     if (!buttonRef.current) return { top: 0, left: 0 };
     const r = buttonRef.current.getBoundingClientRect();
-    let top = r.bottom + 4;
-    let left = r.left;
-    if (left + 300 > window.innerWidth) left = window.innerWidth - 310;
-    if (left < 10) left = 10;
-    if (top + 350 > window.innerHeight) top = r.top - 354;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let top: number;
+    let left: number;
+
+    if (isMobile) {
+      // موبایل: وسط صفحه
+      top = Math.max(10, (vh - CAL_H) / 2);
+      left = Math.max(10, (vw - CAL_W) / 2);
+    } else {
+      // دسکتاپ: زیر دکمه، یا بالای دکمه اگر جا نیست
+      const spaceBelow = vh - r.bottom - 8;
+      const spaceAbove = r.top - 8;
+
+      if (spaceBelow >= CAL_H) {
+        // جا زیر دکمه هست
+        top = r.bottom + 4;
+      } else if (spaceAbove >= CAL_H) {
+        // جا بالای دکمه هست
+        top = r.top - CAL_H - 4;
+      } else {
+        // هیچ‌کدام جا ندارد → وسط صفحه
+        top = Math.max(10, (vh - CAL_H) / 2);
+      }
+
+      left = r.left;
+      // اگر از راست بیرون رفت
+      if (left + CAL_W > vw - 10) left = vw - CAL_W - 10;
+      // اگر از چپ بیرون رفت
+      if (left < 10) left = 10;
+    }
+
     return { top, left };
-  }, []);
+  }, [isMobile]);
 
   const [pos, setPos] = useState({ top: 0, left: 0 });
 
@@ -87,7 +119,7 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
       };
       document.addEventListener("mousedown", handleClick);
       return () => document.removeEventListener("mousedown", handleClick);
-    }, 10);
+    }, 50);
     return () => clearTimeout(t);
   }, [open]);
 
@@ -114,65 +146,77 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
 
   const calendarDropdown = open ? createPortal(
     <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.12 }}
+      initial={{ opacity: 0, y: -4, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -4, scale: 0.97 }}
+      transition={{ duration: 0.15, ease: "easeOut" }}
       style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: 99999 }}
-      className="w-[300px] bg-card rounded-2xl border border-border shadow-2xl overflow-hidden"
+      className={`rounded-2xl border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl overflow-hidden`}
+      onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex items-center justify-between p-3 bg-primary/5 border-b border-border/50">
-        <button type="button" onClick={prevMonth} className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors">
-          <ChevronRight className="h-4 w-4 text-primary" />
-        </button>
-        <div className="text-center">
-          <p className="text-sm font-bold text-foreground">{JALALI_MONTHS_FA[viewMonth - 1]}</p>
-          <p className="text-[10px] text-muted-foreground">{viewYear}</p>
+      {/* پس‌زمینه شیشه‌ای */}
+      <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl" style={{ width: CAL_W }}>
+        {/* هدر */}
+        <div className="flex items-center justify-between px-3 py-2 bg-gradient-to-r from-purple-50/80 to-pink-50/60 border-b border-purple-100/40">
+          <button type="button" onClick={prevMonth} className="p-1 rounded-lg hover:bg-purple-100/60 transition-colors">
+            <ChevronRight className="h-3.5 w-3.5 text-purple-500" />
+          </button>
+          <div className="text-center">
+            <p className="text-xs font-bold text-gray-800 dark:text-gray-100">{JALALI_MONTHS_FA[viewMonth - 1]} {viewYear}</p>
+          </div>
+          <button type="button" onClick={nextMonth} className="p-1 rounded-lg hover:bg-purple-100/60 transition-colors">
+            <ChevronLeft className="h-3.5 w-3.5 text-purple-500" />
+          </button>
         </div>
-        <button type="button" onClick={nextMonth} className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors">
-          <ChevronLeft className="h-4 w-4 text-primary" />
-        </button>
-      </div>
-      <div className="grid grid-cols-7 gap-0 px-2 pt-2">
-        {WEEKDAYS.map((d) => (
-          <div key={d} className="text-center text-[10px] font-semibold text-muted-foreground py-1">{d}</div>
-        ))}
-      </div>
-      <div className="grid grid-cols-7 gap-0 p-2">
-        {Array.from({ length: firstDay }).map((_, i) => <div key={`e${i}`} />)}
-        {Array.from({ length: daysInMonth }).map((_, i) => {
-          const day = i + 1;
-          const isToday = day === todayJalali[2] && viewMonth === todayJalali[1] && viewYear === todayJalali[0];
-          const isSelected = day === selectedDay;
-          return (
-            <button
-              key={day}
-              type="button"
-              onClick={() => handleSelect(day)}
-              className={`flex items-center justify-center h-8 rounded-lg text-xs font-medium transition-all ${
-                isSelected ? "bg-primary text-primary-foreground shadow-sm"
-                  : isToday ? "bg-primary/10 text-primary font-bold"
-                  : "text-foreground hover:bg-primary/5"
-              }`}
-            >
-              {day}
-            </button>
-          );
-        })}
-      </div>
-      <div className="border-t border-border/50 p-2">
-        <button
-          type="button"
-          onClick={() => {
-            const [jy, jm, jd] = todayJalali;
-            setViewYear(jy); setViewMonth(jm); setSelectedDay(jd);
-            onChange(`${jy}/${String(jm).padStart(2, "0")}/${String(jd).padStart(2, "0")}`);
-            setOpen(false);
-          }}
-          className="w-full py-1.5 text-xs text-primary font-medium hover:bg-primary/5 rounded-lg transition-colors"
-        >
-          امروز
-        </button>
+
+        {/* هفته‌ها */}
+        <div className="grid grid-cols-7 gap-0 px-2 pt-1.5">
+          {WEEKDAYS.map((d) => (
+            <div key={d} className="text-center text-[9px] font-semibold text-purple-400/70 py-0.5">{d}</div>
+          ))}
+        </div>
+
+        {/* روزها */}
+        <div className="grid grid-cols-7 gap-0 p-1.5">
+          {Array.from({ length: firstDay }).map((_, i) => <div key={`e${i}`} />)}
+          {Array.from({ length: daysInMonth }).map((_, i) => {
+            const day = i + 1;
+            const isToday = day === todayJalali[2] && viewMonth === todayJalali[1] && viewYear === todayJalali[0];
+            const isSelected = day === selectedDay;
+            return (
+              <button
+                key={day}
+                type="button"
+                onClick={() => handleSelect(day)}
+                className={`flex items-center justify-center h-7 ${isMobile ? "w-7" : "w-8"} rounded-lg text-[11px] font-medium transition-all ${
+                  isSelected
+                    ? "bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-sm"
+                    : isToday
+                      ? "bg-purple-100/80 text-purple-600 font-bold"
+                      : "text-gray-700 dark:text-gray-300 hover:bg-purple-50/80"
+                }`}
+              >
+                {day}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* دکمه امروز */}
+        <div className="border-t border-purple-100/40 p-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              const [jy, jm, jd] = todayJalali;
+              setViewYear(jy); setViewMonth(jm); setSelectedDay(jd);
+              onChange(`${jy}/${String(jm).padStart(2, "0")}/${String(jd).padStart(2, "0")}`);
+              setOpen(false);
+            }}
+            className="w-full py-1 text-[10px] text-purple-500 font-semibold hover:bg-purple-50/60 rounded-lg transition-colors"
+          >
+            امروز
+          </button>
+        </div>
       </div>
     </motion.div>,
     document.body
@@ -180,22 +224,22 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
 
   return (
     <div ref={ref} className={`relative ${className}`}>
-      {label && <label className="text-xs font-medium text-muted-foreground mb-1 block">{label}</label>}
+      {label && <label className="text-[11px] font-medium text-muted-foreground mb-1 block">{label}</label>}
       <button
         ref={buttonRef}
         type="button"
         disabled={disabled}
         onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
-        className="w-full flex items-center gap-2 rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-right outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all disabled:opacity-50"
+        className="w-full flex items-center gap-2 rounded-xl border border-purple-100/60 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm px-3 py-2 text-xs text-right outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-300 transition-all disabled:opacity-50"
       >
-        <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
-        <span className={displayText ? "text-foreground" : "text-muted-foreground"}>
+        <Calendar className="h-3.5 w-3.5 text-purple-400 shrink-0" />
+        <span className={displayText ? "text-gray-800 dark:text-gray-200" : "text-gray-400"}>
           {displayText || placeholder}
         </span>
         {displayText && (
           <button type="button" onClick={(e) => { e.stopPropagation(); onChange(""); setSelectedDay(null); }}
-            className="mr-auto p-0.5 rounded hover:bg-muted">
-            <X className="h-3 w-3 text-muted-foreground" />
+            className="mr-auto p-0.5 rounded hover:bg-purple-50">
+            <X className="h-3 w-3 text-gray-400" />
           </button>
         )}
       </button>
@@ -216,10 +260,10 @@ export function JalaliDateRange({ from, to, onFromChange, onToChange, className 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <JalaliDatePicker value={from} onChange={onFromChange} placeholder="از تاریخ" className="flex-1" />
-      <span className="text-muted-foreground text-xs">تا</span>
+      <span className="text-purple-300 text-[10px]">تا</span>
       <JalaliDatePicker value={to} onChange={onToChange} placeholder="تا تاریخ" className="flex-1" />
       {(from || to) && (
-        <button onClick={() => { onFromChange(""); onToChange(""); }} className="text-[10px] text-destructive hover:underline shrink-0">
+        <button onClick={() => { onFromChange(""); onToChange(""); }} className="text-[9px] text-red-400 hover:text-red-500 hover:underline shrink-0">
           پاک کردن
         </button>
       )}
