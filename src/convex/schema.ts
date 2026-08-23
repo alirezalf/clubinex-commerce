@@ -19,6 +19,8 @@ const schema = defineSchema(
       address: v.optional(v.string()),
       postalCode: v.optional(v.string()),
       avatar: v.optional(v.string()),
+      birthDate: v.optional(v.string()),
+      gender: v.optional(v.string()),
       isActive: v.optional(v.boolean()),
       isLocked: v.optional(v.boolean()),
       lastLogin: v.optional(v.number()),

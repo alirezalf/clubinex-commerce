@@ -4,7 +4,52 @@ import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { formatJalaliDate } from "@/lib/jalali";
 import { ROLES_FA } from "@/config/constants";
-import { Shield, Smartphone } from "lucide-react";
+import { Shield, Smartphone, Package, ChevronLeft } from "lucide-react";
+import { Link } from "react-router";
+
+function OrderHistorySection() {
+  const orders = useQuery(api.orders.listByUser);
+  if (!orders || orders.length === 0) return null;
+
+  const statusMap: Record<string, { label: string; color: string }> = {
+    pending: { label: "در انتظار", color: "bg-amber-100 text-amber-700" },
+    paid: { label: "پرداخت شده", color: "bg-sky-100 text-sky-700" },
+    processing: { label: "در حال پردازش", color: "bg-violet-100 text-violet-700" },
+    shipped: { label: "ارسال شده", color: "bg-indigo-100 text-indigo-700" },
+    delivered: { label: "تحویل شده", color: "bg-emerald-100 text-emerald-700" },
+    cancelled: { label: "لغو شده", color: "bg-rose-100 text-rose-700" },
+  };
+
+  return (
+    <div className="clay-card p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="font-bold text-sm">📦 سابقه خرید ({orders.length} سفارش)</h2>
+        <Link to="/dashboard/orders" className="text-xs text-primary hover:underline flex items-center gap-1">
+          مشاهده همه <ChevronLeft className="h-3 w-3" />
+        </Link>
+      </div>
+      <div className="space-y-2">
+        {orders.slice(0, 5).map((order: any) => (
+          <div key={order._id} className="clay-surface p-3 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Package className="h-4 w-4 text-muted-foreground" />
+              <div>
+                <p className="text-sm font-medium font-mono">{order.orderNumber}</p>
+                <p className="text-[10px] text-muted-foreground">{formatJalaliDate(order.createdAt)}</p>
+              </div>
+            </div>
+            <div className="text-left">
+              <p className="text-sm font-bold">{order.total.toLocaleString("fa-IR")} تومان</p>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full ${statusMap[order.status]?.color || "bg-gray-100 text-gray-500"}`}>
+                {statusMap[order.status]?.label || order.status}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const AVATAR_COLORS = [
   "from-violet-500 to-purple-600",
@@ -27,6 +72,7 @@ export default function UserProfilePage() {
   const [postalCode, setPostalCode] = useState("");
   const [avatar, setAvatar] = useState("");
   const [gender, setGender] = useState("");
+  const [birthDate, setBirthDate] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -41,13 +87,14 @@ export default function UserProfilePage() {
       setPostalCode(user.postalCode || "");
       setAvatar(user.avatar || "");
       setGender((user as any).gender || "");
+      setBirthDate((user as any).birthDate || "");
     }
   }, [user]);
 
   const handleSave = async () => {
     try {
       await updateProfile({
-        name, lastName, phone, nationalCode, address, postalCode, avatar, gender,
+        name, lastName, phone, nationalCode, address, postalCode, avatar, gender, birthDate,
       });
       toast.success("پروفایل با موفقیت ذخیره شد.");
       setIsEditing(false);
@@ -255,6 +302,18 @@ export default function UserProfilePage() {
           </div>
         </div>
 
+        {/* Birth Date */}
+        <div>
+          <label className="text-xs text-muted-foreground mb-1.5 block">🎂 تاریخ تولد</label>
+          <input
+            type="date"
+            value={birthDate}
+            onChange={(e) => setBirthDate(e.target.value)}
+            disabled={!isEditing}
+            className={`clay-input w-full p-3 text-sm outline-none max-w-xs ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`}
+          />
+        </div>
+
         {/* Address */}
         <div>
           <label className="text-xs text-muted-foreground mb-1.5 block">📍 آدرس</label>
@@ -321,6 +380,9 @@ export default function UserProfilePage() {
           </a>
         </div>
       </div>
+
+      {/* Order History */}
+      <OrderHistorySection />
 
       {/* Active Sessions */}
       <div className="clay-card p-6 space-y-4">

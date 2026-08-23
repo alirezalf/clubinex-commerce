@@ -56,6 +56,19 @@ export const updateProfile = mutation({
   },
 });
 
+export const listByUser = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return [];
+    return await ctx.db
+      .query("orders")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .order("desc")
+      .collect();
+  },
+});
+
 export const list = query({
   args: {},
   handler: async (ctx) => {
