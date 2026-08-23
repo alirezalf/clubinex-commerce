@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { ChatReadTicks, UnreadDivider } from "../components/ChatReadTicks";
 import { ChatDateSeparator, formatExactTime, isDifferentDay } from "../components/ChatDateSeparator";
-import { JalaliDateRange } from "@/components/ui/JalaliDatePicker";
+import { JalaliDatePicker } from "@/components/ui/JalaliDatePicker";
 import { parseJalaliString } from "@/lib/jalali";
 
 type FilterTab = "all" | "unread" | "active" | "ended";
@@ -213,9 +213,10 @@ export default function ChatPage() {
               <Filter className="h-3 w-3" /> فیلتر پیشرفته {showFilters ? "▲" : "▼"}
             </button>
             {showFilters && (
-              <div className="mt-2 space-y-2 p-2 rounded-lg bg-muted/30">
-                <div className="grid grid-cols-2 gap-2">
-                  <JalaliDateRange from={dateFrom} to={dateTo} onFromChange={setDateFrom} onToChange={setDateTo} />
+              <div className="mt-2 space-y-2 p-2.5 rounded-xl bg-muted/30 border border-border/50">
+                <div className="space-y-2">
+                  <JalaliDatePicker value={dateFrom} onChange={setDateFrom} placeholder="از تاریخ" className="w-full" />
+                  <JalaliDatePicker value={dateTo} onChange={setDateTo} placeholder="تا تاریخ" className="w-full" />
                 </div>
                 {(dateFrom || dateTo) && (
                   <button onClick={() => { setDateFrom(""); setDateTo(""); }}

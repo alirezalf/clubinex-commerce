@@ -194,7 +194,7 @@ export const clearAll = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     const user = await ctx.db.get(userId);
-    if (user?.role !== "admin") throw new Error("فقط مدیر ارشد می‌تواند دیتابیس را پاک کند.");
+    if (user?.role !== "admin" && user?.role !== "manager") throw new Error("فقط مدیران می‌توانند دیتابیس را پاک کنند.");
 
     // Clear all tables except users and auth
     const tables = [
