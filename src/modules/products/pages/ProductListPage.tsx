@@ -1,7 +1,8 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link, useSearchParams } from "react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, lazy, Suspense } from "react";
+const ProductImport = lazy(() => import("@/modules/products/components/ProductImport").then((m) => ({ default: m.ProductImport })));
 
 const SORT_OPTIONS = [
   { value: "newest", label: "جدیدترین" },
@@ -16,6 +17,7 @@ export default function ProductListPage() {
   const initialSearch = searchParams.get("search") || "";
   const [search, setSearch] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<string>("newest");
+  const [showImport, setShowImport] = useState(false);
 
   const filteredProducts = useMemo(() => {
     if (!products) return [];
@@ -55,12 +57,17 @@ export default function ProductListPage() {
             {products?.length ?? 0} محصول
           </p>
         </div>
-        <Link
-          to="/dashboard/products/new"
-          className="clay-button px-4 py-2 text-sm font-semibold"
-        >
-          + افزودن محصول
-        </Link>
+        <div className="flex gap-2">
+          <button onClick={() => setShowImport(true)} className="clay-button px-4 py-2 text-sm font-semibold bg-muted text-foreground">
+            📥 وارد کردن از اکسل
+          </button>
+          <Link
+            to="/dashboard/products/new"
+            className="clay-button px-4 py-2 text-sm font-semibold"
+          >
+            + افزودن محصول
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}
@@ -191,6 +198,11 @@ export default function ProductListPage() {
             );
           })}
         </div>
+      )}
+      {showImport && (
+        <Suspense fallback={<div className="text-center p-4 text-muted-foreground text-sm">در حال بارگذاری...</div>}>
+          <ProductImport onClose={() => setShowImport(false)} />
+        </Suspense>
       )}
     </div>
   );

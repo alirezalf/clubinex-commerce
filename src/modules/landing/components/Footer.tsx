@@ -1,9 +1,22 @@
 import { Store, Mail, Phone, MapPin, Send, ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 import { useState } from "react";
+import { useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { toast } from "sonner";
 
 export function LandingFooter() {
   const [email, setEmail] = useState("");
+  const subscribe = useMutation(api.newsletters.subscribe);
+
+  const handleSubscribe = async () => {
+    if (!email.trim()) { toast.error("ایمیل را وارد کنید."); return; }
+    try {
+      const result = await subscribe({ email });
+      toast.success(result.message);
+      setEmail("");
+    } catch { toast.error("خطا در عضویت."); }
+  };
 
   return (
     <footer className="bg-gray-900 text-gray-300">
@@ -23,7 +36,7 @@ export function LandingFooter() {
                 placeholder="ایمیل خود را وارد کنید..."
                 className="flex-1 md:w-72 h-11 rounded-xl bg-gray-800 border border-gray-700 px-4 text-sm text-white placeholder-gray-500 outline-none focus:border-primary transition-colors"
               />
-              <button className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white hover:bg-primary/90 transition-colors">
+              <button onClick={handleSubscribe} className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white hover:bg-primary/90 transition-colors">
                 <Send className="h-4 w-4" />
               </button>
             </div>

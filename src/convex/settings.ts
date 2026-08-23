@@ -73,3 +73,27 @@ export const set = mutation({
     }
   },
 });
+
+export const listLicenses = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("licenses").collect();
+  },
+});
+
+export const createLicense = mutation({
+  args: {
+    key: v.string(),
+    type: v.union(v.literal("monthly"), v.literal("yearly"), v.literal("permanent")),
+    expiryDate: v.optional(v.number()),
+    isActive: v.boolean(),
+    features: v.any(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin") throw new Error("Unauthorized");
+    return await ctx.db.insert("licenses", { ...args, createdAt: Date.now(), updatedAt: Date.now() });
+  },
+});

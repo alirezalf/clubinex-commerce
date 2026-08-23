@@ -12,6 +12,8 @@ import { Suspense, useEffect, useState } from "react";
 import { Captcha } from "@/components/Captcha";
 import { useNavigate, useSearchParams } from "react-router";
 import { motion } from "framer-motion";
+import { useQuery, useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
 
 interface AuthProps {
   redirectAfterAuth?: string;
@@ -34,6 +36,9 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [captchaVerified, setCaptchaVerified] = useState(false);
+  const [emailValue, setEmailValue] = useState("");
+  const rateLimitCheck = useQuery(api.rateLimit.checkLoginRateLimit, emailValue ? { identifier: emailValue } : "skip");
+  const recordAttempt = useMutation(api.rateLimit.recordLoginAttempt);
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -51,8 +56,15 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
     setError(null);
     try {
       const formData = new FormData(event.currentTarget);
+      const email = formData.get("email") as string;
+      if (rateLimitCheck && !rateLimitCheck.allowed) {
+        setError(`حساب شما قفل شده است. لطفاً ${rateLimitCheck.retryAfter} ثانیه صبر کنید.`);
+        setIsLoading(false);
+        return;
+      }
       await signIn("email-otp", formData);
-      setStep({ email: formData.get("email") as string });
+      await recordAttempt({ identifier: email, success: false }).catch(() => {});
+      setStep({ email });
       setIsLoading(false);
     } catch (error) {
       setError(error instanceof Error ? error.message : "ارسال کد تأیید با خطا مواجه شد. لطفاً دوباره تلاش کنید.");
@@ -66,9 +78,13 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
     setError(null);
     try {
       const formData = new FormData(event.currentTarget);
+      const stepEmail = typeof step === "object" ? step.email : "unknown";
       await signIn("email-otp", formData);
+      await recordAttempt({ identifier: stepEmail, success: true }).catch(() => {});
       navigate(redirect);
     } catch {
+      const stepEmail = typeof step === "object" ? step.email : "unknown";
+      await recordAttempt({ identifier: stepEmail, success: false }).catch(() => {});
       setError("کد تأیید واردشده صحیح نیست.");
       setIsLoading(false);
       setOtp("");
@@ -123,6 +139,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                     type="email"
                     className="clay-input pl-9 h-11"
                     disabled={isLoading}
+                    onChange={(e) => setEmailValue(e.target.value)}
                     required
                   />
                 </div>

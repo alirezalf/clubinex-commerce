@@ -3,9 +3,10 @@ import { api } from "@/convex/_generated/api";
 import { useParams, Link, useNavigate } from "react-router";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ChevronLeft, Plus, Minus, Package, ZoomIn, ZoomOut, Send } from "lucide-react";
+import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ChevronLeft, Plus, Minus, Package, ZoomIn, ZoomOut, Send, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
+import { formatJalaliDate } from "@/lib/jalali";
 
 function generateSessionId() {
   if (typeof window !== "undefined") {
@@ -25,15 +26,33 @@ export default function StoreProductDetailPage() {
   const relatedProducts = useQuery(api.products.listActive);
   const { user } = useAuth();
 
+  // Wishlist
+  const isWishlisted = useQuery(
+    api.wishlists.isWishlisted,
+    product ? { productId: product._id } : "skip"
+  );
+  const toggleWishlist = useMutation(api.wishlists.toggle);
+
+  // Reviews from backend
+  const existingReviews = useQuery(
+    api.reviews.listByProduct,
+    product ? { productId: product._id } : "skip"
+  );
+  const createReview = useMutation(api.reviews.create);
+
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const viewTracked = useRef(false);
 
   // Review form state
-  const [reviewName, setReviewName] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
+
+  // Product features from category
+  const categories = useQuery(api.categories.listActive);
+  const categoryFeatures: { key: string; label: string }[] = categories?.find((c: any) => c._id === product?.categoryId)?.features || [];
 
   // Track product view
   useEffect(() => {
@@ -58,7 +77,6 @@ export default function StoreProductDetailPage() {
   const discountPercent = hasDiscount ? Math.round(((product.price - product.salePrice!) / product.price) * 100) : 0;
 
   const handleAddToCart = async () => {
-    // If not logged in, redirect to auth with return to product page
     if (!user) {
       toast.info("برای افزودن به سبد خرید، لطفاً ابتدا وارد حساب شوید.");
       navigate(`/auth?returnTo=${encodeURIComponent(`/products/${slug}`)}`);
@@ -72,19 +90,69 @@ export default function StoreProductDetailPage() {
     }
   };
 
-  const handleSubmitReview = () => {
-    if (!reviewName.trim() || !reviewComment.trim()) {
-      toast.error("نام و نظر را وارد کنید.");
+  const handleToggleWishlist = async () => {
+    if (!user) {
+      toast.info("برای افزودن به علاقه‌مندی، لطفاً وارد حساب شوید.");
       return;
     }
-    toast.success("نظر شما ثبت شد و پس از تأیید نمایش داده خواهد شد.");
-    setReviewName(""); setReviewRating(5); setReviewComment("");
+    try {
+      const added = await toggleWishlist({ productId: product._id });
+      toast.success(added ? "به علاقه‌مندی اضافه شد." : "از علاقه‌مندی حذف شد.");
+    } catch {
+      toast.error("خطا.");
+    }
+  };
+
+  const handleSubmitReview = async () => {
+    if (!reviewComment.trim()) {
+      toast.error("متن نظر را وارد کنید.");
+      return;
+    }
+    if (!user) {
+      toast.info("برای ثبت نظر لطفاً وارد حساب شوید.");
+      return;
+    }
+    try {
+      await createReview({
+        productId: product._id,
+        rating: reviewRating,
+        comment: reviewComment,
+      });
+      toast.success("نظر شما ثبت شد.");
+      setReviewComment("");
+      setReviewRating(5);
+    } catch {
+      toast.error("خطا در ثبت نظر.");
+    }
   };
 
   const related = relatedProducts?.filter((p: any) => p._id !== product._id && p.categoryId === product.categoryId).slice(0, 4);
 
+  // Get feature values from product.features
+  const productFeatures: { key: string; label: string; value: string }[] = [];
+  if (product.features && categoryFeatures.length > 0) {
+    for (const feat of categoryFeatures) {
+      const val = (product.features as any)[feat.key];
+      if (val) productFeatures.push({ key: feat.key, label: feat.label, value: val });
+    }
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Lightbox */}
+      {lightboxOpen && product.images?.[selectedImage] && (
+        <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4" onClick={() => setLightboxOpen(false)}>
+          <img src={product.images[selectedImage]} alt={product.name} className="max-h-[90vh] max-w-[90vw] object-contain rounded-lg" />
+          <button className="absolute top-6 left-6 text-white text-2xl font-bold bg-white/10 rounded-full w-10 h-10 flex items-center justify-center hover:bg-white/20">✕</button>
+          {product.images.length > 1 && (
+            <>
+              <button onClick={(e) => { e.stopPropagation(); setSelectedImage((selectedImage - 1 + product.images.length) % product.images.length); }} className="absolute right-6 text-white text-3xl bg-white/10 rounded-full w-12 h-12 flex items-center justify-center hover:bg-white/20">‹</button>
+              <button onClick={(e) => { e.stopPropagation(); setSelectedImage((selectedImage + 1) % product.images.length); }} className="absolute left-6 text-white text-3xl bg-white/10 rounded-full w-12 h-12 flex items-center justify-center hover:bg-white/20">›</button>
+            </>
+          )}
+        </div>
+      )}
+
       {/* Breadcrumb */}
       <div className="bg-white border-b border-gray-100">
         <div className="mx-auto max-w-7xl px-4 py-3">
@@ -108,25 +176,36 @@ export default function StoreProductDetailPage() {
                   <img
                     src={product.images[selectedImage] || product.images[0]}
                     alt={product.name}
-                    className={`h-full w-full object-contain p-8 transition-transform duration-300 cursor-${isZoomed ? "zoom-out" : "zoom-in"} ${isZoomed ? "scale-150" : "scale-100"}`}
-                    onClick={() => setIsZoomed(!isZoomed)}
+                    className={`h-full w-full object-contain p-8 transition-transform duration-300 cursor-zoom-in ${isZoomed ? "scale-[2.5] cursor-zoom-out" : "scale-100"}`}
+                    onClick={() => setLightboxOpen(true)}
                   />
                 ) : (
                   <div className="h-full flex items-center justify-center text-8xl text-gray-200">📦</div>
                 )}
-                <button onClick={() => setIsZoomed(!isZoomed)} className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-sm rounded-xl p-2 shadow-lg hover:bg-white transition-colors">
-                  {isZoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
-                </button>
+                {/* Navigation arrows for multiple images */}
+                {product.images && product.images.length > 1 && (
+                  <>
+                    <button onClick={(e) => { e.stopPropagation(); setSelectedImage((selectedImage - 1 + product.images.length) % product.images.length); }} className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-colors text-gray-600">‹</button>
+                    <button onClick={(e) => { e.stopPropagation(); setSelectedImage((selectedImage + 1) % product.images.length); }} className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-colors text-gray-600">›</button>
+                  </>
+                )}
                 {hasDiscount && (
                   <div className="absolute top-4 right-4 bg-red-500 text-white text-sm font-bold px-3 py-1.5 rounded-xl shadow-lg">
                     {discountPercent}٪ تخفیف
                   </div>
                 )}
+                {/* Image counter */}
+                {product.images && product.images.length > 1 && (
+                  <div className="absolute bottom-4 left-4 bg-black/60 text-white text-xs px-2.5 py-1 rounded-lg backdrop-blur-sm">
+                    {selectedImage + 1} / {product.images.length}
+                  </div>
+                )}
               </div>
+              {/* Thumbnails */}
               {product.images && product.images.length > 1 && (
                 <div className="flex gap-2 p-4 border-t border-gray-100 overflow-x-auto">
                   {product.images.map((img: string, i: number) => (
-                    <button key={i} onClick={() => { setSelectedImage(i); setIsZoomed(false); }} className={`h-16 w-16 rounded-xl overflow-hidden border-2 transition-all shrink-0 ${selectedImage === i ? "border-primary" : "border-transparent hover:border-gray-200"}`}>
+                    <button key={i} onClick={() => { setSelectedImage(i); setIsZoomed(false); }} className={`h-16 w-16 rounded-xl overflow-hidden border-2 transition-all shrink-0 ${selectedImage === i ? "border-primary shadow-md" : "border-transparent hover:border-gray-200"}`}>
                       <img src={img} alt="" className="h-full w-full object-cover" />
                     </button>
                   ))}
@@ -196,10 +275,11 @@ export default function StoreProductDetailPage() {
               </div>
 
               <div className="flex items-center gap-3 mt-4">
-                <button className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-red-500 transition-colors">
-                  <Heart className="h-4 w-4" /> افزودن به علاقه‌مندی
+                <button onClick={handleToggleWishlist} className={`flex items-center gap-1.5 text-xs transition-colors ${isWishlisted ? "text-red-500" : "text-gray-500 hover:text-red-500"}`}>
+                  <Heart className={`h-4 w-4 ${isWishlisted ? "fill-red-500" : ""}`} />
+                  {isWishlisted ? "در علاقه‌مندی" : "افزودن به علاقه‌مندی"}
                 </button>
-                <button className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary transition-colors">
+                <button onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success("لینک کپی شد."); }} className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary transition-colors">
                   <Share2 className="h-4 w-4" /> اشتراک‌گذاری
                 </button>
               </div>
@@ -224,6 +304,24 @@ export default function StoreProductDetailPage() {
           </motion.div>
         </div>
 
+        {/* Product Features */}
+        {productFeatures.length > 0 && (
+          <div className="mt-8 bg-white rounded-3xl border border-gray-100 p-6 md:p-8">
+            <h2 className="text-lg font-extrabold text-gray-900 mb-4">ویژگی‌ها</h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {productFeatures.map((f) => (
+                <div key={f.key} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                  <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary text-xs font-bold shrink-0">✓</div>
+                  <div>
+                    <p className="text-[10px] text-gray-400">{f.label}</p>
+                    <p className="text-xs font-semibold text-gray-700">{f.value}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Description */}
         <div className="mt-8 bg-white rounded-3xl border border-gray-100 p-6 md:p-8">
           <h2 className="text-lg font-extrabold text-gray-900 mb-4">توضیحات محصول</h2>
@@ -237,53 +335,61 @@ export default function StoreProductDetailPage() {
           )}
         </div>
 
-        {/* Review Section */}
+        {/* Reviews Section */}
         <div className="mt-8 bg-white rounded-3xl border border-gray-100 p-6 md:p-8">
-          <h2 className="text-lg font-extrabold text-gray-900 mb-6">ثبت نظر</h2>
+          <h2 className="text-lg font-extrabold text-gray-900 mb-6">نظرات کاربران ({existingReviews?.length || 0})</h2>
 
-          <div className="flex items-center gap-1 mb-4">
-            <span className="text-sm text-gray-500 ml-2">امتیاز شما:</span>
-            {Array.from({ length: 5 }).map((_, i) => (
-              <button key={i} onClick={() => setReviewRating(i + 1)} className="transition-transform hover:scale-125">
-                <Star className={`h-6 w-6 cursor-pointer ${i < reviewRating ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200 hover:text-amber-300"}`} />
-              </button>
-            ))}
-          </div>
+          {/* Existing Reviews */}
+          {existingReviews && existingReviews.length > 0 && (
+            <div className="space-y-4 mb-8">
+              {existingReviews.map((review: any) => (
+                <div key={review._id} className="p-4 bg-gray-50 rounded-2xl">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">👤</div>
+                    <div>
+                      <div className="flex items-center gap-1">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star key={i} className={`h-3 w-3 ${i < review.rating ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200"}`} />
+                        ))}
+                      </div>
+                      <p className="text-[10px] text-gray-400">{formatJalaliDate(review.createdAt)}</p>
+                    </div>
+                  </div>
+                  {review.comment && <p className="text-sm text-gray-600 leading-relaxed">{review.comment}</p>}
+                </div>
+              ))}
+            </div>
+          )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div>
-              <label className="text-sm text-gray-500 mb-1 block">نام شما</label>
-              <input
-                value={reviewName}
-                onChange={(e) => setReviewName(e.target.value)}
-                placeholder="نام خود را وارد کنید"
-                className="w-full h-10 rounded-xl bg-gray-50 border border-gray-200 px-4 text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+          {/* Add Review Form */}
+          <div className="border-t border-gray-100 pt-6">
+            <h3 className="font-bold text-sm text-gray-800 mb-4">ثبت نظر</h3>
+            <div className="flex items-center gap-1 mb-4">
+              <span className="text-sm text-gray-500 ml-2">امتیاز شما:</span>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <button key={i} onClick={() => setReviewRating(i + 1)} className="transition-transform hover:scale-125">
+                  <Star className={`h-6 w-6 cursor-pointer ${i < reviewRating ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200 hover:text-amber-300"}`} />
+                </button>
+              ))}
+            </div>
+
+            <div className="mb-4">
+              <label className="text-sm text-gray-500 mb-1 block">نظر شما</label>
+              <textarea
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                placeholder="نظر خود را درباره این محصول بنویسید..."
+                className="w-full h-28 rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none"
               />
             </div>
-            {user && (
-              <div>
-                <label className="text-sm text-gray-500 mb-1 block">ایمیل شما</label>
-                <input value={user.email || ""} readOnly className="w-full h-10 rounded-xl bg-gray-50 border border-gray-200 px-4 text-sm outline-none text-gray-400" />
-              </div>
-            )}
-          </div>
 
-          <div className="mb-4">
-            <label className="text-sm text-gray-500 mb-1 block">نظر شما</label>
-            <textarea
-              value={reviewComment}
-              onChange={(e) => setReviewComment(e.target.value)}
-              placeholder="نظر خود را درباره این محصول بنویسید..."
-              className="w-full h-28 rounded-xl bg-gray-50 border border-gray-200 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none"
-            />
+            <button
+              onClick={handleSubmitReview}
+              className="flex items-center gap-2 rounded-xl bg-primary text-white px-6 py-2.5 text-sm font-bold hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+            >
+              <Send className="h-4 w-4" /> ارسال نظر
+            </button>
           </div>
-
-          <button
-            onClick={handleSubmitReview}
-            className="flex items-center gap-2 rounded-xl bg-primary text-white px-6 py-2.5 text-sm font-bold hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
-          >
-            <Send className="h-4 w-4" /> ارسال نظر
-          </button>
         </div>
 
         {/* Related Products */}

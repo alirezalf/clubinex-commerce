@@ -2,7 +2,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, Database, Loader2, Check, Crown } from "lucide-react";
+import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, Database, Loader2, Check, Crown, Key } from "lucide-react";
 import { THEME_PRESETS, applyTheme, getCurrentTheme } from "@/config/themes";
 
 const sections = [
@@ -15,6 +15,7 @@ const sections = [
  { id: "sms", label: "پیامک", icon: MessageSquare },
  { id: "colors", label: "رنگ‌بندی پیشرفته", icon: Palette },
  { id: "captcha", label: "کپچا و امنیت", icon: Shield },
+ { id: "license", label: "لایسنس", icon: Key },
  { id: "seed", label: "داده‌های تستی", icon: Database },
 ];
 
@@ -134,6 +135,7 @@ function SettingsForm({ section }: { section: string }) {
  </button>
  </div>
  </div>;
+ case "license": return <LicenseSettings />;
  case "seed": return <div className="space-y-4">
  <div className="clay-card p-6 bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/10">
  <div className="flex items-center gap-3 mb-4">
@@ -196,6 +198,62 @@ function SettingsForm({ section }: { section: string }) {
  <h3 className="font-semibold text-sm text-muted-foreground">{sections.find((s) => s.id === section)?.label || section}</h3>
  {renderFields()}
  </div>
+ );
+}
+
+function LicenseSettings() {
+ const licenses = useQuery(api.settings.listLicenses);
+ const createLicense = useMutation(api.settings.createLicense);
+ const [key, setKey] = useState("");
+ const [type, setType] = useState<"monthly" | "yearly" | "permanent">("permanent");
+
+ const handleCreate = async () => {
+   if (!key.trim()) { toast.error("کلید لایسنس را وارد کنید."); return; }
+   try {
+     const expiryDate = type === "permanent" ? undefined : Date.now() + (type === "monthly" ? 30 : 365) * 86400000;
+     await createLicense({ key: key.trim(), type, expiryDate, isActive: true, features: { products: true, orders: true, tickets: true, chat: true, reports: true, emailTemplates: true, bookings: true, brands: true, settings: true, discounts: true, shipping: true, roles: true } });
+     toast.success("لایسنس ایجاد شد.");
+     setKey("");
+   } catch { toast.error("خطا در ایجاد لایسنس."); }
+ };
+
+ return (
+   <div className="space-y-4">
+     <div className="clay-card p-6 space-y-4">
+       <h3 className="font-semibold text-sm">ایجاد لایسنس جدید</h3>
+       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+         <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="کلید لایسنس" className="clay-input p-3 text-sm outline-none font-mono" />
+         <select value={type} onChange={(e) => setType(e.target.value as any)} className="clay-input p-3 text-sm outline-none">
+           <option value="permanent">دائمی</option>
+           <option value="yearly">سالانه</option>
+           <option value="monthly">ماهانه</option>
+         </select>
+         <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ایجاد لایسنس</button>
+       </div>
+     </div>
+     <div className="clay-card overflow-hidden">
+       <table className="w-full text-sm">
+         <thead><tr className="border-b bg-muted/50">
+           <th className="p-3 text-right text-xs font-medium text-muted-foreground">کلید</th>
+           <th className="p-3 text-center text-xs font-medium text-muted-foreground">نوع</th>
+           <th className="p-3 text-center text-xs font-medium text-muted-foreground">انقضا</th>
+           <th className="p-3 text-center text-xs font-medium text-muted-foreground">وضعیت</th>
+         </tr></thead>
+         <tbody>
+           {(!licenses || licenses.length === 0) ? (
+             <tr><td colSpan={4} className="p-8 text-center text-muted-foreground text-xs">لایسنسی تعریف نشده.</td></tr>
+           ) : licenses.map((l: any) => (
+             <tr key={l._id} className="border-b hover:bg-muted/30">
+               <td className="p-3 font-mono text-xs">{l.key}</td>
+               <td className="p-3 text-center text-xs">{l.type === "permanent" ? "دائمی" : l.type === "yearly" ? "سالانه" : "ماهانه"}</td>
+               <td className="p-3 text-center text-xs text-muted-foreground">{l.expiryDate ? new Date(l.expiryDate).toLocaleDateString("fa-IR") : "—"}</td>
+               <td className="p-3 text-center"><span className={`text-[10px] px-2 py-0.5 rounded-full ${l.isActive ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"}`}>{l.isActive ? "فعال" : "غیرفعال"}</span></td>
+             </tr>
+           ))}
+         </tbody>
+       </table>
+     </div>
+   </div>
  );
 }
 

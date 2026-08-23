@@ -340,6 +340,21 @@ const schema = defineSchema(
       .index("by_user", ["userId"])
       .index("by_product_approved", ["productId", "isApproved"]),
 
+    newsletters: defineTable({
+      email: v.string(),
+      isActive: v.boolean(),
+      createdAt: v.number(),
+      updatedAt: v.optional(v.number()),
+    }).index("by_email", ["email"]),
+
+    loginAttempts: defineTable({
+      identifier: v.string(),
+      attempts: v.number(),
+      lastAttempt: v.number(),
+      lockedUntil: v.optional(v.number()),
+      createdAt: v.number(),
+    }).index("by_identifier", ["identifier"]),
+
     licenses: defineTable({
       key: v.string(),
       type: v.union(
