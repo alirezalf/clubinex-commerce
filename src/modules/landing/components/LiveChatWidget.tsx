@@ -168,6 +168,17 @@ export function LiveChatWidget() {
 
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages?.length]);
 
+  // اگر چت قبلی خاتمه یافته، فرم شروع چت جدید را نشان بده
+  useEffect(() => {
+    if (started && chatEnded) {
+      setStarted(false);
+      // ساخت شناسه جلسه جدید
+      const newId = `guest-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem("chat-session-id", newId);
+      sessionId.current = newId;
+    }
+  }, [started, chatEnded]);
+
   const handleStart = () => {
     if (!name.trim()) { toast.error("لطفاً نام خود را وارد کنید."); return; }
     localStorage.setItem("chat-guest-name", name.trim());
