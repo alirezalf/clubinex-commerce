@@ -14,7 +14,8 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
 
 import "./index.css";
-import "./types/global.d.ts";
+// @ts-ignore — global types loaded via tsconfig
+// import "./types/global.d.ts";
 
 const Landing = lazy(() => import("./pages/Landing"));
 const AuthPage = lazy(() => import("./pages/Auth"));
