@@ -11,6 +11,7 @@
 import type * as audit from "../audit.js";
 import type * as auth from "../auth.js";
 import type * as auth_emailOtp from "../auth/emailOtp.js";
+import type * as autoNotifications from "../autoNotifications.js";
 import type * as bookings from "../bookings.js";
 import type * as brands from "../brands.js";
 import type * as cart from "../cart.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   audit: typeof audit;
   auth: typeof auth;
   "auth/emailOtp": typeof auth_emailOtp;
+  autoNotifications: typeof autoNotifications;
   bookings: typeof bookings;
   brands: typeof brands;
   cart: typeof cart;

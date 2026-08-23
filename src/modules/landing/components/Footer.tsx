@@ -72,6 +72,8 @@ export function LandingFooter() {
             <h3 className="font-bold text-sm text-white mb-4">دسترسی سریع</h3>
             <ul className="space-y-3 text-sm">
               <li><Link to="/products" className="hover:text-primary transition-colors">فروشگاه</Link></li>
+              <li><Link to="/blog" className="hover:text-primary transition-colors">بلاگ و اخبار</Link></li>
+              <li><Link to="/compare" className="hover:text-primary transition-colors">مقایسه محصولات</Link></li>
               <li><Link to="/auth" className="hover:text-primary transition-colors">ورود / ثبت‌نام</Link></li>
               <li><Link to="/dashboard" className="hover:text-primary transition-colors">پنل کاربری</Link></li>
             </ul>

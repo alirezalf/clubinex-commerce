@@ -1,7 +1,8 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { Link } from "react-router";
 import { useState, useMemo } from "react";
-import { Search, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Eye, Truck, Package, Check, X } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Eye, Truck, Package, Check, X, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { formatJalaliDate } from "@/lib/jalali";
 import { ORDER_STATUSES } from "@/config/constants";
@@ -172,7 +173,12 @@ export default function OrderListPage() {
           <div className="bg-background rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-sm">جزئیات سفارش</h3>
-              <button onClick={() => setSelectedOrder(null)} className="text-muted-foreground hover:text-foreground text-xs">بستن ✕</button>
+              <div className="flex items-center gap-2">
+                <Link to={`/dashboard/orders/${selectedOrder._id}/invoice`} target="_blank" className="clay-button px-3 py-1.5 text-xs flex items-center gap-1">
+                  <Printer className="h-3 w-3" /> چاپ فاکتور
+                </Link>
+                <button onClick={() => setSelectedOrder(null)} className="text-muted-foreground hover:text-foreground text-xs">بستن ✕</button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-xs">

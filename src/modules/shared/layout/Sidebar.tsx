@@ -23,6 +23,7 @@ const NAV_GROUPS: SidebarGroup[] = [
       { to: "/dashboard/products", icon: "📦", label: "محصولات" },
       { to: "/dashboard/categories", icon: "📂", label: "دسته‌بندی‌ها" },
       { to: "/dashboard/features", icon: "⚙️", label: "ویژگی محصولات" },
+      { to: "/compare", icon: "⚖️", label: "مقایسه محصولات" },
       { to: "/dashboard/brands", icon: "🏷️", label: "برندها" },
     ],
   },
@@ -53,6 +54,7 @@ const NAV_GROUPS: SidebarGroup[] = [
     label: "گزارش‌ها",
     items: [
       { to: "/dashboard/reports", icon: "📊", label: "گزارش‌ها و تحلیل" },
+      { to: "/blog", icon: "📰", label: "بلاگ و اخبار" },
     ],
   },
   {

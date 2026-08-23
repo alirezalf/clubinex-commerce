@@ -1,4 +1,4 @@
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
 import {
@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { ORDER_STATUSES } from "@/config/constants";
+import { useEffect } from "react";
 import { formatJalaliDate } from "@/lib/jalali";
 
 function GradientStatCard({ icon: Icon, title, value, gradient, delay }: {
@@ -173,6 +174,12 @@ export default function Dashboard() {
   const productStats = useQuery(api.products.getStats);
   const orderStats = useQuery(api.orders.getStats);
   const userCount = useQuery(api.users.getUserCount);
+  const runAutoChecks = useMutation(api.autoNotifications.runAllChecks);
+
+  // Run auto-notification checks on dashboard load
+  useEffect(() => {
+    runAutoChecks().catch(() => {});
+  }, []);
 
   return (
     <div className="space-y-6">

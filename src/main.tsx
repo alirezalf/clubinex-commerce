@@ -46,6 +46,9 @@ const BrandListPage = lazy(() => import("./modules/brands/pages/BrandListPage"))
 const BookingListPage = lazy(() => import("./modules/bookings/pages/BookingListPage"));
 const ChatPage = lazy(() => import("./modules/chat/pages/ChatPage"));
 const FeaturesPage = lazy(() => import("./modules/products/pages/FeaturesPage"));
+const ComparePage = lazy(() => import("./modules/products/pages/ComparePage"));
+const BlogPage = lazy(() => import("./pages/BlogPage"));
+const InvoicePrintPage = lazy(() => import("./modules/orders/pages/InvoicePrintPage"));
 
 function RouteLoading() {
   return <div className="min-h-screen flex items-center justify-center"><div className="animate-pulse text-muted-foreground">Loading...</div></div>;
@@ -91,6 +94,8 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/contact" element={<LazyRoute><ContactPage /></LazyRoute>} />
               <Route path="/legal/:type" element={<LazyRoute><LegalPage /></LazyRoute>} />
               <Route path="/payment/return" element={<LazyRoute><PaymentReturnPage /></LazyRoute>} />
+              <Route path="/compare" element={<LazyRoute><ComparePage /></LazyRoute>} />
+              <Route path="/blog" element={<LazyRoute><BlogPage /></LazyRoute>} />
               <Route path="/dashboard" element={<RequireAuth><LazyRoute><AdminLayout /></LazyRoute></RequireAuth>}>
                 <Route index element={<LazyRoute><Dashboard /></LazyRoute>} />
                 <Route path="products" element={<LazyRoute><ProductListPage /></LazyRoute>} />
@@ -100,6 +105,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="features" element={<LazyRoute><FeaturesPage /></LazyRoute>} />
                 <Route path="brands" element={<LazyRoute><BrandListPage /></LazyRoute>} />
                 <Route path="orders" element={<LazyRoute><OrderListPage /></LazyRoute>} />
+                <Route path="orders/:orderId/invoice" element={<LazyRoute><InvoicePrintPage /></LazyRoute>} />
                 <Route path="cart" element={<LazyRoute><CartPage /></LazyRoute>} />
                 <Route path="checkout" element={<LazyRoute><CheckoutPage /></LazyRoute>} />
                 <Route path="bookings" element={<LazyRoute><BookingListPage /></LazyRoute>} />

@@ -371,6 +371,12 @@ function Navbar() {
           <Link to="/products" className="text-sm font-medium text-gray-600 hover:text-primary transition-colors hidden sm:block">
             فروشگاه
           </Link>
+          <Link to="/blog" className="text-sm font-medium text-gray-600 hover:text-primary transition-colors hidden sm:block">
+            بلاگ
+          </Link>
+          <Link to="/compare" className="text-sm font-medium text-gray-600 hover:text-primary transition-colors hidden sm:block">
+            مقایسه
+          </Link>
           <Link to="/dashboard/cart" className="flex items-center gap-1.5 text-gray-600 hover:text-primary transition-colors p-2 rounded-xl hover:bg-gray-100">
             <ShoppingCart className="h-5 w-5" />
           </Link>
