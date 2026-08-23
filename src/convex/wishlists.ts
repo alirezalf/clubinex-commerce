@@ -11,13 +11,14 @@ export const list = query({
       .query("wishlists")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .collect();
-    // Join with products
-    const products = [];
-    for (const item of items) {
-      const product = await ctx.db.get(item.productId);
-      if (product) products.push(product);
-    }
-    return products;
+    // Parallel product lookup — avoids N+1 sequential reads
+    const products = await Promise.all(
+      items.map(async (item) => {
+        const product = await ctx.db.get(item.productId);
+        return product;
+      })
+    );
+    return products.filter(Boolean);
   },
 });
 
