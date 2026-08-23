@@ -1,8 +1,8 @@
 /**
  * JalaliDatePicker — فیلد تاریخ شمسی زیبا و ساده
- * تقویم با fixed positioning برای نمایش صحیح روی همه المان‌ها
+ * تقویم با fixed positioning + به‌روزرسانی موقعیت هنگام scroll
  */
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, Calendar, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { gregorianToJalali, jalaliToGregorian, JALALI_MONTHS_FA } from "@/lib/jalali";
@@ -52,23 +52,47 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
   const [viewMonth, setViewMonth] = useState(initial.jm);
   const [selectedDay, setSelectedDay] = useState<number | null>(initial.jd || null);
 
-  // محاسبه موقعیت dropdown
+  // محاسبه موقعیت dropdown از viewport
+  const calcPos = useCallback(() => {
+    if (!buttonRef.current) return { top: 0, left: 0 };
+    const r = buttonRef.current.getBoundingClientRect();
+    // تقویم زیر دکمه باشد، و اگر از صفحه بیرون رفت اصلاح شود
+    let top = r.bottom + 4;
+    let left = r.left;
+    // اگر از سمت راست صفحه بیرون رفت
+    if (left + 300 > window.innerWidth) left = window.innerWidth - 310;
+    // اگر از سمت چپ صفحه بیرون رفت
+    if (left < 10) left = 10;
+    // اگر از پایین صفحه بیرون رفت
+    if (top + 350 > window.innerHeight) top = r.top - 354;
+    return { top, left };
+  }, []);
+
   const [pos, setPos] = useState({ top: 0, left: 0 });
 
   useEffect(() => {
-    if (open && buttonRef.current) {
-      const r = buttonRef.current.getBoundingClientRect();
-      setPos({ top: r.bottom + 4, left: Math.min(r.left, window.innerWidth - 310) });
+    if (open) {
+      setPos(calcPos());
+      // به‌روزرسانی موقعیت هنگام scroll
+      const handleScroll = () => setPos(calcPos());
+      const handleResize = () => setPos(calcPos());
+      window.addEventListener("scroll", handleScroll, true);
+      window.addEventListener("resize", handleResize);
+      return () => {
+        window.removeEventListener("scroll", handleScroll, true);
+        window.removeEventListener("resize", handleResize);
+      };
     }
-  }, [open]);
+  }, [open, calcPos]);
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
     if (open) {
-      document.addEventListener("mousedown", handleClick);
-      return () => document.removeEventListener("mousedown", handleClick);
+      // تاخیر کوچک برای جلوگیری از بسته شدن فوری
+      const t = setTimeout(() => document.addEventListener("mousedown", handleClick), 10);
+      return () => { clearTimeout(t); document.removeEventListener("mousedown", handleClick); };
     }
   }, [open]);
 
@@ -94,13 +118,13 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
   const displayText = value || "";
 
   return (
-    <div ref={ref} className={`relative ${className}`}>
+    <div ref={ref} className={`relative ${className}`} style={{ position: "relative" }}>
       {label && <label className="text-xs font-medium text-muted-foreground mb-1 block">{label}</label>}
       <button
         ref={buttonRef}
         type="button"
         disabled={disabled}
-        onClick={() => setOpen(!open)}
+        onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
         className="w-full flex items-center gap-2 rounded-xl border border-input bg-background px-3 py-2.5 text-sm text-right outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all disabled:opacity-50"
       >
         <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -118,23 +142,28 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.96 }}
-            transition={{ duration: 0.15 }}
-            style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: 9999 }}
-            className="w-[300px] bg-card rounded-2xl border border-border shadow-xl overflow-hidden"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.12 }}
+            style={{
+              position: "fixed",
+              top: pos.top,
+              left: pos.left,
+              zIndex: 99999,
+            }}
+            className="w-[300px] bg-card rounded-2xl border border-border shadow-2xl overflow-hidden"
           >
             {/* هدر */}
             <div className="flex items-center justify-between p-3 bg-primary/5 border-b border-border/50">
-              <button onClick={prevMonth} className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors">
+              <button type="button" onClick={prevMonth} className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors">
                 <ChevronRight className="h-4 w-4 text-primary" />
               </button>
               <div className="text-center">
                 <p className="text-sm font-bold text-foreground">{JALALI_MONTHS_FA[viewMonth - 1]}</p>
                 <p className="text-[10px] text-muted-foreground">{viewYear}</p>
               </div>
-              <button onClick={nextMonth} className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors">
+              <button type="button" onClick={nextMonth} className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors">
                 <ChevronLeft className="h-4 w-4 text-primary" />
               </button>
             </div>
