@@ -18,9 +18,9 @@ import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 
 // ── ۳ تم سایدبار ──
 const SIDEBAR_THEMES = [
-  { id: "sidebar-light", label: "روشن", desc: "سایدبار سفید با حاشیه", bg: "#ffffff", text: "#1a1a1a", hover: "#f3f4f6", active: "#ede9fe" },
-  { id: "sidebar-dark", label: "تاریک", desc: "سایدبار مشکی مدرن", bg: "#111827", text: "#e5e7eb", hover: "#1f2937", active: "#312e81" },
-  { id: "sidebar-gradient", label: "گرادیانت", desc: "سایدبار رنگی گرادیانت", bg: "linear-gradient(180deg, #4f46e5, #7c3aed)", text: "#ffffff", hover: "rgba(255,255,255,0.1)", active: "rgba(255,255,255,0.2)" },
+  { id: "sidebar-light", label: "روشن", desc: "سایدبار سفید مینیمال", accent: "#4f46e5" },
+  { id: "sidebar-dark", label: "تاریک", desc: "سایدبار مشکی مدرن", accent: "#818cf8" },
+  { id: "sidebar-gradient", label: "گرادیانت", desc: "سایدبار رنگی بنفش", accent: "#a855f7" },
 ];
 
 // ── گروه‌بندی بخش‌ها ──
@@ -249,74 +249,56 @@ function SettingsForm({ section }: { section: string }) {
             </div>
           </div>
 
-          {/* ۳ تم سایدبار — با پیش‌نمایش لایوت متفاوت */}
+          {/* ۳ تم سایدبار */}
           <div>
             <h4 className="text-sm font-semibold mb-3">سبک سایدبار</h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {/* روشن — سایدبار سفید با آیکون‌های رنگی و خط جدا */}
-              <button onClick={() => handleSidebarTheme("sidebar-light")} className={`rounded-2xl border-2 overflow-hidden transition-all ${sidebarTheme === "sidebar-light" ? "border-primary shadow-lg shadow-primary/10" : "border-border/50 hover:border-border hover:shadow-md"}`}>
-                <div className="h-28 bg-white p-2 flex">
-                  <div className="w-20 h-full border-l-2 border-border bg-gray-50 rounded-l-xl flex flex-col gap-1 p-2">
-                    <div className="w-6 h-6 rounded-lg bg-primary/10 mx-auto" />
-                    {[1,2,3,4].map(i => <div key={i} className="h-2 rounded-full mx-1" style={{ background: i===2 ? "var(--primary)" : "var(--muted)" }} />)}
-                  </div>
-                  <div className="flex-1 flex flex-col gap-1 p-1">
-                    <div className="h-3 rounded bg-gray-100 w-full" />
-                    <div className="flex gap-1 flex-1">
-                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
-                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
+              {SIDEBAR_THEMES.map((st) => {
+                const isActive = sidebarTheme === st.id;
+                const previews: Record<string, { bg: string; text: string; search: string; active: string; border: string; group: string }> = {
+                  "sidebar-light": { bg: "#ffffff", text: "#374151", search: "#f3f4f6", active: "#eef2ff", border: "#e5e7eb", group: "#9ca3af" },
+                  "sidebar-dark": { bg: "#0f172a", text: "#cbd5e1", search: "rgba(255,255,255,0.07)", active: "rgba(99,102,241,0.2)", border: "rgba(255,255,255,0.06)", group: "#475569" },
+                  "sidebar-gradient": { bg: "linear-gradient(160deg, #4f46e5, #7c3aed, #9333ea)", text: "rgba(255,255,255,0.9)", search: "rgba(255,255,255,0.12)", active: "rgba(255,255,255,0.18)", border: "rgba(255,255,255,0.1)", group: "rgba(255,255,255,0.35)" },
+                };
+                const p = previews[st.id];
+                return (
+                  <button key={st.id} onClick={() => handleSidebarTheme(st.id)} className={`rounded-2xl border-2 overflow-hidden transition-all ${isActive ? "border-primary shadow-lg shadow-primary/10" : "border-border/50 hover:border-border hover:shadow-md"}`}>
+                    {/* پیش‌نمایش سایدبار */}
+                    <div className="h-32 p-1.5 flex" style={{ background: st.id === "sidebar-light" ? "#f1f5f9" : "#1a1a2e" }}>
+                      <div className="w-full rounded-xl overflow-hidden flex flex-col" style={{ background: p.bg }}>
+                        {/* لوگو */}
+                        <div className="flex items-center gap-1.5 px-2.5 py-2 border-b" style={{ borderColor: p.border }}>
+                          <div className="w-5 h-5 rounded-md flex items-center justify-center text-[8px] font-bold" style={{ background: st.id === "sidebar-gradient" ? "rgba(255,255,255,0.2)" : st.id === "sidebar-dark" ? "linear-gradient(135deg, #6366f1, #8b5cf6)" : "#4f46e5", color: "#fff" }}>C</div>
+                          <div className="h-1.5 w-14 rounded-full" style={{ background: p.text, opacity: 0.7 }} />
+                        </div>
+                        {/* کاربر */}
+                        <div className="flex items-center gap-1.5 px-2.5 py-1.5 border-b" style={{ borderColor: p.border }}>
+                          <div className="w-5 h-5 rounded-full" style={{ background: p.active, opacity: 0.6 }} />
+                          <div className="flex-1"><div className="h-1 w-10 rounded-full mb-0.5" style={{ background: p.text, opacity: 0.5 }} /><div className="h-0.5 w-8 rounded-full" style={{ background: p.group }} /></div>
+                        </div>
+                        {/* جستجو */}
+                        <div className="px-2 py-1.5"><div className="h-4 rounded-md" style={{ background: p.search }} /></div>
+                        {/* آیتم‌ها */}
+                        <div className="flex-1 px-2 py-1 space-y-1">
+                          <div className="h-1 w-10 rounded-full" style={{ background: p.group }} />
+                          {[1,2,3].map(i => (
+                            <div key={i} className="flex items-center gap-1 px-1.5 py-1 rounded-md" style={{ background: i === 1 ? p.active : "transparent" }}>
+                              <div className="w-2.5 h-2.5 rounded" style={{ background: i === 1 ? p.active : p.text, opacity: i === 1 ? 0.8 : 0.2 }} />
+                              <div className="h-1 rounded-full flex-1" style={{ background: i === 1 ? p.active : p.text, opacity: i === 1 ? 0.7 : 0.15 }} />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-                <div className="p-3 bg-white border-t border-gray-100 text-center">
-                  <p className="text-xs font-bold text-gray-800">روشن</p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">سایدبار سفید مینیمال با حاشیه</p>
-                  {sidebarTheme === "sidebar-light" && <Check className="h-4 w-4 text-primary mx-auto mt-1.5" />}
-                </div>
-              </button>
-              {/* تاریک — سایدبار مشکی با گرادیانت ملایم */}
-              <button onClick={() => handleSidebarTheme("sidebar-dark")} className={`rounded-2xl border-2 overflow-hidden transition-all ${sidebarTheme === "sidebar-dark" ? "border-primary shadow-lg shadow-primary/10" : "border-border/50 hover:border-border hover:shadow-md"}`}>
-                <div className="h-28 bg-gray-100 p-2 flex">
-                  <div className="w-20 h-full rounded-l-xl flex flex-col gap-1.5 p-2" style={{ background: "linear-gradient(180deg, #111827, #1e293b)" }}>
-                    <div className="w-6 h-6 rounded-lg bg-indigo-500/30 mx-auto" />
-                    {[1,2,3,4].map(i => <div key={i} className="h-1.5 rounded-full mx-2" style={{ background: i===2 ? "#818cf8" : "rgba(255,255,255,0.08)" }} />)}
-                  </div>
-                  <div className="flex-1 flex flex-col gap-1 p-1">
-                    <div className="h-3 rounded bg-gray-200 w-full" />
-                    <div className="flex gap-1 flex-1">
-                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
-                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
+                    {/* زیرنویس */}
+                    <div className="p-3 text-center" style={{ background: "var(--card)" }}>
+                      <p className="text-xs font-bold" style={{ color: st.accent }}>{st.label}</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{st.desc}</p>
+                      {isActive && <Check className="h-4 w-4 mx-auto mt-1.5" style={{ color: st.accent }} />}
                     </div>
-                  </div>
-                </div>
-                <div className="p-3 bg-white border-t border-gray-100 text-center">
-                  <p className="text-xs font-bold text-gray-800">تاریک</p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">سایدبار مشکی مدرن با افکت شیشه‌ای</p>
-                  {sidebarTheme === "sidebar-dark" && <Check className="h-4 w-4 text-primary mx-auto mt-1.5" />}
-                </div>
-              </button>
-              {/* گرادیانت — سایدبار رنگی با لایوت متفاوت */}
-              <button onClick={() => handleSidebarTheme("sidebar-gradient")} className={`rounded-2xl border-2 overflow-hidden transition-all ${sidebarTheme === "sidebar-gradient" ? "border-primary shadow-lg shadow-primary/10" : "border-border/50 hover:border-border hover:shadow-md"}`}>
-                <div className="h-28 bg-gray-100 p-2 flex">
-                  <div className="w-20 h-full rounded-l-xl flex flex-col items-center gap-1 p-2" style={{ background: "linear-gradient(160deg, #6366f1, #8b5cf6, #a855f7)" }}>
-                    <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center"><div className="w-4 h-4 rounded-md bg-white/80" /></div>
-                    <div className="w-full h-0.5 bg-white/10 my-0.5" />
-                    {[1,2,3].map(i => <div key={i} className="flex items-center gap-1 w-full"><div className="w-4 h-4 rounded-lg" style={{ background: i===1 ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.08)" }} /><div className="h-1.5 rounded-full flex-1" style={{ background: i===1 ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)" }} /></div>)}
-                  </div>
-                  <div className="flex-1 flex flex-col gap-1 p-1">
-                    <div className="h-3 rounded bg-gray-200 w-full" />
-                    <div className="flex gap-1 flex-1">
-                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
-                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
-                    </div>
-                  </div>
-                </div>
-                <div className="p-3 bg-white border-t border-gray-100 text-center">
-                  <p className="text-xs font-bold text-gray-800">گرادیانت</p>
-                  <p className="text-[10px] text-gray-400 mt-0.5">سایدبار رنگی با آیکون‌های شیشه‌ای</p>
-                  {sidebarTheme === "sidebar-gradient" && <Check className="h-4 w-4 text-primary mx-auto mt-1.5" />}
-                </div>
-              </button>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
