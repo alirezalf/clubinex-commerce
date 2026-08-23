@@ -38,8 +38,8 @@ function DateSep({ timestamp }: { timestamp: number }) {
 function fmtTime(ts: number) { return new Date(ts).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }); }
 function isDiffDay(a: number, b: number) { return new Date(a).toDateString() !== new Date(b).toDateString(); }
 
-/** FAQ پیش‌فرض */
-const DEFAULT_FAQ = [
+/** پیش‌فرض اگر تنظیمات ذخیره نشده باشد */
+const FALLBACK_FAQ = [
   { q: "ساعت کاری پشتیبانی چقدر است?", a: "پشتیبانی ما از شنبه تا پنجشنبه، ساعت ۹ صبح تا ۶ عصر آماده پاسخگویی است." },
   { q: "شرایط مرجوعی کالا چیست?", a: "تا ۷ روز پس از تحویل، در صورت سالم بودن کالا امکان مرجوع وجود دارد." },
   { q: "هزینه ارسال چقدر است?", a: "ارسال برای سفارش‌های بالای ۵۰۰ هزار تومان رایگان است." },
@@ -99,9 +99,12 @@ function RatingWidget({ chatId, sessionId, guestName, guestEmail }: { chatId: st
   );
 }
 
-/** FAQ ساده */
+/** FAQ ساده — از دیتابیس خوانده می‌شود */
 function FaqSection() {
   const [exp, setExp] = useState<number | null>(null);
+  const faqVal = useQuery(api.settings.get, { key: "chatFaqItems" });
+  const items: Array<{ q: string; a: string }> =
+    Array.isArray(faqVal) && faqVal.length > 0 ? faqVal : FALLBACK_FAQ;
   return (
     <div className="border-t border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 p-3">
       <div className="flex items-center gap-1.5 mb-2">
@@ -109,7 +112,7 @@ function FaqSection() {
         <p className="text-[11px] font-semibold text-gray-500">سؤالات متداول</p>
       </div>
       <div className="space-y-1.5 max-h-[150px] overflow-y-auto">
-        {DEFAULT_FAQ.map((item, i) => (
+        {items.map((item, i) => (
           <div key={i} className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
             <button onClick={() => setExp(exp === i ? null : i)} className="w-full flex items-center justify-between p-2 text-right hover:bg-gray-50 dark:hover:bg-gray-700/50">
               <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300 flex-1 pr-1">{item.q}</span>
