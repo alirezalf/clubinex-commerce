@@ -102,8 +102,28 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
     return () => { window.removeEventListener("storage", handleStorage); clearInterval(interval); };
   }, []);
 
+  // رنگ سفارشی سایدبار از settings
+  const [customSidebarColor, setCustomSidebarColor] = useState(() => {
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--sidebar-bg").trim();
+    return v && v !== 'var(--background)' ? v : '';
+  });
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const v = getComputedStyle(document.documentElement).getPropertyValue("--sidebar-bg").trim();
+      setCustomSidebarColor((prev) => {
+        const next = v && v !== 'var(--background)' ? v : '';
+        return next !== prev ? next : prev;
+      });
+    }, 300);
+    return () => clearInterval(interval);
+  }, []);
+
   const sidebarTheme = SIDEBAR_THEMES[sidebarThemeId] || SIDEBAR_THEMES["sidebar-light"];
   const isDarkSidebar = sidebarThemeId === "sidebar-dark" || sidebarThemeId === "sidebar-gradient";
+
+  // اگر رنگ سفارشی باشد، اولویت با آن
+  const effectiveSidebarBg = customSidebarColor || sidebarTheme.bg;
 
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
     try {
@@ -140,8 +160,8 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
   // ساخت استایل‌های داینامیک سایدبار
   const sidebarStyle: React.CSSProperties = {
-    background: sidebarTheme.bg,
-    color: sidebarTheme.text,
+    background: effectiveSidebarBg,
+    color: isDarkSidebar && !customSidebarColor ? sidebarTheme.text : undefined,
   };
 
   return (
@@ -153,7 +173,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
     >
       <div className={`min-w-[16rem] h-full flex flex-col ${isOpen ? "" : "invisible"}`}>
         {/* User section */}
-        <Link to="/dashboard/profile" className="flex items-center gap-3 p-4 border-b cursor-pointer transition-colors" style={{ borderColor: isDarkSidebar ? "rgba(255,255,255,0.1)" : "var(--border)" }}>
+        <Link to="/dashboard/profile" className="flex items-center gap-3 p-4 border-b cursor-pointer transition-colors" style={{ borderColor: isDarkSidebar && !customSidebarColor ? "rgba(255,255,255,0.1)" : "var(--border)" }}>
           {user?.avatar ? (
             <img src={user.avatar} alt={user.name || ""} className="w-10 h-10 rounded-full object-cover" />
           ) : (
@@ -175,7 +195,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو..."
               className="h-8 w-full pr-7 pl-3 text-xs outline-none rounded-lg transition-colors"
-              style={{ background: isDarkSidebar ? "rgba(255,255,255,0.1)" : "var(--muted)", color: sidebarTheme.text }}
+              style={{ background: isDarkSidebar && !customSidebarColor ? "rgba(255,255,255,0.1)" : "var(--muted)", color: sidebarTheme.text }}
             />
             {searchQuery && (
               <button

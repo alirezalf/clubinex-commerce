@@ -6,12 +6,9 @@ import { Menu, Bell, Search, LogOut, ShoppingCart, Store, Sun, Moon } from "luci
 import { useState, useEffect } from "react";
 import { formatJalaliDate, formatPersianTime, toPersianDigits } from "@/lib/jalali";
 
-/** خواندن رنگ سفارشی تاپبار از localStorage */
+/** خواندن رنگ سفارشی تاپبار از CSS variable */
 function getCustomTopbarColor(): string {
-  try {
-    const settings = JSON.parse(localStorage.getItem("clubinex-topbar-color") || "null");
-    return settings || "";
-  } catch { return ""; }
+  return getComputedStyle(document.documentElement).getPropertyValue("--topbar-bg").trim() || "";
 }
 
 interface TopbarProps {
@@ -50,14 +47,17 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
     }
   };
 
-  const [topbarBg, setTopbarBg] = useState(() => localStorage.getItem("clubinex-topbar-color") || "");
+  const [topbarBg, setTopbarBg] = useState(() => {
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--topbar-bg").trim();
+    return v && v !== 'var(--background)' ? v : '';
+  });
 
-  // گوش دادن به تغییرات رنگ
+  // گوش دادن به تغییرات رنگ از CSS variable
   useEffect(() => {
     const interval = setInterval(() => {
-      const current = localStorage.getItem("clubinex-topbar-color") || "";
-      setTopbarBg((prev) => (prev !== current ? current : prev));
-    }, 500);
+      const v = getComputedStyle(document.documentElement).getPropertyValue("--topbar-bg").trim();
+      setTopbarBg((prev) => (v && v !== 'var(--background)' ? v : '') !== prev ? (v && v !== 'var(--background)' ? v : '') : prev);
+    }, 300);
     return () => clearInterval(interval);
   }, []);
 

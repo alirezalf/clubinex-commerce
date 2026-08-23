@@ -31,8 +31,13 @@
   --font-family: 'Vazirmatn', sans-serif;
   --font-size-base: 14px;
   --topbar-bg: var(--background);
+  --subnav-bg: var(--background);
+  --breadcrumb-bg: transparent;
   --sidebar-bg: var(--background);
   --modal-overlay: 0.5;
+  --modal-opacity: 95%;
+  --card-opacity: 100%;
+  --glass-blur: 0px;
   --glass-opacity: 0.8;
   --radius: 1.25rem;
   --background: oklch(0.98 0.005 270);

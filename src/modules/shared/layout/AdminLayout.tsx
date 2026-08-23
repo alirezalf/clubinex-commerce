@@ -20,6 +20,24 @@ export default function AdminLayout() {
   const lockscreenTimeoutVal = useQuery(api.settings.get, { key: "lockscreenTimeout" });
   const lockTimeout = typeof lockscreenTimeoutVal === "number" ? lockscreenTimeoutVal : 10;
 
+  // ── اعمال رنگ‌های ذخیره‌شده هنگام بارگذاری ──
+  const customTopbar = useQuery(api.settings.get, { key: "customTopbar" });
+  const customSubnav = useQuery(api.settings.get, { key: "customSubnav" });
+  const customBreadcrumb = useQuery(api.settings.get, { key: "customBreadcrumb" });
+  const modalOpacity = useQuery(api.settings.get, { key: "modalOpacity" });
+  const cardOpacity = useQuery(api.settings.get, { key: "cardOpacity" });
+  const glassEffect = useQuery(api.settings.get, { key: "glassEffect" });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (customTopbar) root.style.setProperty("--topbar-bg", String(customTopbar));
+    if (customSubnav) root.style.setProperty("--subnav-bg", String(customSubnav));
+    if (customBreadcrumb) root.style.setProperty("--breadcrumb-bg", String(customBreadcrumb));
+    if (modalOpacity) root.style.setProperty("--modal-opacity", String(modalOpacity) + "%");
+    if (cardOpacity) root.style.setProperty("--card-opacity", String(cardOpacity) + "%");
+    if (glassEffect) root.style.setProperty("--glass-blur", "12px");
+  }, [customTopbar, customSubnav, customBreadcrumb, modalOpacity, cardOpacity, glassEffect]);
+
   // Track user activity
   useEffect(() => {
     const handleActivity = () => {

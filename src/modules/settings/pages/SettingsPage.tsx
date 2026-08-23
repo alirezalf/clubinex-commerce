@@ -1,6 +1,6 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 import {
   Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette,
@@ -215,7 +215,10 @@ function SettingsForm({ section }: { section: string }) {
       );
 
       // ── تم و رنگ‌بندی ──
-      case "themes": return (
+      case "themes": {
+        // هماهنگ با تم: رنگ‌های سفارشی = رنگ‌های تم اصلی
+        const [syncWithTheme, setSyncWithTheme] = useState(() => getVal("syncColorsWithTheme") !== false);
+        return (
         <div className="space-y-8">
           {/* هدر */}
           <div className="rounded-2xl bg-gradient-to-br from-violet-50 to-purple-50 p-5 border border-violet-200/50">
@@ -249,40 +252,135 @@ function SettingsForm({ section }: { section: string }) {
             </div>
           </div>
 
-          {/* ۳ تم سایدبار */}
+          {/* ۳ تم سایدبار — با پیش‌نمایش لایوت متفاوت */}
           <div>
             <h4 className="text-sm font-semibold mb-3">سبک سایدبار</h4>
-            <div className="grid grid-cols-3 gap-3">
-              {SIDEBAR_THEMES.map((st) => (
-                <button key={st.id} onClick={() => handleSidebarTheme(st.id)} className={`rounded-xl border-2 p-3 text-center transition-all ${sidebarTheme === st.id ? "border-primary shadow-md" : "border-border/50 hover:border-border"}`}>
-                  {/* پیش‌نمایش سایدبار */}
-                  <div className="w-full h-16 rounded-lg mb-2 overflow-hidden flex" style={{ background: typeof st.bg === "string" && st.bg.includes("gradient") ? st.bg : st.bg }}>
-                    <div className="w-full flex flex-col items-center gap-0.5 pt-2" style={{ color: st.text }}>
-                      <div className="w-4 h-4 rounded" style={{ background: st.active }} />
-                      <div className="w-4 h-1 rounded-full opacity-40" style={{ background: st.text }} />
-                      <div className="w-4 h-1 rounded-full opacity-30" style={{ background: st.text }} />
-                      <div className="w-4 h-1 rounded-full opacity-20" style={{ background: st.text }} />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* روشن — سایدبار سفید با آیکون‌های رنگی و خط جدا */}
+              <button onClick={() => handleSidebarTheme("sidebar-light")} className={`rounded-2xl border-2 overflow-hidden transition-all ${sidebarTheme === "sidebar-light" ? "border-primary shadow-lg shadow-primary/10" : "border-border/50 hover:border-border hover:shadow-md"}`}>
+                <div className="h-28 bg-white p-2 flex">
+                  <div className="w-20 h-full border-l-2 border-border bg-gray-50 rounded-l-xl flex flex-col gap-1 p-2">
+                    <div className="w-6 h-6 rounded-lg bg-primary/10 mx-auto" />
+                    {[1,2,3,4].map(i => <div key={i} className="h-2 rounded-full mx-1" style={{ background: i===2 ? "var(--primary)" : "var(--muted)" }} />)}
+                  </div>
+                  <div className="flex-1 flex flex-col gap-1 p-1">
+                    <div className="h-3 rounded bg-gray-100 w-full" />
+                    <div className="flex gap-1 flex-1">
+                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
+                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
                     </div>
                   </div>
-                  <p className="text-xs font-semibold">{st.label}</p>
-                  <p className="text-[10px] text-muted-foreground">{st.desc}</p>
-                  {sidebarTheme === st.id && <Check className="h-3.5 w-3.5 text-primary mx-auto mt-1" />}
-                </button>
-              ))}
+                </div>
+                <div className="p-3 bg-white border-t border-gray-100 text-center">
+                  <p className="text-xs font-bold text-gray-800">روشن</p>
+                  <p className="text-[10px] text-gray-400 mt-0.5">سایدبار سفید مینیمال با حاشیه</p>
+                  {sidebarTheme === "sidebar-light" && <Check className="h-4 w-4 text-primary mx-auto mt-1.5" />}
+                </div>
+              </button>
+              {/* تاریک — سایدبار مشکی با گرادیانت ملایم */}
+              <button onClick={() => handleSidebarTheme("sidebar-dark")} className={`rounded-2xl border-2 overflow-hidden transition-all ${sidebarTheme === "sidebar-dark" ? "border-primary shadow-lg shadow-primary/10" : "border-border/50 hover:border-border hover:shadow-md"}`}>
+                <div className="h-28 bg-gray-100 p-2 flex">
+                  <div className="w-20 h-full rounded-l-xl flex flex-col gap-1.5 p-2" style={{ background: "linear-gradient(180deg, #111827, #1e293b)" }}>
+                    <div className="w-6 h-6 rounded-lg bg-indigo-500/30 mx-auto" />
+                    {[1,2,3,4].map(i => <div key={i} className="h-1.5 rounded-full mx-2" style={{ background: i===2 ? "#818cf8" : "rgba(255,255,255,0.08)" }} />)}
+                  </div>
+                  <div className="flex-1 flex flex-col gap-1 p-1">
+                    <div className="h-3 rounded bg-gray-200 w-full" />
+                    <div className="flex gap-1 flex-1">
+                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
+                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
+                    </div>
+                  </div>
+                </div>
+                <div className="p-3 bg-white border-t border-gray-100 text-center">
+                  <p className="text-xs font-bold text-gray-800">تاریک</p>
+                  <p className="text-[10px] text-gray-400 mt-0.5">سایدبار مشکی مدرن با افکت شیشه‌ای</p>
+                  {sidebarTheme === "sidebar-dark" && <Check className="h-4 w-4 text-primary mx-auto mt-1.5" />}
+                </div>
+              </button>
+              {/* گرادیانت — سایدبار رنگی با لایوت متفاوت */}
+              <button onClick={() => handleSidebarTheme("sidebar-gradient")} className={`rounded-2xl border-2 overflow-hidden transition-all ${sidebarTheme === "sidebar-gradient" ? "border-primary shadow-lg shadow-primary/10" : "border-border/50 hover:border-border hover:shadow-md"}`}>
+                <div className="h-28 bg-gray-100 p-2 flex">
+                  <div className="w-20 h-full rounded-l-xl flex flex-col items-center gap-1 p-2" style={{ background: "linear-gradient(160deg, #6366f1, #8b5cf6, #a855f7)" }}>
+                    <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center"><div className="w-4 h-4 rounded-md bg-white/80" /></div>
+                    <div className="w-full h-0.5 bg-white/10 my-0.5" />
+                    {[1,2,3].map(i => <div key={i} className="flex items-center gap-1 w-full"><div className="w-4 h-4 rounded-lg" style={{ background: i===1 ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.08)" }} /><div className="h-1.5 rounded-full flex-1" style={{ background: i===1 ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)" }} /></div>)}
+                  </div>
+                  <div className="flex-1 flex flex-col gap-1 p-1">
+                    <div className="h-3 rounded bg-gray-200 w-full" />
+                    <div className="flex gap-1 flex-1">
+                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
+                      <div className="flex-1 rounded-lg bg-white border border-gray-200" />
+                    </div>
+                  </div>
+                </div>
+                <div className="p-3 bg-white border-t border-gray-100 text-center">
+                  <p className="text-xs font-bold text-gray-800">گرادیانت</p>
+                  <p className="text-[10px] text-gray-400 mt-0.5">سایدبار رنگی با آیکون‌های شیشه‌ای</p>
+                  {sidebarTheme === "sidebar-gradient" && <Check className="h-4 w-4 text-primary mx-auto mt-1.5" />}
+                </div>
+              </button>
             </div>
           </div>
 
-          {/* رنگ‌بندی سفارشی */}
+          {/* رنگ‌بندی سفارشی + رنگ تاپبار + ساب‌نوار */}
           <div>
-            <h4 className="text-sm font-semibold mb-3">رنگ‌های سفارشی</h4>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-sm font-semibold">رنگ‌های سفارشی</h4>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+                <input type="checkbox" checked={syncWithTheme} onChange={() => { setSyncWithTheme(!syncWithTheme); setVal("syncColorsWithTheme", !syncWithTheme); }} className="rounded" />
+                هماهنگ با تم
+              </label>
+            </div>
             <div className="rounded-xl border bg-card p-4 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <ColorPicker label="رنگ اصلی" value={getVal("customPrimary") || "#6366f1"} onChange={(v) => setVal("customPrimary", v)} />
-                <ColorPicker label="رنگ ثانویه" value={getVal("customAccent") || "#8b5cf6"} onChange={(v) => setVal("customAccent", v)} />
-                <ColorPicker label="پس‌زمینه" value={getVal("customBg") || "#f8fafc"} onChange={(v) => setVal("customBg", v)} />
-                <ColorPicker label="رنگ کارت‌ها" value={getVal("customCard") || "#ffffff"} onChange={(v) => setVal("customCard", v)} />
-                <ColorPicker label="رنگ متن" value={getVal("customForeground") || "#0f172a"} onChange={(v) => setVal("customForeground", v)} />
-                <ColorPicker label="رنگ حاشیه" value={getVal("customBorder") || "#e2e8f0"} onChange={(v) => setVal("customBorder", v)} />
+              {/* رنگ‌های اصلی */}
+              <div>
+                <p className="text-[11px] font-medium text-muted-foreground mb-2">رنگ‌های اصلی</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                  <ColorPicker label="رنگ اصلی" value={getVal("customPrimary") || "#6366f1"} onChange={(v) => setVal("customPrimary", v)} />
+                  <ColorPicker label="رنگ ثانویه" value={getVal("customAccent") || "#8b5cf6"} onChange={(v) => setVal("customAccent", v)} />
+                  <ColorPicker label="پس‌زمینه" value={getVal("customBg") || "#f8fafc"} onChange={(v) => setVal("customBg", v)} />
+                  <ColorPicker label="رنگ کارت‌ها" value={getVal("customCard") || "#ffffff"} onChange={(v) => setVal("customCard", v)} />
+                  <ColorPicker label="رنگ متن" value={getVal("customForeground") || "#0f172a"} onChange={(v) => setVal("customForeground", v)} />
+                  <ColorPicker label="رنگ حاشیه" value={getVal("customBorder") || "#e2e8f0"} onChange={(v) => setVal("customBorder", v)} />
+                </div>
+              </div>
+              {/* رنگ نوارها */}
+              <div className="border-t border-border/50 pt-4">
+                <p className="text-[11px] font-medium text-muted-foreground mb-2">رنگ نوارها و المان‌ها</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                  <ColorPicker label="رنگ تاپبار" value={getVal("customTopbar") || "#ffffff"} onChange={(v) => { setVal("customTopbar", v); document.documentElement.style.setProperty("--topbar-bg", v); }} />
+                  <ColorPicker label="رنگ ساب‌نوار" value={getVal("customSubnav") || "#f8fafc"} onChange={(v) => { setVal("customSubnav", v); document.documentElement.style.setProperty("--subnav-bg", v); }} />
+                  <ColorPicker label="رنگ سایدبار" value={getVal("customSidebar") || "#f8fafc"} onChange={(v) => { setVal("customSidebar", v); document.documentElement.style.setProperty("--sidebar-bg", v); }} />
+                  <ColorPicker label="رنگ برادکرامپ" value={getVal("customBreadcrumb") || "#f8fafc"} onChange={(v) => { setVal("customBreadcrumb", v); document.documentElement.style.setProperty("--breadcrumb-bg", v); }} />
+                  <ColorPicker label="رنگ فوتر" value={getVal("customFooter") || "#111827"} onChange={(v) => setVal("customFooter", v)} />
+                </div>
+              </div>
+              {/* شفافیت و افکت‌ها */}
+              <div className="border-t border-border/50 pt-4">
+                <p className="text-[11px] font-medium text-muted-foreground mb-2">شفافیت و افکت‌ها</p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-medium">شفافیت مودال</span>
+                      <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{getVal("modalOpacity") || "95"}%</span>
+                    </div>
+                    <input type="range" min="50" max="100" value={getVal("modalOpacity") || "95"} onChange={(e) => { setVal("modalOpacity", e.target.value); document.documentElement.style.setProperty("--modal-opacity", e.target.value + "%"); }} className="w-full h-2 rounded-full appearance-none bg-muted cursor-pointer accent-primary" />
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-medium">شفافیت کارت‌ها</span>
+                      <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{getVal("cardOpacity") || "100"}%</span>
+                    </div>
+                    <input type="range" min="50" max="100" value={getVal("cardOpacity") || "100"} onChange={(e) => { setVal("cardOpacity", e.target.value); document.documentElement.style.setProperty("--card-opacity", e.target.value + "%"); }} className="w-full h-2 rounded-full appearance-none bg-muted cursor-pointer accent-primary" />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium">افکت شیشه‌ای (Glass)</span>
+                    <button type="button" onClick={() => { const next = getVal("glassEffect") !== true; setVal("glassEffect", next); document.documentElement.style.setProperty("--glass-blur", next ? "12px" : "0px"); }} className={`relative h-6 w-11 rounded-full transition-colors duration-200 ${getVal("glassEffect") === true ? "bg-primary" : "bg-muted"}`}>
+                      <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${getVal("glassEffect") === true ? "translate-x-[22px]" : "translate-x-0.5"}`} />
+                    </button>
+                  </div>
+                </div>
               </div>
               <p className="text-[11px] text-muted-foreground">برای بازگشت به رنگ‌های تم اصلی، دکمه بازگشت به پیش‌فرض را بزنید.</p>
             </div>
@@ -294,7 +392,8 @@ function SettingsForm({ section }: { section: string }) {
           </button>
           <SaveButton onClick={handleSaveAll} loading={isSaving} />
         </div>
-      );
+        );
+      }
 
       // ── فونت ──
       case "font": return (

@@ -69,7 +69,7 @@ export function Breadcrumb() {
   });
 
   return (
-    <nav className="flex items-center gap-1 text-sm py-2 px-1 overflow-x-auto">
+    <nav className="flex items-center gap-1 text-sm py-2 px-1 overflow-x-auto" style={{ background: `var(--breadcrumb-bg, transparent)` }}>
       {/* خانه */}
       <Link
         to="/dashboard"

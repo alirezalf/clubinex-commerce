@@ -68,12 +68,12 @@ export function SubNav() {
   };
 
   return (
-    <div className="relative border-b bg-card/50 backdrop-blur-sm">
+    <div className="relative border-b bg-card/50 backdrop-blur-sm" style={{ background: `var(--subnav-bg, var(--background))` }}>
       {/* فلش راست (اسکرول به راست) */}
       {showRightArrow && (
         <button
           onClick={() => scroll("right")}
-          className="absolute left-0 top-0 bottom-0 z-10 w-8 bg-gradient-to-l from-card to-transparent flex items-center justify-start pl-1 hover:from-accent/50 transition-colors"
+          className="absolute left-0 top-0 bottom-0 z-10 w-8 bg-gradient-to-l from-transparent to-transparent flex items-center justify-start pl-1 hover:from-accent/50 transition-colors"
         >
           <span className="text-muted-foreground text-lg">‹</span>
         </button>
@@ -83,7 +83,7 @@ export function SubNav() {
       {showLeftArrow && (
         <button
           onClick={() => scroll("left")}
-          className="absolute right-0 top-0 bottom-0 z-10 w-8 bg-gradient-to-r from-card to-transparent flex items-center justify-end pr-1 hover:from-accent/50 transition-colors"
+          className="absolute right-0 top-0 bottom-0 z-10 w-8 bg-gradient-to-r from-transparent to-transparent flex items-center justify-end pr-1 hover:from-accent/50 transition-colors"
         >
           <span className="text-muted-foreground text-lg">›</span>
         </button>
