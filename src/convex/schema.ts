@@ -152,6 +152,18 @@ const schema = defineSchema(
       isActive: v.boolean(),
       productId: v.optional(v.id("products")),
       categoryId: v.optional(v.id("categories")),
+      targetUserIds: v.optional(v.array(v.id("users"))),
+      volumeDiscounts: v.optional(v.array(v.object({
+        minQuantity: v.number(),
+        discountPercent: v.number(),
+      }))),
+      discountType: v.optional(v.union(
+        v.literal("general"),
+        v.literal("welcome"),
+        v.literal("birthday"),
+        v.literal("loyalty"),
+        v.literal("volume"),
+      )),
       createdAt: v.number(),
       updatedAt: v.optional(v.number()),
     })

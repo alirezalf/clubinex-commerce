@@ -4,6 +4,8 @@ import { useParams } from "react-router";
 import { formatJalaliDate } from "@/lib/jalali";
 import { useEffect } from "react";
 import { useAppName } from "@/hooks/use-app-name";
+import { Download, Printer } from "lucide-react";
+import { toast } from "sonner";
 
 export default function InvoicePrintPage() {
   const { orderId } = useParams();
@@ -136,6 +138,16 @@ export default function InvoicePrintPage() {
         <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
           <p>این فاکتور توسط {appName} صادر شده است.</p>
           <p className="mt-1">تاریخ صدور: {formatJalaliDate(order.createdAt)} | شماره فاکتور: {order.orderNumber}</p>
+        </div>
+
+        {/* دکمه‌های عملیات (فقط در حالت عادی نمایش داده می‌شوند) */}
+        <div className="mt-6 flex justify-center gap-3 print:hidden no-print">
+          <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity">
+            <Printer className="h-4 w-4" /> چاپ فاکتور
+          </button>
+          <button onClick={() => { window.print(); toast.success("برای دانلود PDF از چاپگر گزینه ذخیره به عنوان PDF را انتخاب کنید."); }} className="flex items-center gap-2 px-5 py-2.5 bg-muted text-foreground rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity">
+            <Download className="h-4 w-4" /> دانلود PDF
+          </button>
         </div>
       </div>
     </div>

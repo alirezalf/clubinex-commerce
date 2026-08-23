@@ -347,3 +347,11 @@
     0 4px 12px oklch(0.0 0 0 / 0.2);
   border: 1px solid oklch(1 0 0 / 0.06);
 }
+
+/* Print styles — hide action buttons when printing */
+@media print {
+  .no-print,
+  .print\:hidden {
+    display: none !important;
+  }
+}

@@ -275,6 +275,11 @@ export function DynamicReportBuilder({ data: allData, tableName, onTableChange }
   const [settings, setSettings] = useState<ReportSettingsData>(DEFAULT_SETTINGS);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [presets, setPresets] = useState<{ name: string; table: string; columns: string[]; filters: Record<string, string> }[]>(() => {
+    try { return JSON.parse(localStorage.getItem("report_presets") || "[]"); } catch { return []; }
+  });
+  const [presetName, setPresetName] = useState("");
+  const [showPresets, setShowPresets] = useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
 
   // When table changes, reset columns to first 6
@@ -521,7 +526,43 @@ export function DynamicReportBuilder({ data: allData, tableName, onTableChange }
           <button onClick={() => window.print()} className="clay-button flex items-center gap-1.5 px-4 py-2 text-xs bg-muted text-foreground">
             <Printer className="h-3.5 w-3.5" /> چاپ
           </button>
-          <div className="mr-auto">
+          <div className="mr-auto flex items-center gap-2">
+            {/* ذخیره و بازیابی گزارش سفارشی */}
+            <div className="relative">
+              <button onClick={() => setShowPresets(!showPresets)} className="text-xs text-primary hover:underline">📋 گزارش‌های ذخیره‌شده ({presets.length})</button>
+              {showPresets && (
+                <div className="absolute top-full left-0 mt-1 w-64 bg-card border border-border rounded-xl shadow-xl z-50 p-2 space-y-1">
+                  <div className="flex gap-1">
+                    <input value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder="نام گزارش" className="clay-input flex-1 p-1.5 text-[11px] outline-none" />
+                    <button onClick={() => {
+                      if (!presetName.trim()) return;
+                      const newPreset = { name: presetName, table: tableName, columns: selectedColumns, filters };
+                      const updated = [...presets, newPreset];
+                      setPresets(updated);
+                      localStorage.setItem("report_presets", JSON.stringify(updated));
+                      setPresetName("");
+                      setShowPresets(false);
+                    }} className="text-[10px] bg-primary text-primary-foreground px-2 py-1 rounded-lg">ذخیره</button>
+                  </div>
+                  {presets.length === 0 && <p className="text-[10px] text-muted-foreground text-center py-2">گزارش ذخیره‌شده‌ای نیست.</p>}
+                  {presets.map((p, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-1.5 rounded-lg hover:bg-muted text-[11px]">
+                      <button onClick={() => {
+                        if (p.table !== tableName) onTableChange(p.table);
+                        setSelectedColumns(p.columns);
+                        setFilters(p.filters);
+                        setShowPresets(false);
+                      }} className="text-right font-medium truncate flex-1">{p.name}</button>
+                      <button onClick={() => {
+                        const updated = presets.filter((_, i) => i !== idx);
+                        setPresets(updated);
+                        localStorage.setItem("report_presets", JSON.stringify(updated));
+                      }} className="text-rose-500 text-[10px] mr-2">✕</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
             <ReportSettings settings={settings} onChange={setSettings} />
           </div>
         </div>

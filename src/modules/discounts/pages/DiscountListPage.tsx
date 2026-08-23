@@ -36,6 +36,9 @@ export default function DiscountListPage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [productSearch, setProductSearch] = useState("");
   const [categorySearch, setCategorySearch] = useState("");
+  const [discountType, setDiscountType] = useState<string>("general");
+  const [targetUserIds, setTargetUserIds] = useState<string[]>([]);
+  const [volumeTiers, setVolumeTiers] = useState<{ minQuantity: number; discountPercent: number }[]>([]);
 
   const generateCode = () => {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -49,6 +52,7 @@ export default function DiscountListPage() {
     setStartDate(""); setEndDate(""); setUsageLimit(0);
     setSelectedProductId(""); setSelectedCategoryId("");
     setProductSearch(""); setCategorySearch("");
+    setDiscountType("general"); setTargetUserIds([]); setVolumeTiers([]);
   };
 
   const handleCreate = async () => {
@@ -70,6 +74,9 @@ export default function DiscountListPage() {
         usageLimit: usageLimit || undefined,
         productId: (selectedProductId || undefined) as any,
         categoryId: (selectedCategoryId || undefined) as any,
+        discountType: discountType as any,
+        targetUserIds: targetUserIds.length > 0 ? targetUserIds as any : undefined,
+        volumeDiscounts: volumeTiers.length > 0 ? volumeTiers : undefined,
       });
       toast.success("تخفیف ایجاد شد.");
       setShowForm(false);
@@ -272,6 +279,38 @@ export default function DiscountListPage() {
             </div>
           </div>
 
+          {/* نوع تخفیف */}
+          <div className="flex items-center gap-4 text-xs">
+            <span className="text-muted-foreground">نوع تخفیف:</span>
+            {[
+              { value: "general", label: "عمومی" },
+              { value: "welcome", label: "🎉 خوش‌آمدگویی" },
+              { value: "birthday", label: "🎂 تولد" },
+              { value: "loyalty", label: "⭐ وفاداری" },
+              { value: "volume", label: "📦 حجمی" },
+            ].map((dt) => (
+              <button key={dt.value} onClick={() => setDiscountType(dt.value)} className={`px-3 py-1.5 rounded-lg transition-all ${discountType === dt.value ? "bg-primary text-primary-foreground font-semibold" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>{dt.label}</button>
+            ))}
+          </div>
+
+          {/* تخفیف حجمی */}
+          {discountType === "volume" && (
+            <div className="space-y-3">
+              <h4 className="text-xs font-semibold text-muted-foreground">سطوح تخفیف حجمی</h4>
+              {volumeTiers.map((tier, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">از</span>
+                  <input type="number" value={tier.minQuantity || ""} onChange={(e) => { const t = [...volumeTiers]; t[idx] = { ...t[idx], minQuantity: Number(e.target.value) }; setVolumeTiers(t); }} className="clay-input w-20 p-2 text-xs outline-none" placeholder="تعداد" />
+                  <span className="text-xs text-muted-foreground">عدد →</span>
+                  <input type="number" value={tier.discountPercent || ""} onChange={(e) => { const t = [...volumeTiers]; t[idx] = { ...t[idx], discountPercent: Number(e.target.value) }; setVolumeTiers(t); }} className="clay-input w-20 p-2 text-xs outline-none" placeholder="%" />
+                  <span className="text-xs text-muted-foreground">%</span>
+                  <button onClick={() => setVolumeTiers(volumeTiers.filter((_, i) => i !== idx))} className="text-rose-500 hover:text-rose-700 text-xs">✕</button>
+                </div>
+              ))}
+              <button onClick={() => setVolumeTiers([...volumeTiers, { minQuantity: 0, discountPercent: 0 }])} className="text-xs text-primary hover:underline">+ افزودن سطح</button>
+            </div>
+          )}
+
           <div className="flex gap-2 pt-2">
             <button onClick={handleCreate} className="clay-button px-5 py-2 text-sm font-semibold">ایجاد تخفیف</button>
             <button onClick={() => { setShowForm(false); resetForm(); }} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
@@ -316,7 +355,14 @@ export default function DiscountListPage() {
               ) : paginated.map((d: any) => (
                 <tr key={d._id} className="border-b hover:bg-muted/30 transition-colors">
                   <td className="p-3 font-mono text-xs font-medium">{d.code}</td>
-                  <td className="p-3 text-xs">{d.type === "percentage" ? "درصدی" : "مبلغ ثابت"}</td>
+                  <td className="p-3 text-xs">
+                    <div>{d.type === "percentage" ? "درصدی" : "مبلغ ثابت"}</div>
+                    {d.discountType && d.discountType !== "general" && (
+                      <div className="text-[9px] text-muted-foreground mt-0.5">
+                        {d.discountType === "welcome" ? "🎉 خوش‌آمد" : d.discountType === "birthday" ? "🎂 تولد" : d.discountType === "loyalty" ? "⭐ وفاداری" : "📦 حجمی"}
+                      </div>
+                    )}
+                  </td>
                   <td className="p-3 text-xs font-medium">{d.type === "percentage" ? `${d.value}%` : `${d.value?.toLocaleString("fa-IR")} تومان`}</td>
                   <td className="p-3 text-xs">
                     {d.productId ? <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-[10px]">📦 {getProductName(d.productId)}</span>
