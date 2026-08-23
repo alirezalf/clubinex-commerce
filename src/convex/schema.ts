@@ -121,6 +121,7 @@ const schema = defineSchema(
       address: v.string(),
       postalCode: v.string(),
       notes: v.optional(v.string()),
+      receiveSms: v.optional(v.boolean()),
       createdAt: v.number(),
       updatedAt: v.number(),
     })

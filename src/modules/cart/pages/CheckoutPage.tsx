@@ -33,6 +33,7 @@ export default function CheckoutPage() {
   const [discountAmount, setDiscountAmount] = useState(0);
   const [discountError, setDiscountError] = useState("");
   const [discountApplied, setDiscountApplied] = useState(false);
+  const [receiveSms, setReceiveSms] = useState(true);
   const validateDiscount = useMutation(api.giftCards.validate);
 
   if (!user) {
@@ -269,7 +270,17 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Notes */}
+            {/* Notes */}              <div className="clay-card p-6 space-y-3">
+              <h3 className="font-semibold text-sm flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">4</span>
+                اعلانات
+              </h3>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={receiveSms} onChange={(e) => setReceiveSms(e.target.checked)} className="accent-primary" />
+                <span className="text-xs text-muted-foreground">ارسال پیامک اطلاع‌رسانی وضعیت سفارش</span>
+              </label>
+            </div>
+
             <div className="clay-card p-6">
               <label className="text-xs text-muted-foreground mb-1.5 block">یادداشت سفارش (اختیاری)</label>
               <textarea

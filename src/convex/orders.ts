@@ -71,6 +71,7 @@ export const create = mutation({
     address: v.string(),
     postalCode: v.string(),
     notes: v.optional(v.string()),
+    receiveSms: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -106,6 +107,7 @@ export const create = mutation({
       address: args.address,
       postalCode: args.postalCode,
       notes: args.notes,
+      receiveSms: args.receiveSms,
       createdAt: now,
       updatedAt: now,
     });
