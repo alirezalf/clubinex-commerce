@@ -181,6 +181,55 @@ export const updateStatus = mutation({
   },
 });
 
+/** Process a refund for an order */
+export const processRefund = mutation({
+  args: {
+    orderId: v.id("orders"),
+    reason: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin") throw new Error("Unauthorized");
+
+    const order = await ctx.db.get(args.orderId);
+    if (!order) throw new Error("Order not found");
+    if (order.paymentStatus !== "paid") throw new Error("فقط سفارشات پرداخت شده قابل بازپرداخت هستند.");
+
+    const now = Date.now();
+    await ctx.db.patch(args.orderId, {
+      paymentStatus: "refunded",
+      status: "cancelled",
+      notes: args.reason ? `بازپرداخت: ${args.reason}` : "بازپرداخت توسط ادمین",
+      updatedAt: now,
+    });
+
+    // Restore stock
+    for (const item of order.items) {
+      const product = await ctx.db.get(item.productId);
+      if (product) {
+        await ctx.db.patch(item.productId, {
+          stock: product.stock + item.quantity,
+          updatedAt: now,
+        });
+      }
+    }
+
+    // Notify user
+    await ctx.db.insert("notifications", {
+      userId: order.userId,
+      title: "بازپرداخت سفارش",
+      message: `سفارش ${order.orderNumber} بازپرداخت شد. مبلغ: ${order.total.toLocaleString("fa-IR")} تومان`,
+      type: "payment",
+      isRead: false,
+      createdAt: now,
+    });
+
+    return { success: true };
+  },
+});
+
 export const getStats = query({
   args: {},
   handler: async (ctx) => {

@@ -3,10 +3,13 @@ import { api } from "@/convex/_generated/api";
 import { useParams } from "react-router";
 import { formatJalaliDate } from "@/lib/jalali";
 import { useEffect } from "react";
+import { useAppName } from "@/hooks/use-app-name";
 
 export default function InvoicePrintPage() {
   const { orderId } = useParams();
   const order = useQuery(api.orders.getById, orderId ? { orderId: orderId as any } : "skip");
+
+  const appName = useAppName();
 
   useEffect(() => {
     // Auto-trigger print dialog when page loads
@@ -46,7 +49,7 @@ export default function InvoicePrintPage() {
         <div className="flex items-center justify-between border-b-2 border-gray-200 pb-6 mb-6">
           <div>
             <h1 className="text-2xl font-extrabold text-gray-900">فاکتور فروش</h1>
-            <p className="text-sm text-gray-500 mt-1">Clubinex Commerce</p>
+            <p className="text-sm text-gray-500 mt-1">{appName}</p>
           </div>
           <div className="text-left">
             <p className="text-sm font-bold text-gray-700">{order.orderNumber}</p>
@@ -131,7 +134,7 @@ export default function InvoicePrintPage() {
 
         {/* Footer */}
         <div className="mt-8 pt-4 border-t border-gray-200 text-center text-xs text-gray-400">
-          <p>این فاکتور توسط Clubinex Commerce صادر شده است.</p>
+          <p>این فاکتور توسط {appName} صادر شده است.</p>
           <p className="mt-1">تاریخ صدور: {formatJalaliDate(order.createdAt)} | شماره فاکتور: {order.orderNumber}</p>
         </div>
       </div>

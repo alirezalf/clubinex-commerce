@@ -7,11 +7,7 @@ import { ShoppingCart, Trash2, ArrowLeft, ArrowRight, Check, CreditCard } from "
 import { useAuth } from "@/hooks/use-auth";
 import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
 
-const SHIPPING_OPTIONS = [
-  { value: "post", label: "پست پیشتاز", cost: 35000 },
-  { value: "courier", label: "پیک موتوری", cost: 50000 },
-  { value: "express", label: "ارسال سریع", cost: 75000 },
-];
+
 
 type Step = "cart" | "info" | "payment" | "result";
 
@@ -28,7 +24,7 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("online");
-  const [shippingMethod, setShippingMethod] = useState("post");
+  const [shippingMethod, setShippingMethod] = useState("");
   const [notes, setNotes] = useState("");
   const [orderResult, setOrderResult] = useState<{ orderId: string; orderNumber: string } | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -73,8 +69,10 @@ export default function CheckoutPage() {
     return sum + price * item.quantity;
   }, 0);
 
-  const shippingCost = SHIPPING_OPTIONS.find((s) => s.value === shippingMethod)?.cost || 0;
-  const freeShippingThreshold = 500000;
+  const shippingMethods = useQuery(api.shipping.listActive);
+  const shippingCost = shippingMethods?.find((s: any) => s._id === shippingMethod)?.cost || 0;
+  const freeShippingMin = shippingMethods?.find((s: any) => s._id === shippingMethod)?.freeShippingMinAmount || 500000;
+  const freeShippingThreshold = freeShippingMin;
   const actualShipping = subtotal >= freeShippingThreshold ? 0 : shippingCost;
   const tax = Math.round(subtotal * 0.09);
   const total = subtotal + tax + actualShipping - discountAmount;
@@ -212,19 +210,21 @@ export default function CheckoutPage() {
                 )}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {SHIPPING_OPTIONS.map((opt) => (
+                {(!shippingMethods || shippingMethods.length === 0) ? (
+                  <p className="text-xs text-muted-foreground col-span-3">روش ارسالی تعریف نشده است.</p>
+                ) : shippingMethods.map((opt: any) => (
                   <button
-                    key={opt.value}
-                    onClick={() => setShippingMethod(opt.value)}
+                    key={opt._id}
+                    onClick={() => setShippingMethod(opt._id)}
                     className={`p-4 rounded-xl border-2 text-center transition-all ${
-                      shippingMethod === opt.value
+                      shippingMethod === opt._id
                         ? "border-primary bg-primary/5"
                         : "border-border hover:border-primary/30"
                     }`}
                   >
-                    <p className="text-sm font-medium">{opt.label}</p>
+                    <p className="text-sm font-medium">{opt.nameFa || opt.name}</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {subtotal >= freeShippingThreshold ? (
+                      {subtotal >= (opt.freeShippingMinAmount || freeShippingThreshold) ? (
                         <span className="text-emerald-600 font-semibold">رایگان</span>
                       ) : (
                         `${opt.cost.toLocaleString("fa-IR")} تومان`

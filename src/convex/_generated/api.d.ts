@@ -24,6 +24,7 @@ import type * as messages from "../messages.js";
 import type * as newsletters from "../newsletters.js";
 import type * as notifications from "../notifications.js";
 import type * as orders from "../orders.js";
+import type * as payment from "../payment.js";
 import type * as products from "../products.js";
 import type * as rateLimit from "../rateLimit.js";
 import type * as reviews from "../reviews.js";
@@ -58,6 +59,7 @@ declare const fullApi: ApiFromModules<{
   newsletters: typeof newsletters;
   notifications: typeof notifications;
   orders: typeof orders;
+  payment: typeof payment;
   products: typeof products;
   rateLimit: typeof rateLimit;
   reviews: typeof reviews;
