@@ -7,6 +7,7 @@ import { Topbar } from "./Topbar";
 import { SubNav } from "./SubNav";
 import { Breadcrumb } from "./Breadcrumb";
 import { LockScreen } from "@/components/LockScreen";
+import { applySidebarTheme, getCurrentSidebarTheme } from "@/config/sidebar-themes";
 
 const CHECK_INTERVAL_MS = 30000;
 
@@ -28,7 +29,10 @@ export default function AdminLayout() {
   const cardOpacity = useQuery(api.settings.get, { key: "cardOpacity" });
   const glassEffect = useQuery(api.settings.get, { key: "glassEffect" });
 
+  // اعمال تم سایدبار و رنگ‌های ذخیره‌شده هنگام بارگذاری
   useEffect(() => {
+    applySidebarTheme(getCurrentSidebarTheme());
+
     const root = document.documentElement;
     if (customTopbar) root.style.setProperty("--topbar-bg", String(customTopbar));
     if (customSubnav) root.style.setProperty("--subnav-bg", String(customSubnav));

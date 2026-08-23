@@ -3,92 +3,11 @@ import { api } from "@/convex/_generated/api";
 import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
 import { formatJalaliDate } from "@/lib/jalali";
-
-function LoyaltyPointsSection() {
-  const balance = useQuery(api.loyaltyPoints.getBalance);
-  const history = useQuery(api.loyaltyPoints.getHistory);
-
-  return (
-    <div className="clay-card p-6 space-y-4">
-      <h2 className="font-bold text-sm">⭐ امتیازات وفاداری</h2>
-      <div className="clay-surface p-4 flex items-center justify-between">
-        <div>
-          <p className="text-xs text-muted-foreground">موجودی امتیاز</p>
-          <p className="text-2xl font-bold text-primary">{(balance ?? 0).toLocaleString("fa-IR")}</p>
-        </div>
-        <div className="text-left">
-          <p className="text-xs text-muted-foreground">ارزش تقریبی</p>
-          <p className="text-lg font-bold">{((balance ?? 0) * 10).toLocaleString("fa-IR")} تومان</p>
-        </div>
-      </div>
-      {history && history.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs text-muted-foreground font-medium">تاریخچه امتیازات</p>
-          {history.slice(0, 10).map((h: any) => (
-            <div key={h._id} className="flex items-center justify-between text-xs py-2 border-b border-border/50 last:border-0">
-              <div>
-                <p className="font-medium">{h.reason}</p>
-                <p className="text-muted-foreground text-[10px]">{new Date(h.createdAt).toLocaleDateString("fa-IR")}</p>
-              </div>
-              <span className={`font-bold ${h.points > 0 ? "text-emerald-600" : "text-rose-600"}`}>
-                {h.points > 0 ? "+" : ""}{h.points.toLocaleString("fa-IR")}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-      <p className="text-[10px] text-muted-foreground">💡 به ازای هر ۱۰,۰۰۰ تومان خرید، ۱ امتیاز دریافت کنید.</p>
-    </div>
-  );
-}
 import { ROLES_FA } from "@/config/constants";
-import { Shield, Smartphone, Package, ChevronLeft } from "lucide-react";
-import { Link } from "react-router";
+import { LoyaltyPointsSection } from "@/modules/users/components/LoyaltyPointsSection";
+import { OrderHistorySection } from "@/modules/users/components/OrderHistorySection";
 
-function OrderHistorySection() {
-  const orders = useQuery(api.orders.listByUser);
-  if (!orders || orders.length === 0) return null;
-
-  const statusMap: Record<string, { label: string; color: string }> = {
-    pending: { label: "در انتظار", color: "bg-amber-100 text-amber-700" },
-    paid: { label: "پرداخت شده", color: "bg-sky-100 text-sky-700" },
-    processing: { label: "در حال پردازش", color: "bg-violet-100 text-violet-700" },
-    shipped: { label: "ارسال شده", color: "bg-indigo-100 text-indigo-700" },
-    delivered: { label: "تحویل شده", color: "bg-emerald-100 text-emerald-700" },
-    cancelled: { label: "لغو شده", color: "bg-rose-100 text-rose-700" },
-  };
-
-  return (
-    <div className="clay-card p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="font-bold text-sm">📦 سابقه خرید ({orders.length} سفارش)</h2>
-        <Link to="/dashboard/orders" className="text-xs text-primary hover:underline flex items-center gap-1">
-          مشاهده همه <ChevronLeft className="h-3 w-3" />
-        </Link>
-      </div>
-      <div className="space-y-2">
-        {orders.slice(0, 5).map((order: any) => (
-          <div key={order._id} className="clay-surface p-3 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Package className="h-4 w-4 text-muted-foreground" />
-              <div>
-                <p className="text-sm font-medium font-mono">{order.orderNumber}</p>
-                <p className="text-[10px] text-muted-foreground">{formatJalaliDate(order.createdAt)}</p>
-              </div>
-            </div>
-            <div className="text-left">
-              <p className="text-sm font-bold">{order.total.toLocaleString("fa-IR")} تومان</p>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full ${statusMap[order.status]?.color || "bg-gray-100 text-gray-500"}`}>
-                {statusMap[order.status]?.label || order.status}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
+/** رنگ‌های آواتار */
 const AVATAR_COLORS = [
   "from-violet-500 to-purple-600",
   "from-blue-500 to-cyan-500",
@@ -114,7 +33,7 @@ export default function UserProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Sync form when user data loads
+  // همگام‌سازی فرم هنگام بارگذاری اطلاعات کاربر
   useEffect(() => {
     if (user) {
       setName(user.name || "");
@@ -131,9 +50,7 @@ export default function UserProfilePage() {
 
   const handleSave = async () => {
     try {
-      await updateProfile({
-        name, lastName, phone, nationalCode, address, postalCode, avatar, gender, birthDate,
-      });
+      await updateProfile({ name, lastName, phone, nationalCode, address, postalCode, avatar, gender, birthDate });
       toast.success("پروفایل با موفقیت ذخیره شد.");
       setIsEditing(false);
     } catch (e: any) {
@@ -146,10 +63,7 @@ export default function UserProfilePage() {
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) { toast.error("حجم تصویر حداکثر ۲ مگابایت باشد."); return; }
     const reader = new FileReader();
-    reader.onload = (ev) => {
-      setAvatar(ev.target?.result as string);
-      toast.success("تصویر پروفایل آپلود شد.");
-    };
+    reader.onload = (ev) => { setAvatar(ev.target?.result as string); toast.success("تصویر پروفایل آپلود شد."); };
     reader.readAsDataURL(file);
   };
 
@@ -171,75 +85,44 @@ export default function UserProfilePage() {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      {/* Profile Header Card */}
+      {/* هدر پروفایل */}
       <div className="clay-card overflow-hidden">
-        {/* Banner */}
         <div className={`h-32 bg-gradient-to-r ${AVATAR_COLORS[colorIndex]} relative`}>
           <div className="absolute inset-0 bg-black/10" />
         </div>
-
-        {/* Avatar + Info */}
         <div className="px-6 pb-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 -mt-12 relative z-10">
-            {/* Avatar */}
+            {/* آواتار */}
             <div className="relative group">
               {avatar ? (
-                <img
-                  src={avatar}
-                  alt={fullName}
-                  className="w-24 h-24 rounded-2xl object-cover border-4 border-card shadow-lg"
-                />
+                <img src={avatar} alt={fullName} className="w-24 h-24 rounded-2xl object-cover border-4 border-card shadow-lg" />
               ) : (
                 <div className={`w-24 h-24 rounded-2xl bg-gradient-to-br ${AVATAR_COLORS[colorIndex]} flex items-center justify-center text-3xl font-bold text-white border-4 border-card shadow-lg`}>
                   {initial}
                 </div>
               )}
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className="absolute inset-0 rounded-2xl bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
-                title="تغییر تصویر"
-              >
+              <button onClick={() => fileInputRef.current?.click()} className="absolute inset-0 rounded-2xl bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center" title="تغییر تصویر">
                 <span className="text-white text-xs font-medium">📷 تغییر</span>
               </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarUpload}
-                className="hidden"
-              />
+              <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
             </div>
-
-            {/* Name + Role */}
+            {/* اطلاعات */}
             <div className="flex-1 text-center sm:text-right pb-1">
               <h1 className="text-xl font-bold">{fullName}</h1>
               <p className="text-sm text-muted-foreground">{user.email}</p>
               <div className="flex items-center gap-2 mt-1 justify-center sm:justify-start">
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
-                  {roleLabel}
-                </span>
-                {user.isActive !== false && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">
-                    فعال
-                  </span>
-                )}
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{roleLabel}</span>
+                {user.isActive !== false && <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">فعال</span>}
               </div>
             </div>
-
-            {/* Edit button */}
-            <button
-              onClick={() => setIsEditing(!isEditing)}
-              className={`clay-button px-4 py-2 text-sm font-semibold transition-colors ${
-                isEditing ? "bg-muted text-foreground" : ""
-              }`}
-            >
+            <button onClick={() => setIsEditing(!isEditing)} className={`clay-button px-4 py-2 text-sm font-semibold transition-colors ${isEditing ? "bg-muted text-foreground" : ""}`}>
               {isEditing ? "انصراف" : "✏️ ویرایش پروفایل"}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Stats */}
+      {/* آمار */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: "تاریخ عضویت", value: user.createdAt ? formatJalaliDate(user.createdAt) : "—" },
@@ -254,85 +137,44 @@ export default function UserProfilePage() {
         ))}
       </div>
 
-      {/* Profile Form */}
+      {/* فرم اطلاعات شخصی */}
       <div className="clay-card p-6 space-y-6">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-sm">اطلاعات شخصی</h2>
-          {isEditing && (
-            <span className="text-[10px] text-primary bg-primary/10 px-2 py-0.5 rounded-full">در حال ویرایش</span>
-          )}
+          {isEditing && <span className="text-[10px] text-primary bg-primary/10 px-2 py-0.5 rounded-full">در حال ویرایش</span>}
         </div>
 
-        {/* Name Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="text-xs text-muted-foreground mb-1.5 block">نام</label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              disabled={!isEditing}
-              placeholder="نام"
-              className={`clay-input w-full p-3 text-sm outline-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`}
-            />
+            <input value={name} onChange={(e) => setName(e.target.value)} disabled={!isEditing} placeholder="نام" className={`clay-input w-full p-3 text-sm outline-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`} />
           </div>
           <div>
             <label className="text-xs text-muted-foreground mb-1.5 block">نام خانوادگی</label>
-            <input
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              disabled={!isEditing}
-              placeholder="نام خانوادگی"
-              className={`clay-input w-full p-3 text-sm outline-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`}
-            />
+            <input value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={!isEditing} placeholder="نام خانوادگی" className={`clay-input w-full p-3 text-sm outline-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`} />
           </div>
         </div>
 
-        {/* Contact Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="text-xs text-muted-foreground mb-1.5 block">📧 ایمیل</label>
-            <input
-              value={user.email || ""}
-              disabled
-              className="clay-input w-full p-3 text-sm outline-none opacity-60 cursor-not-allowed"
-              dir="ltr"
-            />
+            <input value={user.email || ""} disabled className="clay-input w-full p-3 text-sm outline-none opacity-60 cursor-not-allowed" dir="ltr" />
             <p className="text-[10px] text-muted-foreground mt-1">ایمیل قابل تغییر نیست</p>
           </div>
           <div>
             <label className="text-xs text-muted-foreground mb-1.5 block">📱 تلفن</label>
-            <input
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              disabled={!isEditing}
-              placeholder="۰۹۱۲۱۲۳۴۵۶۷"
-              className={`clay-input w-full p-3 text-sm outline-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`}
-              dir="ltr"
-            />
+            <input value={phone} onChange={(e) => setPhone(e.target.value)} disabled={!isEditing} placeholder="۰۹۱۲۱۲۳۴۵۶۷" className={`clay-input w-full p-3 text-sm outline-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`} dir="ltr" />
           </div>
         </div>
 
-        {/* Identity Row */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="text-xs text-muted-foreground mb-1.5 block">🔢 کد ملی</label>
-            <input
-              value={nationalCode}
-              onChange={(e) => setNationalCode(e.target.value)}
-              disabled={!isEditing}
-              placeholder="۱۲۳۴۵۶۷۸۹۰"
-              className={`clay-input w-full p-3 text-sm outline-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`}
-              dir="ltr"
-            />
+            <input value={nationalCode} onChange={(e) => setNationalCode(e.target.value)} disabled={!isEditing} placeholder="۱۲۳۴۵۶۷۸۹۰" className={`clay-input w-full p-3 text-sm outline-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`} dir="ltr" />
           </div>
           <div>
             <label className="text-xs text-muted-foreground mb-1.5 block"> جنسیت</label>
-            <select
-              value={gender}
-              onChange={(e) => setGender(e.target.value)}
-              disabled={!isEditing}
-              className={`clay-input w-full p-3 text-sm outline-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`}
-            >
+            <select value={gender} onChange={(e) => setGender(e.target.value)} disabled={!isEditing} className={`clay-input w-full p-3 text-sm outline-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`}>
               <option value="">انتخاب کنید</option>
               <option value="male">مرد</option>
               <option value="female">زن</option>
@@ -340,100 +182,60 @@ export default function UserProfilePage() {
           </div>
         </div>
 
-        {/* Birth Date */}
         <div>
           <label className="text-xs text-muted-foreground mb-1.5 block">🎂 تاریخ تولد</label>
-          <input
-            type="date"
-            value={birthDate}
-            onChange={(e) => setBirthDate(e.target.value)}
-            disabled={!isEditing}
-            className={`clay-input w-full p-3 text-sm outline-none max-w-xs ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`}
-          />
+          <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} disabled={!isEditing} className={`clay-input w-full p-3 text-sm outline-none max-w-xs ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`} />
         </div>
 
-        {/* Address */}
         <div>
           <label className="text-xs text-muted-foreground mb-1.5 block">📍 آدرس</label>
-          <textarea
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            disabled={!isEditing}
-            placeholder="آدرس کامل..."
-            rows={3}
-            className={`clay-input w-full p-3 text-sm outline-none resize-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`}
-          />
+          <textarea value={address} onChange={(e) => setAddress(e.target.value)} disabled={!isEditing} placeholder="آدرس کامل..." rows={3} className={`clay-input w-full p-3 text-sm outline-none resize-none ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`} />
         </div>
 
         <div>
           <label className="text-xs text-muted-foreground mb-1.5 block">📮 کد پستی</label>
-          <input
-            value={postalCode}
-            onChange={(e) => setPostalCode(e.target.value)}
-            disabled={!isEditing}
-            placeholder="۱۲۳۴۵۶۷۸۹۰"
-            className={`clay-input w-full p-3 text-sm outline-none max-w-xs ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`}
-            dir="ltr"
-          />
+          <input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} disabled={!isEditing} placeholder="۱۲۳۴۵۶۷۸۹۰" className={`clay-input w-full p-3 text-sm outline-none max-w-xs ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`} dir="ltr" />
         </div>
 
-        {/* Avatar URL */}
         {isEditing && (
           <div>
             <label className="text-xs text-muted-foreground mb-1.5 block">🖼 آدرس تصویر پروفایل (اختیاری)</label>
-            <input
-              value={avatar}
-              onChange={(e) => setAvatar(e.target.value)}
-              placeholder="https://example.com/avatar.jpg"
-              className="clay-input w-full p-3 text-sm outline-none"
-              dir="ltr"
-            />
-            <p className="text-[10px] text-muted-foreground mt-1">
-              یا از بالای صفحه روی تصویر پروفایل کلیک کنید
-            </p>
+            <input value={avatar} onChange={(e) => setAvatar(e.target.value)} placeholder="https://example.com/avatar.jpg" className="clay-input w-full p-3 text-sm outline-none" dir="ltr" />
+            <p className="text-[10px] text-muted-foreground mt-1">یا از بالای صفحه روی تصویر پروفایل کلیک کنید</p>
           </div>
         )}
 
-        {/* Save */}
         {isEditing && (
           <div className="flex gap-3 pt-3 border-t border-border/50">
-            <button onClick={handleSave} className="clay-button px-6 py-2.5 text-sm font-semibold">
-              💾 ذخیره تغییرات
-            </button>
-            <button onClick={() => { setIsEditing(false); if (user) { setName(user.name || ""); setLastName((user as any).lastName || ""); }} } className="clay-button px-4 py-2.5 text-sm bg-muted text-foreground">
-              انصراف
-            </button>
+            <button onClick={handleSave} className="clay-button px-6 py-2.5 text-sm font-semibold">💾 ذخیره تغییرات</button>
+            <button onClick={() => { setIsEditing(false); if (user) { setName(user.name || ""); setLastName((user as any).lastName || ""); } }} className="clay-button px-4 py-2.5 text-sm bg-muted text-foreground">انصراف</button>
           </div>
         )}
       </div>
 
-      {/* Security Section */}
+      {/* امنیت حساب */}
       <div className="clay-card p-6 space-y-4">
         <h2 className="font-bold text-sm">🔐 امنیت حساب</h2>
         <div className="clay-surface p-4">
           <p className="text-sm font-medium mb-2">تغییر رمز عبور</p>
           <p className="text-xs text-muted-foreground mb-3">رمز عبور خود را با استفاده از ایمیل تغییر دهید. یک لینک بازنشانی به ایمیل شما ارسال می‌شود.</p>
-          <a href="/auth" className="clay-button px-4 py-2 text-xs inline-flex items-center gap-2">
-            🔑 تغییر رمز عبور از طریق ایمیل
-          </a>
+          <a href="/auth" className="clay-button px-4 py-2 text-xs inline-flex items-center gap-2">🔑 تغییر رمز عبور از طریق ایمیل</a>
         </div>
       </div>
 
-      {/* Order History */}
+      {/* سابقه خرید */}
       <OrderHistorySection />
 
-      {/* Loyalty Points */}
+      {/* امتیازات وفاداری */}
       <LoyaltyPointsSection />
 
-      {/* Active Sessions */}
+      {/* نشست‌های فعال */}
       <div className="clay-card p-6 space-y-4">
         <h2 className="font-bold text-sm">📱 نشست‌های فعال</h2>
         <div className="clay-surface p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="clay-icon flex h-10 w-10 items-center justify-center bg-emerald-100 text-emerald-600">
-                🌐
-              </div>
+              <div className="clay-icon flex h-10 w-10 items-center justify-center bg-emerald-100 text-emerald-600">🌐</div>
               <div>
                 <p className="text-sm font-medium">مرورگر فعلی</p>
                 <p className="text-[11px] text-muted-foreground">اکنون فعال</p>

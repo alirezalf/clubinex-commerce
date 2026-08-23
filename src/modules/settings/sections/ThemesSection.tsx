@@ -2,56 +2,56 @@ import { useState } from "react";
 import { RotateCcw, Check } from "lucide-react";
 import { toast } from "sonner";
 import { THEME_PRESETS, applyTheme, getCurrentTheme } from "@/config/themes";
+import { SIDEBAR_THEMES, applySidebarTheme, SIDEBAR_THEME_PREVIEWS, getCurrentSidebarTheme } from "@/config/sidebar-themes";
 import { ThemePreviewCard } from "../components/ThemePreviewCard";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { useSettings } from "../hooks/use-settings";
 import { ColorPicker, SaveButton, SectionHeader } from "../components/SettingsUI";
 
-/** ۳ تم سایدبار */
-const SIDEBAR_THEMES = [
-  { id: "sidebar-light", label: "روشن", desc: "سایدبار سفید مینیمال", accent: "#4f46e5" },
-  { id: "sidebar-dark", label: "تاریک", desc: "سایدبار مشکی مدرن", accent: "#818cf8" },
-  { id: "sidebar-gradient", label: "گرادیانت", desc: "سایدبار رنگی بنفش", accent: "#a855f7" },
-];
-
-/** پیش‌نمایش تم سایدبار */
-const SIDEBAR_PREVIEWS: Record<string, { bg: string; text: string; search: string; active: string; border: string; group: string }> = {
-  "sidebar-light": { bg: "#ffffff", text: "#374151", search: "#f3f4f6", active: "#eef2ff", border: "#e5e7eb", group: "#9ca3af" },
-  "sidebar-dark": { bg: "#0f172a", text: "#cbd5e1", search: "rgba(255,255,255,0.07)", active: "rgba(99,102,241,0.2)", border: "rgba(255,255,255,0.06)", group: "#475569" },
-  "sidebar-gradient": { bg: "linear-gradient(160deg, #4f46e5, #7c3aed, #9333ea)", text: "rgba(255,255,255,0.9)", search: "rgba(255,255,255,0.12)", active: "rgba(255,255,255,0.18)", border: "rgba(255,255,255,0.1)", group: "rgba(255,255,255,0.35)" },
-};
-
 /** بخش تم و رنگ‌بندی */
 export default function ThemesSection() {
   const { getVal, setVal, handleSaveAll, isSaving } = useSettings("themes");
   const [activeTheme, setActiveTheme] = useState(getCurrentTheme());
-  const [sidebarTheme, setSidebarTheme] = useState(() => localStorage.getItem("clubinex-sidebar-theme") || "sidebar-light");
+  const [sidebarTheme, setSidebarTheme] = useState(getCurrentSidebarTheme);
   const [syncWithTheme, setSyncWithTheme] = useState(() => true);
 
+  /** تغییر تم اصلی سایت */
   const handleThemeChange = (themeId: string) => {
     applyTheme(themeId);
     setActiveTheme(themeId);
     toast.success("تم تغییر کرد.");
   };
 
+  /** تغییر تم سایدبار — تمام CSS variables را اعمال می‌کند */
   const handleSidebarTheme = (id: string) => {
     setSidebarTheme(id);
     localStorage.setItem("clubinex-sidebar-theme", id);
+    applySidebarTheme(id);
     toast.success("سبک سایدبار تغییر کرد.");
   };
 
+  /** بازگشت به تنظیمات پیش‌فرض */
   const handleResetDefaults = () => {
     if (!confirm("آیا از بازگشت به تنظیمات پیش‌فرض اطمینان دارید؟")) return;
     applyTheme("royal-indigo");
     setActiveTheme("royal-indigo");
     localStorage.removeItem("clubinex-sidebar-theme");
     setSidebarTheme("sidebar-light");
+    applySidebarTheme("sidebar-light");
+    // حذف رنگ‌های سفارشی
+    ["customPrimary", "customAccent", "customBg", "customCard", "customForeground", "customBorder",
+     "customTopbar", "customSubnav", "customSidebar", "customBreadcrumb", "customFooter"
+    ].forEach((k) => localStorage.removeItem("clubinex_" + k));
     toast.success("تنظیمات به حالت پیش‌فرض بازگشت.");
   };
 
   return (
     <div className="space-y-8">
-      <SectionHeader title="تم و رنگ‌بندی فروشگاه" description="ظاهر سایت را با پیش‌نمایش زنده انتخاب کنید." gradient="from-violet-50 to-purple-50 border-violet-200/50" />
+      <SectionHeader
+        title="تم و رنگ‌بندی فروشگاه"
+        description="ظاهر سایت را با پیش‌نمایش زنده انتخاب کنید."
+        gradient="from-violet-50 to-purple-50 border-violet-200/50"
+      />
 
       {/* ── گرید تم‌ها ── */}
       <div>
@@ -79,41 +79,106 @@ export default function ThemesSection() {
         </div>
       </div>
 
-      {/* ── ۳ تم سایدبار ── */}
+      {/* ── تم‌های سایدبار با پیش‌نمایش واقعی ── */}
       <div>
         <h4 className="text-sm font-semibold mb-3">سبک سایدبار</h4>
+        <p className="text-xs text-muted-foreground mb-3">هر تم تمام ویژگی‌های بصری سایدبار را تغییر می‌دهد: پس‌زمینه، متن، جستجو، آیتم‌ها و افکت‌ها.</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {SIDEBAR_THEMES.map((st) => {
             const isActive = sidebarTheme === st.id;
-            const p = SIDEBAR_PREVIEWS[st.id];
+            const p = SIDEBAR_THEME_PREVIEWS[st.id];
             return (
-              <button key={st.id} onClick={() => handleSidebarTheme(st.id)} className={`rounded-2xl border-2 overflow-hidden transition-all ${isActive ? "border-primary shadow-lg shadow-primary/10" : "border-border/50 hover:border-border hover:shadow-md"}`}>
-                <div className="h-32 p-1.5 flex" style={{ background: st.id === "sidebar-light" ? "#f1f5f9" : "#1a1a2e" }}>
+              <button
+                key={st.id}
+                onClick={() => handleSidebarTheme(st.id)}
+                className={`rounded-2xl border-2 overflow-hidden transition-all ${
+                  isActive
+                    ? "border-primary shadow-lg shadow-primary/10 scale-[1.02]"
+                    : "border-border/50 hover:border-border hover:shadow-md"
+                }`}
+              >
+                {/* ── پیش‌نمایش سایدبار مینیاتوری ── */}
+                <div
+                  className="h-36 p-2 flex"
+                  style={{ background: st.id === "sidebar-light" ? "#f1f5f9" : "#1a1a2e" }}
+                >
                   <div className="w-full rounded-xl overflow-hidden flex flex-col" style={{ background: p.bg }}>
-                    <div className="flex items-center gap-1.5 px-2.5 py-2 border-b" style={{ borderColor: p.border }}>
-                      <div className="w-5 h-5 rounded-md flex items-center justify-center text-[8px] font-bold" style={{ background: st.id === "sidebar-gradient" ? "rgba(255,255,255,0.2)" : st.id === "sidebar-dark" ? "linear-gradient(135deg, #6366f1, #8b5cf6)" : "#4f46e5", color: "#fff" }}>C</div>
+                    {/* لوگو */}
+                    <div
+                      className="flex items-center gap-1.5 px-2.5 py-2"
+                      style={{ borderBottom: `1px solid ${p.border}` }}
+                    >
+                      <div
+                        className="w-5 h-5 rounded-md flex items-center justify-center text-[8px] font-bold"
+                        style={{ background: st.vars["--sb-logo-bg"], color: st.vars["--sb-logo-text"] }}
+                      >
+                        C
+                      </div>
                       <div className="h-1.5 w-14 rounded-full" style={{ background: p.text, opacity: 0.7 }} />
                     </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-1.5 border-b" style={{ borderColor: p.border }}>
+
+                    {/* کاربر */}
+                    <div
+                      className="flex items-center gap-1.5 px-2.5 py-1.5"
+                      style={{ borderBottom: `1px solid ${p.border}` }}
+                    >
                       <div className="w-5 h-5 rounded-full" style={{ background: p.active, opacity: 0.6 }} />
-                      <div className="flex-1"><div className="h-1 w-10 rounded-full mb-0.5" style={{ background: p.text, opacity: 0.5 }} /><div className="h-0.5 w-8 rounded-full" style={{ background: p.group }} /></div>
+                      <div className="flex-1">
+                        <div className="h-1 w-10 rounded-full mb-0.5" style={{ background: p.text, opacity: 0.5 }} />
+                        <div className="h-0.5 w-8 rounded-full" style={{ background: p.group }} />
+                      </div>
                     </div>
-                    <div className="px-2 py-1.5"><div className="h-4 rounded-md" style={{ background: p.search }} /></div>
-                    <div className="flex-1 px-2 py-1 space-y-1">
+
+                    {/* جستجو */}
+                    <div className="px-2 py-1.5">
+                      <div
+                        className="h-4 rounded"
+                        style={{ background: p.search, borderRadius: st.vars["--sb-item-radius"] }}
+                      />
+                    </div>
+
+                    {/* آیتم‌ها */}
+                    <div className="flex-1 px-2 py-1 space-y-0.5">
                       <div className="h-1 w-10 rounded-full" style={{ background: p.group }} />
-                      {[1,2,3].map(i => (
-                        <div key={i} className="flex items-center gap-1 px-1.5 py-1 rounded-md" style={{ background: i === 1 ? p.active : "transparent" }}>
-                          <div className="w-2.5 h-2.5 rounded" style={{ background: i === 1 ? p.active : p.text, opacity: i === 1 ? 0.8 : 0.2 }} />
-                          <div className="h-1 rounded-full flex-1" style={{ background: i === 1 ? p.active : p.text, opacity: i === 1 ? 0.7 : 0.15 }} />
+                      {[1, 2, 3].map((i) => (
+                        <div
+                          key={i}
+                          className="flex items-center gap-1 px-1.5 py-1"
+                          style={{
+                            background: i === 1 ? p.active : "transparent",
+                            borderRadius: st.vars["--sb-item-radius"],
+                          }}
+                        >
+                          <div
+                            className="w-2.5 h-2.5"
+                            style={{
+                              background: i === 1 ? st.vars["--sb-active-text"] : p.text,
+                              opacity: i === 1 ? 0.8 : 0.2,
+                              borderRadius: Number(st.vars["--sb-item-radius"]) > 8 ? "4px" : "2px",
+                            }}
+                          />
+                          <div
+                            className="h-1 rounded-full flex-1"
+                            style={{ background: i === 1 ? st.vars["--sb-active-text"] : p.text, opacity: i === 1 ? 0.7 : 0.15 }}
+                          />
                         </div>
                       ))}
                     </div>
                   </div>
                 </div>
-                <div className="p-3 text-center" style={{ background: "var(--card)" }}>
-                  <p className="text-xs font-bold" style={{ color: st.accent }}>{st.label}</p>
+
+                {/* برچسب */}
+                <div className="p-3 text-center bg-card">
+                  <p className="text-xs font-bold" style={{ color: st.accent }}>
+                    {st.label}
+                  </p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">{st.desc}</p>
-                  {isActive && <Check className="h-4 w-4 mx-auto mt-1.5" style={{ color: st.accent }} />}
+                  {isActive && (
+                    <div className="flex items-center justify-center gap-1 mt-1.5">
+                      <Check className="h-3.5 w-3.5" style={{ color: st.accent }} />
+                      <span className="text-[10px] font-medium" style={{ color: st.accent }}>فعال</span>
+                    </div>
+                  )}
                 </div>
               </button>
             );
@@ -126,7 +191,15 @@ export default function ThemesSection() {
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-semibold">رنگ‌های سفارشی</h4>
           <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
-            <input type="checkbox" checked={syncWithTheme} onChange={() => { setSyncWithTheme(!syncWithTheme); setVal("syncColorsWithTheme", !syncWithTheme); }} className="rounded" />
+            <input
+              type="checkbox"
+              checked={syncWithTheme}
+              onChange={() => {
+                setSyncWithTheme(!syncWithTheme);
+                setVal("syncColorsWithTheme", !syncWithTheme);
+              }}
+              className="rounded"
+            />
             هماهنگ با تم
           </label>
         </div>
@@ -145,10 +218,26 @@ export default function ThemesSection() {
           <div className="border-t border-border/50 pt-4">
             <p className="text-[11px] font-medium text-muted-foreground mb-2">رنگ نوارها و المان‌ها</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              <ColorPicker label="رنگ تاپبار" value={getVal("customTopbar") || "#ffffff"} onChange={(v) => { setVal("customTopbar", v); document.documentElement.style.setProperty("--topbar-bg", v); }} />
-              <ColorPicker label="رنگ ساب‌نوار" value={getVal("customSubnav") || "#f8fafc"} onChange={(v) => { setVal("customSubnav", v); document.documentElement.style.setProperty("--subnav-bg", v); }} />
-              <ColorPicker label="رنگ سایدبار" value={getVal("customSidebar") || "#f8fafc"} onChange={(v) => { setVal("customSidebar", v); document.documentElement.style.setProperty("--sidebar-bg", v); }} />
-              <ColorPicker label="رنگ برادکرامپ" value={getVal("customBreadcrumb") || "#f8fafc"} onChange={(v) => { setVal("customBreadcrumb", v); document.documentElement.style.setProperty("--breadcrumb-bg", v); }} />
+              <ColorPicker
+                label="رنگ تاپبار"
+                value={getVal("customTopbar") || "#ffffff"}
+                onChange={(v) => { setVal("customTopbar", v); document.documentElement.style.setProperty("--topbar-bg", v); }}
+              />
+              <ColorPicker
+                label="رنگ ساب‌نوار"
+                value={getVal("customSubnav") || "#f8fafc"}
+                onChange={(v) => { setVal("customSubnav", v); document.documentElement.style.setProperty("--subnav-bg", v); }}
+              />
+              <ColorPicker
+                label="رنگ سایدبار"
+                value={getVal("customSidebar") || "#f8fafc"}
+                onChange={(v) => { setVal("customSidebar", v); document.documentElement.style.setProperty("--sidebar-bg", v); }}
+              />
+              <ColorPicker
+                label="رنگ برادکرامپ"
+                value={getVal("customBreadcrumb") || "#f8fafc"}
+                onChange={(v) => { setVal("customBreadcrumb", v); document.documentElement.style.setProperty("--breadcrumb-bg", v); }}
+              />
               <ColorPicker label="رنگ فوتر" value={getVal("customFooter") || "#111827"} onChange={(v) => setVal("customFooter", v)} />
             </div>
           </div>
@@ -160,18 +249,31 @@ export default function ThemesSection() {
                   <span className="text-xs font-medium">شفافیت مودال</span>
                   <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{getVal("modalOpacity") || "95"}%</span>
                 </div>
-                <input type="range" min="50" max="100" value={getVal("modalOpacity") || "95"} onChange={(e) => { setVal("modalOpacity", e.target.value); document.documentElement.style.setProperty("--modal-opacity", e.target.value + "%"); }} className="w-full h-2 rounded-full appearance-none bg-muted cursor-pointer accent-primary" />
+                <input
+                  type="range" min="50" max="100"
+                  value={getVal("modalOpacity") || "95"}
+                  onChange={(e) => { setVal("modalOpacity", e.target.value); document.documentElement.style.setProperty("--modal-opacity", e.target.value + "%"); }}
+                  className="w-full h-2 rounded-full appearance-none bg-muted cursor-pointer accent-primary"
+                />
               </div>
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-xs font-medium">شفافیت کارت‌ها</span>
                   <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{getVal("cardOpacity") || "100"}%</span>
                 </div>
-                <input type="range" min="50" max="100" value={getVal("cardOpacity") || "100"} onChange={(e) => { setVal("cardOpacity", e.target.value); document.documentElement.style.setProperty("--card-opacity", e.target.value + "%"); }} className="w-full h-2 rounded-full appearance-none bg-muted cursor-pointer accent-primary" />
+                <input
+                  type="range" min="50" max="100"
+                  value={getVal("cardOpacity") || "100"}
+                  onChange={(e) => { setVal("cardOpacity", e.target.value); document.documentElement.style.setProperty("--card-opacity", e.target.value + "%"); }}
+                  className="w-full h-2 rounded-full appearance-none bg-muted cursor-pointer accent-primary"
+                />
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium">افکت شیشه‌ای (Glass)</span>
-                <ToggleSwitch checked={getVal("glassEffect") === true} onChange={(v) => { setVal("glassEffect", v); document.documentElement.style.setProperty("--glass-blur", v ? "12px" : "0px"); }} />
+                <ToggleSwitch
+                  checked={getVal("glassEffect") === true}
+                  onChange={(v) => { setVal("glassEffect", v); document.documentElement.style.setProperty("--glass-blur", v ? "12px" : "0px"); }}
+                />
               </div>
             </div>
           </div>
@@ -180,7 +282,10 @@ export default function ThemesSection() {
       </div>
 
       {/* ── دکمه بازگشت ── */}
-      <button onClick={handleResetDefaults} className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-all">
+      <button
+        onClick={handleResetDefaults}
+        className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-all"
+      >
         <RotateCcw className="h-4 w-4" /> بازگشت به تنظیمات پیش‌فرض
       </button>
       <SaveButton onClick={handleSaveAll} loading={isSaving} />

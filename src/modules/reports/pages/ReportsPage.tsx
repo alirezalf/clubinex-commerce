@@ -3,137 +3,33 @@ import { api } from "@/convex/_generated/api";
 
 import {
   BarChart3, TrendingUp, Package, Users, ShoppingCart, DollarSign, Download, FileText,
-  Eye, Calendar, Filter, ChevronDown, ChevronLeft, ChevronRight, Zap,
+  Eye, Calendar, Zap,
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "@/config/constants";
 import { formatJalaliDate } from "@/lib/jalali";
 import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
 import { DynamicReportBuilder, TABLES } from "@/modules/reports/ui/DynamicReportBuilder";
+import { MetricCard } from "@/modules/reports/ui/MetricCard";
+import { Pagination } from "@/modules/reports/ui/Pagination";
+import { InvoicePreview } from "@/modules/reports/ui/InvoicePreview";
+import { exportToCSV, exportToExcel } from "@/modules/reports/utils/export";
 
 const PAGE_SIZE = 15;
 
-function MetricCard({ icon: Icon, title, value, color, trend }: { icon: any; title: string; value: string | number; color: string; trend?: string }) {
-  return (
-    <div className="clay-card p-5 hover:shadow-md transition-shadow">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-xs text-muted-foreground">{title}</p>
-          <p className="text-xl font-bold tracking-tight mt-1">{value}</p>
-          {trend && <p className="text-[10px] text-emerald-600 mt-0.5">{trend}</p>}
-        </div>
-        <div className={`clay-icon flex h-10 w-10 items-center justify-center ${color} rounded-xl`}>
-          <Icon className="h-5 w-5" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Pagination({ page, total, pageSize, onPage }: { page: number; total: number; pageSize: number; onPage: (p: number) => void }) {
-  const totalPages = Math.ceil(total / pageSize);
-  if (totalPages <= 1) return null;
-  return (
-    <div className="flex items-center justify-between text-xs text-muted-foreground py-2">
-      <span>صفحه {page} از {totalPages} — مجموع {total} رکورد</span>
-      <div className="flex items-center gap-1">
-        <button onClick={() => onPage(Math.max(1, page - 1))} disabled={page <= 1} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">
-          <ChevronRight className="h-4 w-4" />
-        </button>
-        {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-          const start = Math.max(1, Math.min(page - 2, totalPages - 4));
-          const p = start + i;
-          if (p > totalPages) return null;
-          return (
-            <button key={p} onClick={() => onPage(p)} className={`w-7 h-7 rounded-lg text-xs font-medium transition-all ${p === page ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>{p}</button>
-          );
-        })}
-        <button onClick={() => onPage(Math.min(totalPages, page + 1))} disabled={page >= totalPages} className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed">
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function exportToCSV(data: Record<string, any>[], filename: string) {
-  if (data.length === 0) return;
-  const headers = Object.keys(data[0]);
-  const csv = [headers.join(","), ...data.map((row) => headers.map((h) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `${filename}.csv`;
-  link.click();
-}
-
-function exportToExcel(data: Record<string, any>[], filename: string) {
-  if (data.length === 0) return;
-  const headers = Object.keys(data[0]);
-  const xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n  <Worksheet ss:Name="${filename}">\n    <Table>\n      <Row>${headers.map((h) => `<Cell><Data ss:Type="String">${h}</Data></Cell>`).join("")}</Row>\n      ${data.map((row) => `<Row>${headers.map((h) => `<Cell><Data ss:Type="String">${String(row[h] ?? "")}</Data></Cell>`).join("")}</Row>`).join("\n      ")}\n    </Table>\n  </Worksheet>\n</Workbook>`;
-  const blob = new Blob([xml], { type: "application/vnd.ms-excel" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `${filename}.xls`;
-  link.click();
-}
-
-function InvoicePreview({ order }: { order: any }) {
-  return (
-    <div className="bg-white p-8 rounded-2xl shadow-lg max-w-2xl mx-auto text-sm" dir="rtl">
-      <div className="flex items-center justify-between border-b pb-4 mb-6">
-        <div>
-          <h2 className="text-lg font-bold">پیش‌فاکتور فروش</h2>
-          <p className="text-muted-foreground text-xs">شماره: {order.orderNumber}</p>
-        </div>
-        <div className="text-left">
-          <p className="text-xs text-muted-foreground">تاریخ صدور</p>
-          <p className="text-sm font-medium">{formatJalaliDate(order.createdAt)}</p>
-        </div>
-      </div>
-      <table className="w-full mb-6">
-        <thead>
-          <tr className="border-b text-xs text-muted-foreground">
-            <th className="py-2 text-right">#</th>
-            <th className="py-2 text-right">محصول</th>
-            <th className="py-2 text-center">تعداد</th>
-            <th className="py-2 text-center">قیمت واحد</th>
-            <th className="py-2 text-left">جمع</th>
-          </tr>
-        </thead>
-        <tbody>
-          {(order.items || []).map((item: any, i: number) => (
-            <tr key={i} className="border-b">
-              <td className="py-2">{i + 1}</td>
-              <td className="py-2 font-medium">{item.name}</td>
-              <td className="py-2 text-center">{item.quantity}</td>
-              <td className="py-2 text-center">{item.price?.toLocaleString("fa-IR")}</td>
-              <td className="py-2 text-left font-bold">{(item.total || item.price * item.quantity)?.toLocaleString("fa-IR")}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="flex justify-between">
-        <div className="text-xs text-muted-foreground space-y-1">
-          <p>آدرس ارسال: {order.address}</p>
-          {order.postalCode && <p>کد پستی: {order.postalCode}</p>}
-          {order.notes && <p>یادداشت: {order.notes}</p>}
-        </div>
-        <div className="text-left space-y-1">
-          <div className="flex justify-between gap-8 text-xs"><span>جمع کل:</span><span>{order.subtotal?.toLocaleString("fa-IR")} ریال</span></div>
-          <div className="flex justify-between gap-8 text-xs"><span>هزینه ارسال:</span><span>{order.shippingCost?.toLocaleString("fa-IR") || "رایگان"}</span></div>
-          {order.discount > 0 && <div className="flex justify-between gap-8 text-xs text-rose-600"><span>تخفیف:</span><span>-{order.discount.toLocaleString("fa-IR")} ریال</span></div>}
-          <div className="flex justify-between gap-8 text-sm font-bold border-t pt-1 mt-1"><span>مبلغ قابل پرداخت:</span><span>{order.total.toLocaleString("fa-IR")} ریال</span></div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 type ReportTab = "overview" | "orders" | "products" | "users" | "views" | "invoices" | "dynamic";
 
+const TABS: { id: ReportTab; label: string; icon: any }[] = [
+  { id: "overview", label: "نمای کلی", icon: BarChart3 },
+  { id: "orders", label: "گزارش سفارشات", icon: ShoppingCart },
+  { id: "products", label: "گزارش محصولات", icon: Package },
+  { id: "users", label: "گزارش کاربران", icon: Users },
+  { id: "views", label: "بازدید محصولات", icon: Eye },
+  { id: "invoices", label: "فاکتورها", icon: FileText },
+  { id: "dynamic", label: "گزارش پیشرفته", icon: Zap },
+];
+
 export default function ReportsPage() {
-  // ── All data fetched from Convex ──
   const productStats = useQuery(api.products.getStats);
   const orderStats = useQuery(api.orders.getStats);
   const userCount = useQuery(api.users.getUserCount);
@@ -150,44 +46,31 @@ export default function ReportsPage() {
   const [exportType, setExportType] = useState<"csv" | "excel">("excel");
   const [dynamicTable, setDynamicTable] = useState("products");
 
-  // ── Date range filters for each tab ──
+  // فیلتر تاریخ
   const [ordersDateFrom, setOrdersDateFrom] = useState("");
   const [ordersDateTo, setOrdersDateTo] = useState("");
   const [productsDateFrom, setProductsDateFrom] = useState("");
   const [productsDateTo, setProductsDateTo] = useState("");
 
-  // ── Pagination state per tab ──
+  // صفحه‌بندی
   const [ordersPage, setOrdersPage] = useState(1);
   const [productsPage, setProductsPage] = useState(1);
 
-  // ── Filtered data with date range ──
+  // داده‌های فیلتر شده
   const filteredOrders = useMemo(() => {
     let result = orders ?? [];
-    if (ordersDateFrom) {
-      const fromTs = new Date(ordersDateFrom).getTime();
-      result = result.filter((o: any) => o.createdAt >= fromTs);
-    }
-    if (ordersDateTo) {
-      const toTs = new Date(ordersDateTo).getTime() + 86400000;
-      result = result.filter((o: any) => o.createdAt <= toTs);
-    }
+    if (ordersDateFrom) result = result.filter((o: any) => o.createdAt >= new Date(ordersDateFrom).getTime());
+    if (ordersDateTo) result = result.filter((o: any) => o.createdAt <= new Date(ordersDateTo).getTime() + 86400000);
     return result;
   }, [orders, ordersDateFrom, ordersDateTo]);
 
   const filteredProducts = useMemo(() => {
     let result = products ?? [];
-    if (productsDateFrom) {
-      const fromTs = new Date(productsDateFrom).getTime();
-      result = result.filter((p: any) => p.createdAt >= fromTs);
-    }
-    if (productsDateTo) {
-      const toTs = new Date(productsDateTo).getTime() + 86400000;
-      result = result.filter((p: any) => p.createdAt <= toTs);
-    }
+    if (productsDateFrom) result = result.filter((p: any) => p.createdAt >= new Date(productsDateFrom).getTime());
+    if (productsDateTo) result = result.filter((p: any) => p.createdAt <= new Date(productsDateTo).getTime() + 86400000);
     return result;
-  }, [products, productsDateFrom, productsDateTo]);
+    }, [products, productsDateFrom, productsDateTo]);
 
-  // ── Paginated data ──
   const paginatedOrders = useMemo(() => {
     const start = (ordersPage - 1) * PAGE_SIZE;
     return filteredOrders.slice(start, start + PAGE_SIZE);
@@ -200,6 +83,7 @@ export default function ReportsPage() {
 
   const topProducts = products?.sort((a: any, b: any) => b.views - a.views).slice(0, 5) ?? [];
 
+  // خروجی گزارش
   const handleExport = (tab: ReportTab) => {
     let data: Record<string, any>[] = [];
     let filename = "";
@@ -246,17 +130,7 @@ export default function ReportsPage() {
     else exportToExcel(data, filename);
   };
 
-  const tabs: { id: ReportTab; label: string; icon: any }[] = [
-    { id: "overview", label: "نمای کلی", icon: BarChart3 },
-    { id: "orders", label: "گزارش سفارشات", icon: ShoppingCart },
-    { id: "products", label: "گزارش محصولات", icon: Package },
-    { id: "users", label: "گزارش کاربران", icon: Users },
-    { id: "views", label: "بازدید محصولات", icon: Eye },
-    { id: "invoices", label: "فاکتورها", icon: FileText },
-    { id: "dynamic", label: "گزارش پیشرفته", icon: Zap },
-  ];
-
-  // ── Dynamic data for advanced report builder ──
+  // داده گزارش پیشرفته
   const dynamicData = useMemo(() => {
     switch (dynamicTable) {
       case "products": return (products ?? []).map((p: any) => ({
@@ -275,8 +149,7 @@ export default function ReportsPage() {
       }));
       case "discounts": return (discounts ?? []).map((d: any) => ({
         _id: d._id, code: d.code, type: d.type, value: d.value,
-        usedCount: d.usedCount ?? 0, isActive: d.isActive,
-        startDate: d.startDate, endDate: d.endDate,
+        usedCount: d.usedCount ?? 0, isActive: d.isActive, startDate: d.startDate, endDate: d.endDate,
       }));
       case "brands": return (brands ?? []).map((b: any) => ({
         _id: b._id, name: b.name, slug: b.slug, isActive: b.isActive, createdAt: b.createdAt,
@@ -298,9 +171,9 @@ export default function ReportsPage() {
         <p className="text-sm text-muted-foreground mt-0.5">آمار، تحلیل و گزارش‌گیری فروشگاه Clubinex</p>
       </div>
 
-      {/* Tabs */}
+      {/* تب‌ها */}
       <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-xl flex-wrap">
-        {tabs.map((tab) => (
+        {TABS.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
@@ -314,7 +187,7 @@ export default function ReportsPage() {
         ))}
       </div>
 
-      {/* ── Overview ── */}
+      {/* ── نمای کلی ── */}
       {activeTab === "overview" && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -323,14 +196,16 @@ export default function ReportsPage() {
             <MetricCard icon={DollarSign} title="درآمد خالص" value={`${(orderStats?.totalRevenue ?? 0).toLocaleString("fa-IR")} ت`} color="bg-emerald-500/10 text-emerald-600" />
             <MetricCard icon={Users} title="تعداد کاربران" value={userCount ?? 0} color="bg-sky-500/10 text-sky-600" />
           </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* پربازدیدترین محصولات */}
             <div className="clay-card p-5">
               <h3 className="font-semibold text-sm mb-4 flex items-center gap-2"><TrendingUp className="h-4 w-4 text-primary" /> پربازدیدترین محصولات</h3>
               {topProducts.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-6">هنوز داده‌ای برای نمایش وجود ندارد.</p>
               ) : (
                 <div className="space-y-3">
-                  {topProducts.map((p: any, i: number) => {
+                  {topProducts.map((p: any) => {
                     const maxViews = Math.max(...topProducts.map((tp: any) => tp.views), 1);
                     const widthPercent = (p.views / maxViews) * 100;
                     return (
@@ -340,10 +215,7 @@ export default function ReportsPage() {
                           <span className="text-[11px] text-muted-foreground">{p.views} بازدید</span>
                         </div>
                         <div className="h-3 bg-muted rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-1000"
-                            style={{ width: `${widthPercent}%`, background: `linear-gradient(90deg, var(--primary), hsl(var(--primary) / 0.6))` }}
-                          />
+                          <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${widthPercent}%`, background: "linear-gradient(90deg, var(--primary), hsl(var(--primary) / 0.6))" }} />
                         </div>
                       </div>
                     );
@@ -351,6 +223,8 @@ export default function ReportsPage() {
                 </div>
               )}
             </div>
+
+            {/* وضعیت سفارشات */}
             <div className="clay-card p-5">
               <h3 className="font-semibold text-sm mb-4 flex items-center gap-2"><BarChart3 className="h-4 w-4 text-primary" /> وضعیت سفارشات</h3>
               <div className="space-y-3">
@@ -368,10 +242,7 @@ export default function ReportsPage() {
                         <span className="text-xs font-medium">{item.count} سفارش</span>
                       </div>
                       <div className="h-2.5 bg-muted rounded-full overflow-hidden">
-                        <div
-                          className={`h-full ${item.color} rounded-full transition-all duration-1000`}
-                          style={{ width: `${Math.max(widthPercent, 2)}%` }}
-                        />
+                        <div className={`h-full ${item.color} rounded-full transition-all duration-1000`} style={{ width: `${Math.max(widthPercent, 2)}%` }} />
                       </div>
                     </div>
                   );
@@ -379,6 +250,8 @@ export default function ReportsPage() {
               </div>
             </div>
           </div>
+
+          {/* هشدار موجودی کم */}
           {productStats && productStats.lowStock > 0 && (
             <div className="clay-card p-5 border border-amber-300/50">
               <h3 className="font-semibold text-amber-700 dark:text-amber-400 mb-1">⚠️ هشدار موجودی کم</h3>
@@ -388,7 +261,7 @@ export default function ReportsPage() {
         </>
       )}
 
-      {/* ── Orders Report with Date Filter & Pagination ── */}
+      {/* ── گزارش سفارشات ── */}
       {activeTab === "orders" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
@@ -453,7 +326,7 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* ── Products Report with Date Filter & Pagination ── */}
+      {/* ── گزارش محصولات ── */}
       {activeTab === "products" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
@@ -514,7 +387,7 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* ── Users Report ── */}
+      {/* ── گزارش کاربران ── */}
       {activeTab === "users" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
@@ -564,7 +437,7 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* ── Product Views Report ── */}
+      {/* ── بازدید محصولات ── */}
       {activeTab === "views" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
@@ -576,12 +449,8 @@ export default function ReportsPage() {
               </select>
               <button onClick={() => {
                 const data = (products ?? []).sort((a: any, b: any) => b.views - a.views).map((p: any) => ({
-                  "نام": p.name,
-                  "بازدید": p.views,
-                  "امتیاز": p.rating ?? 0,
-                  "تعداد نظرات": p.reviewCount ?? 0,
-                  "قیمت": p.price,
-                  "موجودی": p.stock,
+                  "نام": p.name, "بازدید": p.views, "امتیاز": p.rating ?? 0,
+                  "تعداد نظرات": p.reviewCount ?? 0, "قیمت": p.price, "موجودی": p.stock,
                   "وضعیت": p.isActive ? "فعال" : "غیرفعال",
                 }));
                 if (exportType === "csv") exportToCSV(data, "گزارش-بازدید-محصولات");
@@ -591,7 +460,6 @@ export default function ReportsPage() {
               </button>
             </div>
           </div>
-          {/* Top viewed bar chart */}
           <div className="clay-card p-5">
             <h4 className="font-semibold text-xs mb-3">۱۰ محصول پربازدید</h4>
             {products && products.length > 0 ? (
@@ -616,7 +484,6 @@ export default function ReportsPage() {
               <p className="text-sm text-muted-foreground text-center py-6">داده‌ای وجود ندارد.</p>
             )}
           </div>
-          {/* Full table */}
           <div className="clay-card overflow-hidden">
             <table className="w-full text-sm">
               <thead>
@@ -648,7 +515,7 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* ── Invoices ── */}
+      {/* ── فاکتورها ── */}
       {activeTab === "invoices" && (
         <div className="space-y-4">
           <h3 className="font-semibold text-sm">فاکتورها و پیش‌فاکتورها</h3>
@@ -674,16 +541,12 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* ── Dynamic Advanced Report ── */}
+      {/* ── گزارش پیشرفته ── */}
       {activeTab === "dynamic" && (
-        <DynamicReportBuilder
-          data={dynamicData}
-          tableName={dynamicTable}
-          onTableChange={(id) => { setDynamicTable(id); }}
-        />
+        <DynamicReportBuilder data={dynamicData} tableName={dynamicTable} onTableChange={(id) => setDynamicTable(id)} />
       )}
 
-      {/* ── Invoice Modal ── */}
+      {/* ── مودال فاکتور ── */}
       {invoiceOrder && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setInvoiceOrder(null)}>
           <div className="bg-background rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-4" onClick={(e) => e.stopPropagation()}>
