@@ -13,6 +13,9 @@ import { SectionHeader } from "../components/SettingsUI";
 const CATEGORIES = [
   { id: "app", label: "برنامه" },
   { id: "nav", label: "ناوبری" },
+  { id: "topbar", label: "تاپ‌بار" },
+  { id: "toolbar", label: "تول‌بار" },
+  { id: "sidebar", label: "سایدبار" },
   { id: "product", label: "محصولات" },
   { id: "cart", label: "سبد خرید" },
   { id: "order", label: "سفارشات" },
@@ -32,6 +35,9 @@ const SUGGESTED_KEYS: Record<string, string[]> = {
   settings: ["settings.title", "settings.general", "settings.seo", "settings.appearance", "settings.email", "settings.sms", "settings.payment", "settings.shipping", "settings.tax", "settings.backup"],
   auth: ["auth.login", "auth.register", "auth.logout", "auth.forgotPassword", "auth.resetPassword", "auth.verify", "auth.welcome", "auth.email", "auth.password", "auth.confirm"],
   common: ["common.save", "common.cancel", "common.delete", "common.edit", "common.add", "common.search", "common.filter", "common.export", "common.import", "common.loading"],
+  topbar: ["topbar.search", "topbar.notifications", "topbar.profile", "topbar.settings", "topbar.darkMode", "topbar.lightMode", "topbar.cart", "topbar.wishlist", "topbar.messages", "topbar.language"],
+  toolbar: ["toolbar.home", "toolbar.products", "toolbar.orders", "toolbar.users", "toolbar.settings", "toolbar.reports", "toolbar.chat", "toolbar.blog", "toolbar.brands", "toolbar.categories"],
+  sidebar: ["sidebar.dashboard", "sidebar.products", "sidebar.categories", "sidebar.orders", "sidebar.customers", "sidebar.discounts", "sidebar.reports", "sidebar.settings", "sidebar.blog", "sidebar.chat"],
   app: ["app.name", "app.description", "app.footer", "app.copyright", "app.version", "app.support", "app.contact", "app.about", "app.terms", "app.privacy"],
 };
 
