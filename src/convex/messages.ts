@@ -38,12 +38,12 @@ export const getMyChats = query({
 });
 
 export const send = mutation({
-  args: { receiverId: v.id("users"), body: v.string(), chatId: v.optional(v.string()) },
+  args: { receiverId: v.id("users"), body: v.string(), chatId: v.optional(v.string()), attachments: v.optional(v.array(v.string())) },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     const chatId = args.chatId || [userId, args.receiverId].sort().join("-");
-    return await ctx.db.insert("messages", { chatId, senderId: userId, receiverId: args.receiverId, body: args.body, isRead: false, createdAt: Date.now() });
+    return await ctx.db.insert("messages", { chatId, senderId: userId, receiverId: args.receiverId, body: args.body, attachments: args.attachments, isRead: false, createdAt: Date.now() });
   },
 });
 

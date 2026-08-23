@@ -68,24 +68,69 @@ export const create = mutation({
   },
 });
 
+/**
+ * Add reply with optional file attachments.
+ * Sends notification to the other party (user or operator).
+ */
 export const addReply = mutation({
   args: {
     ticketId: v.id("tickets"),
     message: v.string(),
+    attachments: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
+
+    const now = Date.now();
+
     await ctx.db.insert("ticketReplies", {
       ticketId: args.ticketId,
       userId,
       message: args.message,
-      createdAt: Date.now(),
+      attachments: args.attachments,
+      createdAt: now,
     });
+
     await ctx.db.patch(args.ticketId, {
       status: "answered",
-      updatedAt: Date.now(),
+      updatedAt: now,
     });
+
+    // Notify the ticket owner about the reply
+    const ticket = await ctx.db.get(args.ticketId);
+    if (ticket) {
+      const replier = await ctx.db.get(userId);
+      const isOperator = replier?.role === "admin" || replier?.role === "manager" || replier?.role === "operator";
+
+      // Notify the other party
+      const notifyUserId = isOperator ? ticket.userId : userId;
+      // For operators, notify other operators/admins
+      if (!isOperator) {
+        const admins = await ctx.db.query("users").collect();
+        for (const admin of admins) {
+          if (admin.role === "admin" || admin.role === "operator") {
+            await ctx.db.insert("notifications", {
+              userId: admin._id,
+              title: "پاسخ جدید به تیکت",
+              message: `پاسخ جدیدی به تیکت "${ticket.subject}" ارسال شد.`,
+              type: "support",
+              isRead: false,
+              createdAt: now,
+            });
+          }
+        }
+      } else {
+        await ctx.db.insert("notifications", {
+          userId: ticket.userId,
+          title: "پاسخ به تیکت شما",
+          message: `به تیکت "${ticket.subject}" پاسخ داده شد.`,
+          type: "support",
+          isRead: false,
+          createdAt: now,
+        });
+      }
+    }
   },
 });
 
@@ -106,5 +151,35 @@ export const updateStatus = mutation({
       status: args.status,
       updatedAt: Date.now(),
     });
+  },
+});
+
+/**
+ * Rate a support ticket (1-5 stars) after it's closed.
+ */
+export const rateTicket = mutation({
+  args: {
+    ticketId: v.id("tickets"),
+    rating: v.number(),
+    feedback: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+
+    if (args.rating < 1 || args.rating > 5) throw new Error("امتیاز باید بین ۱ تا ۵ باشد.");
+
+    const ticket = await ctx.db.get(args.ticketId);
+    if (!ticket) throw new Error("تیکت یافت نشد.");
+    if (ticket.userId !== userId) throw new Error("شما فقط می‌توانید تیکت خود را امتیاز دهید.");
+    if (ticket.status !== "closed") throw new Error("فقط تیکت‌های بسته‌شده قابل امتیازدهی هستند.");
+
+    await ctx.db.patch(args.ticketId, {
+      rating: args.rating,
+      ratingFeedback: args.feedback,
+      updatedAt: Date.now(),
+    });
+
+    return { success: true };
   },
 });

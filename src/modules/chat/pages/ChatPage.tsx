@@ -1,7 +1,7 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState, useEffect, useRef } from "react";
-import { MessageSquare, Search, Send, User, ArrowRight } from "lucide-react";
+import { MessageSquare, Search, Send, User, ArrowRight, Ticket, Paperclip, Circle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 
@@ -10,11 +10,22 @@ export default function ChatPage() {
   const messages = useQuery(api.messages.listAll);
   const sendMessage = useMutation(api.messages.send);
   const markRead = useMutation(api.messages.markRead);
+  const createTicket = useMutation(api.tickets.create);
 
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const [newMessage, setNewMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
+  const [attachmentUrl, setAttachmentUrl] = useState("");
+
+  // Track "online" users (users who sent messages in the last 5 minutes)
+  const onlineUsers = messages
+    ? Array.from(new Set(
+        messages
+          .filter((m: any) => Date.now() - m.createdAt < 5 * 60 * 1000)
+          .map((m: any) => m.senderId)
+      ))
+    : [];
 
   // Get unique chat partners
   const chatPartners = messages
@@ -29,7 +40,8 @@ export default function ChatPage() {
         const unread = messages.filter((m: any) =>
           m.senderId === partnerId && m.receiverId === user?._id && !m.isRead
         ).length;
-        return { partnerId, lastMessage: lastMsg, unread };
+        const isOnline = onlineUsers.includes(partnerId);
+        return { partnerId, lastMessage: lastMsg, unread, isOnline };
       })
     : [];
 
@@ -57,12 +69,29 @@ export default function ChatPage() {
   const handleSend = async () => {
     if (!newMessage.trim() || !selectedChat) return;
     try {
+      const attachments = attachmentUrl ? [attachmentUrl] : undefined;
       await sendMessage({
         receiverId: selectedChat as any,
         body: newMessage.trim(),
+        attachments,
       });
       setNewMessage("");
+      setAttachmentUrl("");
     } catch { toast.error("خطا در ارسال پیام."); }
+  };
+
+  const handleConvertToTicket = async (partnerId: string) => {
+    if (!confirm("آیا این مکالمه به تیکت پشتیبانی تبدیل شود؟")) return;
+    try {
+      const partnerMessages = chatMessages.filter((m: any) => m.senderId === partnerId).map((m: any) => m.body).join("\n---\n");
+      await createTicket({
+        subject: `چت تبدیل‌شده - ${partnerId}`,
+        message: partnerMessages || "تبدیل خودکار از چت زنده",
+        category: "general",
+        priority: "medium",
+      });
+      toast.success("مکالمه به تیکت تبدیل شد.");
+    } catch { toast.error("خطا در تبدیل به تیکت."); }
   };
 
   return (
@@ -87,7 +116,7 @@ export default function ChatPage() {
             </div>
           ) : (
             <div className="space-y-1">
-              {chatPartners.map(({ partnerId, lastMessage, unread }) => (
+              {chatPartners.map(({ partnerId, lastMessage, unread, isOnline }) => (
                 <button
                   key={partnerId}
                   onClick={() => setSelectedChat(partnerId)}
@@ -96,8 +125,14 @@ export default function ChatPage() {
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <div className="relative h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                       <User className="h-5 w-5 text-primary" />
+                      {/* Online indicator */}
+                      <Circle
+                        className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 border-2 border-background ${
+                          isOnline ? "fill-emerald-500 text-emerald-500" : "fill-gray-300 text-gray-300"
+                        }`}
+                      />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
@@ -128,6 +163,31 @@ export default function ChatPage() {
             </div>
           ) : (
             <>
+              {/* Chat Header */}
+              <div className="border-b p-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="relative">
+                    <User className="h-5 w-5 text-primary" />
+                    {onlineUsers.includes(selectedChat) && (
+                      <Circle className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 fill-emerald-500 text-emerald-500 border border-background" />
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium">{selectedChat}</p>
+                    <p className={`text-[10px] ${onlineUsers.includes(selectedChat) ? "text-emerald-600" : "text-muted-foreground"}`}>
+                      {onlineUsers.includes(selectedChat) ? "آنلاین" : "آفلاین"}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleConvertToTicket(selectedChat)}
+                  className="text-[11px] text-primary hover:underline flex items-center gap-1"
+                  title="تبدیل به تیکت"
+                >
+                  <Ticket className="h-3.5 w-3.5" /> تبدیل به تیکت
+                </button>
+              </div>
+
               {/* Messages */}
               <div className="flex-1 p-4 space-y-3 overflow-y-auto min-h-[400px]">
                 {chatMessages.length === 0 && (
@@ -145,6 +205,15 @@ export default function ChatPage() {
                           : "bg-muted rounded-bl-md"
                       }`}>
                         <p className="text-sm whitespace-pre-wrap">{msg.body}</p>
+                        {/* Show attachments */}
+                        {msg.attachments && msg.attachments.length > 0 && (
+                          <div className="flex items-center gap-2 mt-2">
+                            <Paperclip className="h-3 w-3" />
+                            {msg.attachments.map((a: string, i: number) => (
+                              <a key={i} href={a} target="_blank" rel="noopener noreferrer" className={`text-[10px] underline ${isMine ? "text-primary-foreground/70" : "text-primary"}`}>فایل پیوست {i + 1}</a>
+                            ))}
+                          </div>
+                        )}
                         <p className={`text-[10px] mt-1 ${isMine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                           {new Date(msg.createdAt).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })}
                         </p>
@@ -156,21 +225,33 @@ export default function ChatPage() {
               </div>
 
               {/* Input */}
-              <div className="border-t p-4 flex gap-2">
-                <input
-                  value={newMessage}
-                  onChange={(e) => setNewMessage(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
-                  placeholder="پیام خود را بنویسید..."
-                  className="clay-input flex-1 p-3 text-sm outline-none"
-                />
-                <button
-                  onClick={handleSend}
-                  disabled={!newMessage.trim()}
-                  className="clay-button px-4 py-2 text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
-                >
-                  <Send className="h-4 w-4" /> ارسال
-                </button>
+              <div className="border-t p-4 space-y-2">
+                {/* Attachment URL input */}
+                <div className="flex items-center gap-2">
+                  <Paperclip className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                  <input
+                    value={attachmentUrl}
+                    onChange={(e) => setAttachmentUrl(e.target.value)}
+                    placeholder="لینک فایل پیوست (اختیاری)..."
+                    className="clay-input flex-1 p-2 text-[11px] outline-none"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
+                    placeholder="پیام خود را بنویسید..."
+                    className="clay-input flex-1 p-3 text-sm outline-none"
+                  />
+                  <button
+                    onClick={handleSend}
+                    disabled={!newMessage.trim()}
+                    className="clay-button px-4 py-2 text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
+                  >
+                    <Send className="h-4 w-4" /> ارسال
+                  </button>
+                </div>
               </div>
             </>
           )}

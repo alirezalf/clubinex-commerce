@@ -1,6 +1,6 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { Plus, MessageSquare, Send, ChevronDown, ChevronUp, Star } from "lucide-react";
+import { Plus, MessageSquare, Send, ChevronDown, ChevronUp, Star, Paperclip } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { TICKET_CATEGORIES, TICKET_PRIORITIES, TICKET_STATUSES } from "@/config/constants";
@@ -12,10 +12,14 @@ export default function TicketListPage() {
   const createTicket = useMutation(api.tickets.create);
   const addReply = useMutation(api.tickets.addReply);
   const updateStatus = useMutation(api.tickets.updateStatus);
+  const rateTicket = useMutation(api.tickets.rateTicket);
 
   const [showForm, setShowForm] = useState(false);
   const [expandedTicket, setExpandedTicket] = useState<string | null>(null);
   const [replyMessage, setReplyMessage] = useState("");
+  const [replyAttachments, setReplyAttachments] = useState<string[]>([]);
+  const [ticketRating, setTicketRating] = useState(0);
+  const [ticketFeedback, setTicketFeedback] = useState("");
 
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -36,8 +40,13 @@ export default function TicketListPage() {
   const handleReply = async (ticketId: string) => {
     if (!replyMessage.trim()) { toast.error("پیام را وارد کنید."); return; }
     try {
-      await addReply({ ticketId: ticketId as any, message: replyMessage });
+      await addReply({
+        ticketId: ticketId as any,
+        message: replyMessage,
+        attachments: replyAttachments.length > 0 ? replyAttachments : undefined,
+      });
       setReplyMessage("");
+      setReplyAttachments([]);
       toast.success("پاسخ ارسال شد.");
     } catch { toast.error("خطا در ارسال پاسخ."); }
   };
@@ -48,6 +57,22 @@ export default function TicketListPage() {
       toast.success("وضعیت تیکت تغییر کرد.");
     } catch { toast.error("خطا در تغییر وضعیت."); }
   };
+
+  const handleRate = async (ticketId: string) => {
+    if (ticketRating === 0) { toast.error("امتیاز را انتخاب کنید."); return; }
+    try {
+      await rateTicket({ ticketId: ticketId as any, rating: ticketRating, feedback: ticketFeedback || undefined });
+      toast.success("امتیاز شما ثبت شد.");
+      setTicketRating(0);
+      setTicketFeedback("");
+    } catch (e: any) { toast.error(e.message || "خطا در ثبت امتیاز."); }
+  };
+
+  // Get replies for expanded ticket
+  const replies = useQuery(
+    api.tickets.getReplies,
+    expandedTicket ? { ticketId: expandedTicket as any } : "skip"
+  );
 
   return (
     <div className="space-y-6">
@@ -113,7 +138,6 @@ export default function TicketListPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    {/* Status Badge */}
                     <span className={`px-3 py-1 text-[11px] font-medium rounded-full ${
                       t.status === "open" ? "bg-sky-100 text-sky-700" :
                       t.status === "answered" ? "bg-emerald-100 text-emerald-700" :
@@ -125,6 +149,9 @@ export default function TicketListPage() {
                     <span className={`text-[11px] font-medium ${TICKET_PRIORITIES.find((p) => p.value === t.priority)?.color || ""}`}>
                       {TICKET_PRIORITIES.find((p) => p.value === t.priority)?.label}
                     </span>
+                    {t.rating && (
+                      <span className="text-[11px] text-amber-500">⭐ {t.rating}/5</span>
+                    )}
                     {isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
                   </div>
                 </div>
@@ -141,9 +168,32 @@ export default function TicketListPage() {
                       <p className="text-sm text-muted-foreground whitespace-pre-wrap">{t.message}</p>
                     </div>
 
+                    {/* Replies */}
+                    {replies && replies.length > 0 && (
+                      <div className="space-y-2">
+                        {replies.map((r: any) => (
+                          <div key={r._id} className="clay-surface p-3 rounded-xl ml-4">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">پاسخ</span>
+                              <span className="text-[10px] text-muted-foreground">{new Date(r.createdAt).toLocaleString("fa-IR")}</span>
+                            </div>
+                            <p className="text-sm whitespace-pre-wrap">{r.message}</p>
+                            {r.attachments && r.attachments.length > 0 && (
+                              <div className="flex items-center gap-2 mt-2">
+                                <Paperclip className="h-3 w-3 text-muted-foreground" />
+                                {r.attachments.map((a: string, i: number) => (
+                                  <a key={i} href={a} target="_blank" rel="noopener noreferrer" className="text-[10px] text-primary hover:underline">پیوست {i + 1}</a>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     {/* Status Change (Admin Only) */}
                     {isAdmin && (
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs text-muted-foreground">تغییر وضعیت:</span>
                         {TICKET_STATUSES.map((s) => (
                           <button
@@ -161,22 +211,67 @@ export default function TicketListPage() {
                       </div>
                     )}
 
-                    {/* Reply Input */}
-                    <div className="flex gap-2">
-                      <input
-                        value={replyMessage}
-                        onChange={(e) => setReplyMessage(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleReply(t._id)}
-                        placeholder="پاسخ دهید..."
-                        className="clay-input flex-1 p-3 text-sm outline-none"
-                      />
-                      <button
-                        onClick={() => handleReply(t._id)}
-                        className="clay-button px-4 py-2 text-sm font-semibold flex items-center gap-2"
-                      >
-                        <Send className="h-4 w-4" /> ارسال
-                      </button>
-                    </div>
+                    {/* Reply Input (when ticket is not closed) */}
+                    {t.status !== "closed" && (
+                      <div className="space-y-2">
+                        <div className="flex gap-2">
+                          <input
+                            value={replyMessage}
+                            onChange={(e) => setReplyMessage(e.target.value)}
+                            onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleReply(t._id)}
+                            placeholder="پاسخ دهید..."
+                            className="clay-input flex-1 p-3 text-sm outline-none"
+                          />
+                          <button
+                            onClick={() => handleReply(t._id)}
+                            className="clay-button px-4 py-2 text-sm font-semibold flex items-center gap-2"
+                          >
+                            <Send className="h-4 w-4" /> ارسال
+                          </button>
+                        </div>
+                        <div className="text-[10px] text-muted-foreground">
+                          فایل پیوست: URL فایل را در پیام قرار دهید (آپلود فایل از طریق لینک)
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Rating Section (for closed tickets by ticket owner) */}
+                    {t.status === "closed" && !t.rating && t.userId === user?._id && (
+                      <div className="clay-surface p-4 rounded-xl space-y-3">
+                        <h4 className="text-xs font-semibold">امتیازدهی به پشتیبانی</h4>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              onClick={() => setTicketRating(star)}
+                              className="transition-colors"
+                            >
+                              <Star className={`h-6 w-6 ${ticketRating >= star ? "text-amber-400 fill-amber-400" : "text-gray-300"}`} />
+                            </button>
+                          ))}
+                          <span className="text-xs text-muted-foreground mr-2">{ticketRating > 0 ? `${ticketRating} از ۵` : ""}</span>
+                        </div>
+                        <textarea
+                          value={ticketFeedback}
+                          onChange={(e) => setTicketFeedback(e.target.value)}
+                          placeholder="نظر شما درباره کیفیت پشتیبانی (اختیاری)..."
+                          className="clay-input w-full p-2 text-xs outline-none min-h-[60px]"
+                          rows={2}
+                        />
+                        <button onClick={() => handleRate(t._id)} className="clay-button px-4 py-1.5 text-xs font-semibold">ثبت امتیاز</button>
+                      </div>
+                    )}
+                    {t.rating && t.status === "closed" && (
+                      <div className="clay-surface p-3 rounded-xl">
+                        <div className="flex items-center gap-1">
+                          <span className="text-xs text-muted-foreground">امتیاز شما:</span>
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star key={star} className={`h-4 w-4 ${t.rating >= star ? "text-amber-400 fill-amber-400" : "text-gray-300"}`} />
+                          ))}
+                        </div>
+                        {t.ratingFeedback && <p className="text-[11px] text-muted-foreground mt-1">{t.ratingFeedback}</p>}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

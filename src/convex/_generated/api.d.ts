@@ -33,6 +33,7 @@ import type * as roles from "../roles.js";
 import type * as seed from "../seed.js";
 import type * as settings from "../settings.js";
 import type * as shipping from "../shipping.js";
+import type * as smsNotifications from "../smsNotifications.js";
 import type * as tickets from "../tickets.js";
 import type * as users from "../users.js";
 import type * as wishlists from "../wishlists.js";
@@ -69,6 +70,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   settings: typeof settings;
   shipping: typeof shipping;
+  smsNotifications: typeof smsNotifications;
   tickets: typeof tickets;
   users: typeof users;
   wishlists: typeof wishlists;

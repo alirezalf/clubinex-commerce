@@ -215,6 +215,8 @@ const schema = defineSchema(
         v.literal("closed")
       ),
       assigneeId: v.optional(v.id("users")),
+      rating: v.optional(v.number()),
+      ratingFeedback: v.optional(v.string()),
       createdAt: v.number(),
       updatedAt: v.number(),
     })
@@ -226,6 +228,7 @@ const schema = defineSchema(
       ticketId: v.id("tickets"),
       userId: v.id("users"),
       message: v.string(),
+      attachments: v.optional(v.array(v.string())),
       createdAt: v.number(),
     })
       .index("by_ticket", ["ticketId"]),

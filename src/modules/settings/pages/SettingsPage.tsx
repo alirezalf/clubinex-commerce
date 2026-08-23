@@ -2,7 +2,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, Database, Loader2, Check, Crown, Key, Lock, Truck, FileText, Type } from "lucide-react";
+import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, Database, Loader2, Check, Crown, Key, Lock, Truck, FileText, Type, Bell } from "lucide-react";
 import { THEME_PRESETS, applyTheme, getCurrentTheme } from "@/config/themes";
 
 const sections = [
@@ -13,6 +13,7 @@ const sections = [
  { id: "payment", label: "درگاه پرداخت", icon: CreditCard },
  { id: "email", label: "ایمیل و SMTP", icon: Mail },
  { id: "sms", label: "پیامک", icon: MessageSquare },
+ { id: "notifications", label: "اعلانات", icon: Bell },
  { id: "colors", label: "رنگ‌بندی پیشرفته", icon: Palette },
  { id: "captcha", label: "کپچا و امنیت", icon: Shield },
  { id: "lockscreen", label: "قفل صفحه", icon: Lock },
@@ -273,6 +274,49 @@ function SettingsForm({ section }: { section: string }) {
  <Field label="API Key پنل پیامکی" placeholder="کلید API پنل پیامک" keyName="sms_api_key" />
  <Field label="شماره ارسال کننده" placeholder="۱۰۰۰۰۰۰۰۰" keyName="sms_sender" />
  <Field label="آدرس API پنل" placeholder="https://api.kavenegar.com/v1/..." keyName="sms_endpoint" />
+ </div>;
+ case "notifications": return <div className="space-y-4">
+ <div className="clay-surface p-4 rounded-2xl space-y-3">
+ <h3 className="text-sm font-semibold">تنظیمات اعلانات</h3>
+ <p className="text-xs text-muted-foreground">تنظیم نحوه ارسال اعلانات به کاربران و تیم فروش.</p>
+ </div>
+ <div className="space-y-3">
+  <label className="flex items-center gap-3 cursor-pointer p-3 rounded-xl bg-muted/30">
+   <input type="checkbox" defaultChecked className="accent-primary" />
+   <div>
+    <p className="text-sm font-medium">اعلان ایمیلی</p>
+    <p className="text-[11px] text-muted-foreground">ارسال ایمیل هنگام ثبت سفارش، تغییر وضعیت و پاسخ تیکت</p>
+   </div>
+  </label>
+  <label className="flex items-center gap-3 cursor-pointer p-3 rounded-xl bg-muted/30">
+   <input type="checkbox" defaultChecked className="accent-primary" />
+   <div>
+    <p className="text-sm font-medium">اعلان پیامکی</p>
+    <p className="text-[11px] text-muted-foreground">ارسال SMS هنگام ثبت سفارش و تغییر وضعیت</p>
+   </div>
+  </label>
+  <label className="flex items-center gap-3 cursor-pointer p-3 rounded-xl bg-muted/30">
+   <input type="checkbox" defaultChecked className="accent-primary" />
+   <div>
+    <p className="text-sm font-medium">اعلان به تیم فروش</p>
+    <p className="text-[11px] text-muted-foreground">اطلاع‌رسانی سفارش جدید و پرداخت موفق به ادمین‌ها</p>
+   </div>
+  </label>
+  <label className="flex items-center gap-3 cursor-pointer p-3 rounded-xl bg-muted/30">
+   <input type="checkbox" defaultChecked className="accent-primary" />
+   <div>
+    <p className="text-sm font-medium">هشدار موجودی کم</p>
+    <p className="text-[11px] text-muted-foreground">اعلان خودکار هنگام کم شدن موجودی محصولات</p>
+   </div>
+  </label>
+  <label className="flex items-center gap-3 cursor-pointer p-3 rounded-xl bg-muted/30">
+   <input type="checkbox" defaultChecked className="accent-primary" />
+   <div>
+    <p className="text-sm font-medium">هشدار قیمت بروز نشده</p>
+    <p className="text-[11px] text-muted-foreground">اعلان محصولاتی که بیش از ۳۰ روز قیمتشان بروز نشده</p>
+   </div>
+  </label>
+ </div>
  </div>;
  }
  };
