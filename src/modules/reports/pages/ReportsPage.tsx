@@ -130,7 +130,7 @@ function InvoicePreview({ order }: { order: any }) {
   );
 }
 
-type ReportTab = "overview" | "orders" | "products" | "invoices" | "dynamic";
+type ReportTab = "overview" | "orders" | "products" | "users" | "invoices" | "dynamic";
 
 export default function ReportsPage() {
   // ── All data fetched from Convex ──
@@ -227,6 +227,17 @@ export default function ReportsPage() {
         }));
         filename = "گزارش-محصولات";
         break;
+      case "users":
+        data = (users ?? []).map((u: any) => ({
+          "نام": u.name || "—",
+          "ایمیل": u.email || "—",
+          "تلفن": u.phone || "—",
+          "نقش": u.role || "user",
+          "وضعیت": u.isActive ? "فعال" : "غیرفعال",
+          "تاریخ ثبت‌نام": formatJalaliDate(u.createdAt),
+        }));
+        filename = "گزارش-کاربران";
+        break;
       default:
         return;
     }
@@ -239,6 +250,7 @@ export default function ReportsPage() {
     { id: "overview", label: "نمای کلی", icon: BarChart3 },
     { id: "orders", label: "گزارش سفارشات", icon: ShoppingCart },
     { id: "products", label: "گزارش محصولات", icon: Package },
+    { id: "users", label: "گزارش کاربران", icon: Users },
     { id: "invoices", label: "فاکتورها", icon: FileText },
     { id: "dynamic", label: "گزارش پیشرفته", icon: Zap },
   ];
@@ -498,6 +510,56 @@ export default function ReportsPage() {
             </table>
           </div>
           <Pagination page={productsPage} total={filteredProducts.length} pageSize={PAGE_SIZE} onPage={setProductsPage} />
+        </div>
+      )}
+
+      {/* ── Users Report ── */}
+      {activeTab === "users" && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <h3 className="font-semibold text-sm">گزارش کاربران ({(users ?? []).length} کاربر)</h3>
+            <div className="flex items-center gap-2">
+              <select value={exportType} onChange={(e) => setExportType(e.target.value as any)} className="clay-input px-3 py-1.5 text-xs outline-none">
+                <option value="excel">خروجی Excel</option>
+                <option value="csv">خروجی CSV</option>
+              </select>
+              <button onClick={() => handleExport("users")} className="clay-button flex items-center gap-1 px-3 py-1.5 text-xs">
+                <Download className="h-3 w-3" /> خروجی
+              </button>
+            </div>
+          </div>
+          <div className="clay-card overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b bg-muted/50">
+                  <th className="p-3 text-right text-xs font-medium text-muted-foreground">نام</th>
+                  <th className="p-3 text-right text-xs font-medium text-muted-foreground">ایمیل</th>
+                  <th className="p-3 text-right text-xs font-medium text-muted-foreground">تلفن</th>
+                  <th className="p-3 text-right text-xs font-medium text-muted-foreground">نقش</th>
+                  <th className="p-3 text-center text-xs font-medium text-muted-foreground">وضعیت</th>
+                  <th className="p-3 text-right text-xs font-medium text-muted-foreground">تاریخ ثبت‌نام</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(!users || users.length === 0) ? (
+                  <tr><td colSpan={6} className="p-8 text-center text-muted-foreground text-xs">کاربری یافت نشد.</td></tr>
+                ) : users.map((u: any) => (
+                  <tr key={u._id} className="border-b hover:bg-muted/30 transition-colors">
+                    <td className="p-3 font-medium text-xs">{u.name || "—"}</td>
+                    <td className="p-3 text-xs" dir="ltr">{u.email || "—"}</td>
+                    <td className="p-3 text-xs" dir="ltr">{u.phone || "—"}</td>
+                    <td className="p-3 text-xs"><span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[10px] font-medium">{u.role || "user"}</span></td>
+                    <td className="p-3 text-center">
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full ${u.isActive ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
+                        {u.isActive ? "فعال" : "غیرفعال"}
+                      </span>
+                    </td>
+                    <td className="p-3 text-xs text-muted-foreground">{u.createdAt ? formatJalaliDate(u.createdAt) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

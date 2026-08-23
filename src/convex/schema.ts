@@ -343,6 +343,15 @@ const schema = defineSchema(
       .index("by_user", ["userId"])
       .index("by_product_approved", ["productId", "isApproved"]),
 
+    loyaltyPoints: defineTable({
+      userId: v.id("users"),
+      points: v.number(),
+      reason: v.string(),
+      orderId: v.optional(v.id("orders")),
+      createdAt: v.number(),
+    })
+      .index("by_user", ["userId"]),
+
     newsletters: defineTable({
       email: v.string(),
       isActive: v.boolean(),
