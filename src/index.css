@@ -28,6 +28,12 @@
 }
 
 :root {
+  --font-family: 'Vazirmatn', sans-serif;
+  --font-size-base: 14px;
+  --topbar-bg: var(--background);
+  --sidebar-bg: var(--background);
+  --modal-overlay: 0.5;
+  --glass-opacity: 0.8;
   --radius: 1.25rem;
   --background: oklch(0.98 0.005 270);
   --foreground: oklch(0.15 0.02 270);
@@ -73,6 +79,10 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  html {
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
   }
   body {
     @apply bg-background text-foreground;

@@ -75,10 +75,35 @@ interface SidebarProps {
   onToggle: () => void;
 }
 
+const SIDEBAR_THEMES: Record<string, { bg: string; text: string; hover: string; active: string }> = {
+  "sidebar-light": { bg: "var(--background)", text: "var(--foreground)", hover: "var(--muted)", active: "var(--accent)" },
+  "sidebar-dark": { bg: "#111827", text: "#e5e7eb", hover: "#1f2937", active: "#312e81" },
+  "sidebar-gradient": { bg: "linear-gradient(180deg, #4f46e5, #7c3aed)", text: "#ffffff", hover: "rgba(255,255,255,0.1)", active: "rgba(255,255,255,0.2)" },
+};
+
 export function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const location = useLocation();
   const { user } = useAuth();
   const appName = useAppName();
+  const [sidebarThemeId, setSidebarThemeId] = useState(() => localStorage.getItem("clubinex-sidebar-theme") || "sidebar-light");
+
+  // گوش دادن به تغییرات تم سایدبار
+  useEffect(() => {
+    const handleStorage = () => {
+      const newVal = localStorage.getItem("clubinex-sidebar-theme") || "sidebar-light";
+      setSidebarThemeId(newVal);
+    };
+    window.addEventListener("storage", handleStorage);
+    // polling for same-tab changes
+    const interval = setInterval(() => {
+      const current = localStorage.getItem("clubinex-sidebar-theme") || "sidebar-light";
+      setSidebarThemeId((prev) => (prev !== current ? current : prev));
+    }, 500);
+    return () => { window.removeEventListener("storage", handleStorage); clearInterval(interval); };
+  }, []);
+
+  const sidebarTheme = SIDEBAR_THEMES[sidebarThemeId] || SIDEBAR_THEMES["sidebar-light"];
+  const isDarkSidebar = sidebarThemeId === "sidebar-dark" || sidebarThemeId === "sidebar-gradient";
 
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
     try {
@@ -113,36 +138,44 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
   const userInitial = user?.name?.[0] || user?.email?.[0] || "ک";
 
+  // ساخت استایل‌های داینامیک سایدبار
+  const sidebarStyle: React.CSSProperties = {
+    background: sidebarTheme.bg,
+    color: sidebarTheme.text,
+  };
+
   return (
     <aside
-      className={`h-full bg-background border-l border-border flex flex-col overflow-hidden transition-all duration-300 ${
+      style={sidebarStyle}
+      className={`h-full border-l border-border/20 flex flex-col overflow-hidden transition-all duration-300 ${
         isOpen ? "w-64" : "w-0 border-l-0"
       }`}
     >
       <div className={`min-w-[16rem] h-full flex flex-col ${isOpen ? "" : "invisible"}`}>
         {/* User section */}
-        <Link to="/dashboard/profile" className="flex items-center gap-3 p-4 border-b border-border hover:bg-muted/50 transition-colors cursor-pointer">
+        <Link to="/dashboard/profile" className="flex items-center gap-3 p-4 border-b cursor-pointer transition-colors" style={{ borderColor: isDarkSidebar ? "rgba(255,255,255,0.1)" : "var(--border)" }}>
           {user?.avatar ? (
             <img src={user.avatar} alt={user.name || ""} className="w-10 h-10 rounded-full object-cover" />
           ) : (
-            <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-bold">{userInitial}</div>
+            <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: isDarkSidebar ? "rgba(255,255,255,0.15)" : "var(--primary)", color: isDarkSidebar ? sidebarTheme.text : "var(--primary-foreground)" }}>{userInitial}</div>
           )}
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold truncate">{user?.name || "کاربر"}</p>
-            <p className="text-[11px] text-muted-foreground truncate">{user?.email || ""}</p>
+            <p className="text-[11px] truncate" style={{ opacity: 0.6 }}>{user?.email || ""}</p>
           </div>
         </Link>
 
         {/* Search */}
         <div className="px-3 py-2">
           <div className="relative">
-            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-xs pointer-events-none">🔍</span>
+            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none opacity-50">🔍</span>
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="جستجو..."
-              className="clay-input h-8 w-full pr-7 pl-3 text-xs outline-none"
+              className="h-8 w-full pr-7 pl-3 text-xs outline-none rounded-lg transition-colors"
+              style={{ background: isDarkSidebar ? "rgba(255,255,255,0.1)" : "var(--muted)", color: sidebarTheme.text }}
             />
             {searchQuery && (
               <button
@@ -165,9 +198,8 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
               <div key={group.id} className="mb-1">
                 <button
                   onClick={() => toggleGroup(group.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-lg transition-colors ${
-                    hasActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-lg transition-colors"
+                  style={{ color: hasActive ? "var(--primary)" : sidebarTheme.text, opacity: hasActive ? 1 : 0.7 }}
                 >
                   <span>{group.label}</span>
                   <span className={`text-[10px] transition-transform ${isExpanded ? "rotate-180" : ""}`}>▾</span>
@@ -181,11 +213,14 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
                         <Link
                           key={item.to}
                           to={item.to}
-                          className={`flex items-center gap-2.5 px-4 py-2 text-xs rounded-lg transition-all ${
-                            isActive
-                              ? "bg-primary/10 text-primary font-semibold"
-                              : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                          }`}
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs rounded-lg transition-all"
+                          style={{
+                            color: isActive ? "var(--primary)" : sidebarTheme.text,
+                            background: isActive ? sidebarTheme.active : "transparent",
+                            fontWeight: isActive ? 600 : 400,
+                          }}
+                          onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = sidebarTheme.hover; }}
+                          onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = "transparent"; }}
                         >
                           <span>{item.icon}</span>
                           <span>{item.label}</span>

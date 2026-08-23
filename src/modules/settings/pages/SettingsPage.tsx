@@ -54,19 +54,19 @@ const SECTION_GROUPS = [
 ];
 
 // ── کامپوننت‌های UI ──
-function Field({ label, placeholder, value, onChange, type = "text", icon: Icon }: {
-  label: string; placeholder: string; value: string; onChange: (v: string) => void; type?: string; icon?: React.ComponentType<{ className?: string }>;
+function Field({ label, placeholder, value, onChange, type = "text", icon: Icon, compact }: {
+  label: string; placeholder: string; value: string; onChange: (v: string) => void; type?: string; icon?: React.ComponentType<{ className?: string }>; compact?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const isPw = type === "password";
   return (
     <div className="group">
-      <label className="block text-xs font-medium text-muted-foreground mb-1.5 group-focus-within:text-primary transition-colors">{label}</label>
-      <div className={`relative flex items-center rounded-xl border bg-card transition-all duration-200 ${focused ? "border-primary/40 ring-2 ring-primary/10 shadow-sm" : "border-border hover:border-border/80"}`}>
-        {Icon && <div className="pr-3 pl-1"><Icon className="h-4 w-4 text-muted-foreground/60" /></div>}
-        <input type={isPw && !showPw ? "password" : type} value={value} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} placeholder={placeholder} className="flex-1 bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground/40" />
-        {isPw && <button type="button" onClick={() => setShowPw(!showPw)} className="pr-3 text-muted-foreground/50 hover:text-muted-foreground transition-colors">{showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>}
+      <label className="block text-[11px] font-medium text-muted-foreground mb-1 group-focus-within:text-primary transition-colors">{label}</label>
+      <div className={`relative flex items-center rounded-lg border bg-card transition-all duration-200 ${focused ? "border-primary/40 ring-2 ring-primary/10 shadow-sm" : "border-border hover:border-border/80"}`}>
+        {Icon && <div className="pr-2.5 pl-0.5"><Icon className="h-3.5 w-3.5 text-muted-foreground/60" /></div>}
+        <input type={isPw && !showPw ? "password" : type} value={value} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} placeholder={placeholder} className={`flex-1 bg-transparent ${compact ? "px-2.5 py-2" : "px-3 py-2.5"} text-sm outline-none placeholder:text-muted-foreground/40`} />
+        {isPw && <button type="button" onClick={() => setShowPw(!showPw)} className="pr-2.5 text-muted-foreground/50 hover:text-muted-foreground transition-colors">{showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}</button>}
       </div>
     </div>
   );
@@ -108,8 +108,8 @@ function ColorPicker({ label, value, onChange }: { label: string; value: string;
 
 function SaveButton({ onClick, loading }: { onClick: () => void; loading?: boolean }) {
   return (
-    <div className="sticky bottom-0 bg-background/80 backdrop-blur-sm border-t pt-4 mt-6 -mx-6 px-6 pb-0">
-      <button onClick={onClick} disabled={loading} className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50">
+    <div className="sticky bottom-0 bg-background/80 backdrop-blur-sm border-t pt-3 mt-4 -mx-6 px-6 pb-0">
+      <button onClick={onClick} disabled={loading} className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
         ذخیره تنظیمات
       </button>

@@ -6,6 +6,14 @@ import { Menu, Bell, Search, LogOut, ShoppingCart, Store, Sun, Moon } from "luci
 import { useState, useEffect } from "react";
 import { formatJalaliDate, formatPersianTime, toPersianDigits } from "@/lib/jalali";
 
+/** خواندن رنگ سفارشی تاپبار از localStorage */
+function getCustomTopbarColor(): string {
+  try {
+    const settings = JSON.parse(localStorage.getItem("clubinex-topbar-color") || "null");
+    return settings || "";
+  } catch { return ""; }
+}
+
 interface TopbarProps {
   onToggleSidebar?: () => void;
 }
@@ -42,8 +50,19 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
     }
   };
 
+  const [topbarBg, setTopbarBg] = useState(() => localStorage.getItem("clubinex-topbar-color") || "");
+
+  // گوش دادن به تغییرات رنگ
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const current = localStorage.getItem("clubinex-topbar-color") || "";
+      setTopbarBg((prev) => (prev !== current ? current : prev));
+    }, 500);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <header className="clay-nav flex h-14 items-center justify-between border-b px-4">
+    <header className="flex h-14 items-center justify-between border-b px-4 transition-colors" style={{ background: topbarBg || undefined }}>
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleSidebar}
