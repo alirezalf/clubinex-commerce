@@ -160,7 +160,9 @@ export function LiveChatWidget() {
   useEffect(() => { getVisitorIP().then(setVisitorIP); }, []);
 
   const messages = useQuery(api.messages.listBySession, started ? { sessionId: sessionId.current } : "skip");
-  const chatEnded = messages?.some((m: any) => m.chatEnded);
+  // فقط اگر آخرین پیام خاتمه باشد، چت تمام شده محسوب می‌شود
+  const lastMsg = messages && messages.length > 0 ? messages[messages.length - 1] : null;
+  const chatEnded = !!lastMsg?.chatEnded;
   const chatId = messages?.[0]?.chatId;
   const chatRating = useQuery(api.messages.getChatRating, chatId ? { chatId } : "skip");
 
