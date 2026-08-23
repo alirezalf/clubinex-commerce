@@ -1,16 +1,22 @@
 import { Outlet } from "react-router";
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { LockScreen } from "@/components/LockScreen";
 
-const LOCK_TIMEOUT_MINUTES = 10;
 const CHECK_INTERVAL_MS = 30000;
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isLocked, setIsLocked] = useState(false);
   const lastActivityRef = useRef(Date.now());
+
+  // Read lock screen settings from DB
+  const lockscreenEnabled = useQuery(api.settings.get, { key: "lockscreenEnabled" });
+  const lockscreenTimeoutVal = useQuery(api.settings.get, { key: "lockscreenTimeout" });
+  const lockTimeout = typeof lockscreenTimeoutVal === "number" ? lockscreenTimeoutVal : 10;
 
   // Track user activity
   useEffect(() => {
@@ -24,14 +30,15 @@ export default function AdminLayout() {
 
   // Check for idle timeout
   useEffect(() => {
+    if (lockscreenEnabled === false) return;
     const timer = setInterval(() => {
       const elapsed = (Date.now() - lastActivityRef.current) / (1000 * 60);
-      if (elapsed >= LOCK_TIMEOUT_MINUTES && !isLocked) {
+      if (elapsed >= lockTimeout && !isLocked) {
         setIsLocked(true);
       }
     }, CHECK_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [isLocked]);
+  }, [isLocked, lockTimeout, lockscreenEnabled]);
 
   const handleUnlock = useCallback(() => {
     setIsLocked(false);
@@ -39,7 +46,7 @@ export default function AdminLayout() {
   }, []);
 
   if (isLocked) {
-    return <LockScreen onUnlock={handleUnlock} lockTimeout={LOCK_TIMEOUT_MINUTES} />;
+    return <LockScreen onUnlock={handleUnlock} lockTimeout={lockTimeout} />;
   }
 
   return (

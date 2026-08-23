@@ -2,7 +2,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, Database, Loader2, Check, Crown, Key } from "lucide-react";
+import { Settings, Globe, Share2, CreditCard, Mail, MessageSquare, Palette, Shield, Database, Loader2, Check, Crown, Key, Lock, Truck, FileText, Type } from "lucide-react";
 import { THEME_PRESETS, applyTheme, getCurrentTheme } from "@/config/themes";
 
 const sections = [
@@ -15,6 +15,9 @@ const sections = [
  { id: "sms", label: "پیامک", icon: MessageSquare },
  { id: "colors", label: "رنگ‌بندی پیشرفته", icon: Palette },
  { id: "captcha", label: "کپچا و امنیت", icon: Shield },
+ { id: "lockscreen", label: "قفل صفحه", icon: Lock },
+ { id: "tax", label: "مالیات و عوارض", icon: FileText },
+ { id: "font", label: "فونت", icon: Type },
  { id: "license", label: "لایسنس", icon: Key },
  { id: "seed", label: "داده‌های تستی", icon: Database },
 ];
@@ -135,6 +138,48 @@ function SettingsForm({ section }: { section: string }) {
  </button>
  </div>
  </div>;
+ case "lockscreen": return <div className="space-y-4">
+ <div className="clay-surface p-4 rounded-2xl space-y-3">
+ <h3 className="text-sm font-semibold">تنظیمات قفل صفحه</h3>
+ <p className="text-xs text-muted-foreground">پس از مدت زمان مشخص بدون فعالیت، صفحه به صورت خودکار قفل می‌شود.</p>
+ </div>
+ <div className="clay-surface p-4 flex items-center justify-between">
+ <span className="text-sm font-medium">فعال‌سازی قفل خودکار</span>
+ <button onClick={() => handleSave("lockscreenEnabled", !getVal("lockscreenEnabled"))} className={`clay-icon flex h-8 w-12 items-center justify-center rounded-full transition-colors ${getVal("lockscreenEnabled") !== false ? "bg-primary" : "bg-muted"}`}>
+ <div className={`h-5 w-5 rounded-full bg-white shadow transition-transform ${getVal("lockscreenEnabled") !== false ? "translate-x-3" : "-translate-x-1"}`} />
+ </button>
+ </div>
+ <Field label="زمان قفل (دقیقه)" placeholder="10" keyName="lockscreenTimeout" />
+ </div>;
+ case "tax": return <div className="space-y-4">
+ <div className="clay-surface p-4 rounded-2xl space-y-3">
+ <h3 className="text-sm font-semibold">تنظیمات مالیات و عوارض</h3>
+ <p className="text-xs text-muted-edge">درصد مالیات بر ارزش افزوده روی سفارشات.</p>
+ </div>
+ <Field label="درصد مالیات بر ارزش افزوده" placeholder="9" keyName="taxRate" />
+ <Field label="مالیات ارسال (%)" placeholder="0" keyName="shippingTaxRate" />
+ <div className="clay-surface p-4">
+ <p className="text-xs text-muted-foreground">💡 مالیات به صورت خودکار روی جمع کل سفارش اعمال می‌شود. نرخ پیش‌فرض ۹٪ است.</p>
+ </div>
+ </div>;
+ case "font": return <div className="space-y-4">
+ <div className="clay-surface p-4 rounded-2xl space-y-3">
+ <h3 className="text-sm font-semibold">تنظیمات فونت</h3>
+ <p className="text-xs text-muted-foreground">فونت پیش‌فرض سایت را انتخاب کنید.</p>
+ </div>
+ <div className="clay-surface p-4">
+ <label className="text-xs text-muted-foreground mb-2 block">فونت اصلی سایت</label>
+ <select value={getVal("fontFamily") || "Vazirmatn"} onChange={(e) => { setValues({ ...values, fontFamily: e.target.value }); handleSave("fontFamily", e.target.value); }} className="clay-input w-full p-3 text-sm outline-none">
+ <option value="Vazirmatn">وزیرمتن (Vazirmatn)</option>
+ <option value="IRANSans">ایران‌سنس (IRANSans)</option>
+ <option value="YekanBakh">یکان‌بخ (Yekan Bakh)</option>
+ <option value="Shabnam">شبنم (Shabnam)</option>
+ <option value="Tahoma">تاهوما (Tahoma)</option>
+ <option value="system-ui">سیستم (System UI)</option>
+ </select>
+ </div>
+ <Field label="اندازه فونت پایه (پیکسل)" placeholder="14" keyName="fontSize" />
+ </div>;
  case "license": return <LicenseSettings />;
  case "seed": return <div className="space-y-4">
  <div className="clay-card p-6 bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/10">
@@ -185,10 +230,36 @@ function SettingsForm({ section }: { section: string }) {
  </button>
  </div>
  </div>;
- default: return <div className="space-y-4">
- <Field label="API Key" placeholder="کلید API سرویس" keyName="apiKey" />
- <Field label="API Secret" placeholder="رمز API سرویس" keyName="apiSecret" />
- <Field label="آدرس endpoint" placeholder="https://api.example.com" keyName="endpoint" />
+ case "payment": return <div className="space-y-4">
+ <div className="clay-surface p-4 rounded-2xl space-y-3">
+ <h3 className="text-sm font-semibold">درگاه‌های پرداخت</h3>
+ <p className="text-xs text-muted-foreground">کلید API درگاه‌های پرداخت بانکی را وارد کنید.</p>
+ </div>
+ <Field label="زرین‌پال — کلید اصلی" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" keyName="zarinpal_merchant" />
+ <Field label="پی‌پینگ — توکن" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" keyName="payping_token" />
+ <Field label="سامان — مرچنت کد" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" keyName="saman_merchant" />
+ <Field label="آدرس بازگشت موفق" placeholder="/payment/return?status=success" keyName="payment_return_success" />
+ <Field label="آدرس بازگشت ناموفق" placeholder="/payment/return?status=failed" keyName="payment_return_failed" />
+ </div>;
+ case "email": return <div className="space-y-4">
+ <div className="clay-surface p-4 rounded-2xl space-y-3">
+ <h3 className="text-sm font-semibold">تنظیمات ایمیل (SMTP)</h3>
+ <p className="text-xs text-muted-foreground">اطلاعات سرور ایمیل برای ارسال اعلانات و ایمیل‌های سیستمی.</p>
+ </div>
+ <Field label="SMTP Host" placeholder="smtp.gmail.com" keyName="smtp_host" />
+ <Field label="SMTP Port" placeholder="587" keyName="smtp_port" />
+ <Field label="نام کاربری" placeholder="email@example.com" keyName="smtp_user" />
+ <Field label="رمز عبور" placeholder="********" keyName="smtp_pass" />
+ <Field label="ایمیل فرستنده" placeholder="noreply@clubinex.com" keyName="smtp_from" />
+ </div>;
+ case "sms": return <div className="space-y-4">
+ <div className="clay-surface p-4 rounded-2xl space-y-3">
+ <h3 className="text-sm font-semibold">تنظیمات پنل پیامکی</h3>
+ <p className="text-xs text-muted-foreground">اتصال به پنل‌های پیامکی (کاوه‌نگار، فراز و...).</p>
+ </div>
+ <Field label="API Key پنل پیامکی" placeholder="کلید API پنل پیامک" keyName="sms_api_key" />
+ <Field label="شماره ارسال کننده" placeholder="۱۰۰۰۰۰۰۰۰" keyName="sms_sender" />
+ <Field label="آدرس API پنل" placeholder="https://api.kavenegar.com/v1/..." keyName="sms_endpoint" />
  </div>;
  }
  };
