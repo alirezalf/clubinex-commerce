@@ -1,6 +1,6 @@
 /**
  * JalaliDatePicker — فیلد تاریخ شمسی زیبا و ساده
- * با تقویم شمسی و رابط کاربری مدرن
+ * تقویم با fixed positioning برای نمایش صحیح روی همه المان‌ها
  */
 import { useState, useRef, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Calendar, X } from "lucide-react";
@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { gregorianToJalali, jalaliToGregorian, JALALI_MONTHS_FA } from "@/lib/jalali";
 
 interface JalaliDatePickerProps {
-  value?: string; // "1403/05/15" format
+  value?: string;
   onChange: (jalaliStr: string) => void;
   placeholder?: string;
   className?: string;
@@ -34,10 +34,10 @@ function getFirstDayOfWeek(jy: number, jm: number): number {
 export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب تاریخ", className = "", disabled = false, label }: JalaliDatePickerProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const now = new Date();
   const todayJalali = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
 
-  // Parse initial value
   const parseValue = (v?: string) => {
     if (!v) return { jy: todayJalali[0], jm: todayJalali[1], jd: todayJalali[2] };
     const parts = v.split("/");
@@ -52,21 +52,32 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
   const [viewMonth, setViewMonth] = useState(initial.jm);
   const [selectedDay, setSelectedDay] = useState<number | null>(initial.jd || null);
 
+  // محاسبه موقعیت dropdown
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+
+  useEffect(() => {
+    if (open && buttonRef.current) {
+      const r = buttonRef.current.getBoundingClientRect();
+      setPos({ top: r.bottom + 4, left: Math.min(r.left, window.innerWidth - 310) });
+    }
+  }, [open]);
+
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
+    if (open) {
+      document.addEventListener("mousedown", handleClick);
+      return () => document.removeEventListener("mousedown", handleClick);
+    }
+  }, [open]);
 
   const daysInMonth = getDaysInJalaliMonth(viewYear, viewMonth);
   const firstDay = getFirstDayOfWeek(viewYear, viewMonth);
 
   const handleSelect = (day: number) => {
     setSelectedDay(day);
-    const str = `${viewYear}/${String(viewMonth).padStart(2, "0")}/${String(day).padStart(2, "0")}`;
-    onChange(str);
+    onChange(`${viewYear}/${String(viewMonth).padStart(2, "0")}/${String(day).padStart(2, "0")}`);
     setOpen(false);
   };
 
@@ -86,6 +97,7 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
     <div ref={ref} className={`relative ${className}`}>
       {label && <label className="text-xs font-medium text-muted-foreground mb-1 block">{label}</label>}
       <button
+        ref={buttonRef}
         type="button"
         disabled={disabled}
         onClick={() => setOpen(!open)}
@@ -110,7 +122,8 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.96 }}
             transition={{ duration: 0.15 }}
-            className="absolute top-full mt-2 right-0 z-50 w-[300px] bg-card rounded-2xl border border-border shadow-xl overflow-hidden"
+            style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: 9999 }}
+            className="w-[300px] bg-card rounded-2xl border border-border shadow-xl overflow-hidden"
           >
             {/* هدر */}
             <div className="flex items-center justify-between p-3 bg-primary/5 border-b border-border/50">

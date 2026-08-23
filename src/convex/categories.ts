@@ -57,6 +57,16 @@ export const getById = query({
   },
 });
 
+/** تولید URL برای آپلود فایل تصویر دسته‌بندی */
+export const generateUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
 export const create = mutation({
   args: {
     name: v.string(),

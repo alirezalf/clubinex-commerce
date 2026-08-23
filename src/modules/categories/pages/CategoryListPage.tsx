@@ -1,8 +1,8 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { toast } from "sonner";
-import { Layers, Plus, Edit3, Trash2, ChevronRight, ChevronDown, FolderOpen } from "lucide-react";
+import { Layers, Plus, Edit3, Trash2, ChevronRight, ChevronDown, FolderOpen, Upload, X } from "lucide-react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 interface Category {
@@ -122,6 +122,9 @@ export default function CategoryListPage() {
   const [showForm, setShowForm] = useState(false);
   const [editCat, setEditCat] = useState<Category | null>(null);
   const [form, setForm] = useState({ name: "", slug: "", description: "", parentId: "", isActive: true, features: "", image: "" });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const generateUploadUrl = useMutation(api.categories.generateUploadUrl);
+  const [uploading, setUploading] = useState(false);
 
   const rootCategories = (categories || []).filter((c: Category) => !c.parentId).sort((a: Category, b: Category) => a.order - b.order);
 
@@ -214,13 +217,36 @@ export default function CategoryListPage() {
               <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="clay-input w-full p-3 text-sm outline-none" />
             </div>
             <div className="md:col-span-2">
-              <label className="text-sm text-muted-foreground mb-1 block">تصویر دسته‌بندی (URL)</label>
+              <label className="text-sm text-muted-foreground mb-1 block">تصویر دسته‌بندی</label>
               <div className="flex gap-3 items-start">
-                <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://example.com/image.jpg" className="clay-input flex-1 p-3 text-sm outline-none" dir="ltr" />
-                {form.image && (
-                  <div className="w-16 h-16 rounded-xl overflow-hidden border shrink-0">
-                    <img src={form.image} alt="پیش‌نمایش" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setUploading(true);
+                  try {
+                    const uploadUrl = await generateUploadUrl();
+                    const result = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+                    const { storageId } = await result.json();
+                    const url = `https://${import.meta.env.VITE_CONVEX_URL?.replace("https://", "").replace(".convex.cloud", "")}.convex.site/api/storage/${storageId}`;
+                    setForm({ ...form, image: url });
+                    toast.success("تصویر آپلود شد.");
+                  } catch { toast.error("خطا در آپلود تصویر."); }
+                  setUploading(false);
+                  e.target.value = "";
+                }} />
+                {form.image ? (
+                  <div className="relative">
+                    <div className="w-20 h-20 rounded-xl overflow-hidden border">
+                      <img src={form.image} alt="پیش‌نمایش" className="w-full h-full object-cover" />
+                    </div>
+                    <button onClick={() => setForm({ ...form, image: "" })} className="absolute -top-1.5 -left-1.5 h-5 w-5 rounded-full bg-destructive text-white flex items-center justify-center"><X className="h-3 w-3" /></button>
                   </div>
+                ) : (
+                  <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading}
+                    className="w-20 h-20 rounded-xl border-2 border-dashed border-border hover:border-primary/50 flex flex-col items-center justify-center gap-1 transition-colors">
+                    <Upload className="h-5 w-5 text-muted-foreground" />
+                    <span className="text-[9px] text-muted-foreground">{uploading ? "آپلود..." : "انتخاب"}</span>
+                  </button>
                 )}
               </div>
             </div>
