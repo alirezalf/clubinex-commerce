@@ -118,9 +118,19 @@ export function LandingFooter() {
       <div className="border-t border-gray-800">
         <div className="mx-auto max-w-7xl px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs text-gray-500">© ۱۴۰۵ {appName}. تمامی حقوق محفوظ است.</p>
-          <div className="flex items-center gap-3">
-            <span className="text-[10px] text-gray-600 bg-gray-800 px-3 py-1 rounded-full">نماد اعتماد الکترونیکی</span>
-            <span className="text-[10px] text-gray-600 bg-gray-800 px-3 py-1 rounded-full">ساماندهی</span>
+          <div className="flex items-center gap-3 flex-wrap justify-center">
+            <div className="flex items-center gap-1.5 bg-gray-800 px-3 py-1.5 rounded-full border border-gray-700">
+              <span className="text-[10px]">🛡️</span>
+              <span className="text-[10px] text-gray-400">نماد اعتماد الکترونیکی</span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-gray-800 px-3 py-1.5 rounded-full border border-gray-700">
+              <span className="text-[10px]">✅</span>
+              <span className="text-[10px] text-gray-400">ساماندهی</span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-gray-800 px-3 py-1.5 rounded-full border border-gray-700">
+              <span className="text-[10px]">🔒</span>
+              <span className="text-[10px] text-gray-400">SSL امن</span>
+            </div>
           </div>
         </div>
       </div>

@@ -141,6 +141,27 @@ export default function StoreProductDetailPage() {
   return (
     <>
       <SEO title={`${product.name} | فروشگاه`} description={product.shortDescription || product.description?.slice(0, 160)} keywords={(product.tags || []).join(", ")} image={product.images?.[0]} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: product.name,
+        description: product.description?.slice(0, 500),
+        image: product.images?.[0],
+        sku: product.slug,
+        brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
+        offers: {
+          "@type": "Offer",
+          price: product.salePrice || product.price,
+          priceCurrency: "IRR",
+          availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          url: window.location.href,
+        },
+        aggregateRating: product.rating ? {
+          "@type": "AggregateRating",
+          ratingValue: product.rating,
+          reviewCount: product.reviewCount || 0,
+        } : undefined,
+      }) }} />
     <div className="min-h-screen bg-gray-50">
       {/* Lightbox */}
       {lightboxOpen && product.images?.[selectedImage] && (

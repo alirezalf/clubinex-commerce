@@ -130,7 +130,7 @@ function InvoicePreview({ order }: { order: any }) {
   );
 }
 
-type ReportTab = "overview" | "orders" | "products" | "users" | "invoices" | "dynamic";
+type ReportTab = "overview" | "orders" | "products" | "users" | "views" | "invoices" | "dynamic";
 
 export default function ReportsPage() {
   // ── All data fetched from Convex ──
@@ -251,6 +251,7 @@ export default function ReportsPage() {
     { id: "orders", label: "گزارش سفارشات", icon: ShoppingCart },
     { id: "products", label: "گزارش محصولات", icon: Package },
     { id: "users", label: "گزارش کاربران", icon: Users },
+    { id: "views", label: "بازدید محصولات", icon: Eye },
     { id: "invoices", label: "فاکتورها", icon: FileText },
     { id: "dynamic", label: "گزارش پیشرفته", icon: Zap },
   ];
@@ -555,6 +556,90 @@ export default function ReportsPage() {
                       </span>
                     </td>
                     <td className="p-3 text-xs text-muted-foreground">{u.createdAt ? formatJalaliDate(u.createdAt) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* ── Product Views Report ── */}
+      {activeTab === "views" && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <h3 className="font-semibold text-sm">گزارش بازدید محصولات ({(products ?? []).length} محصول)</h3>
+            <div className="flex items-center gap-2">
+              <select value={exportType} onChange={(e) => setExportType(e.target.value as any)} className="clay-input px-3 py-1.5 text-xs outline-none">
+                <option value="excel">خروجی Excel</option>
+                <option value="csv">خروجی CSV</option>
+              </select>
+              <button onClick={() => {
+                const data = (products ?? []).sort((a: any, b: any) => b.views - a.views).map((p: any) => ({
+                  "نام": p.name,
+                  "بازدید": p.views,
+                  "امتیاز": p.rating ?? 0,
+                  "تعداد نظرات": p.reviewCount ?? 0,
+                  "قیمت": p.price,
+                  "موجودی": p.stock,
+                  "وضعیت": p.isActive ? "فعال" : "غیرفعال",
+                }));
+                if (exportType === "csv") exportToCSV(data, "گزارش-بازدید-محصولات");
+                else exportToExcel(data, "گزارش-بازدید-محصولات");
+              }} className="clay-button flex items-center gap-1 px-3 py-1.5 text-xs">
+                <Download className="h-3 w-3" /> خروجی
+              </button>
+            </div>
+          </div>
+          {/* Top viewed bar chart */}
+          <div className="clay-card p-5">
+            <h4 className="font-semibold text-xs mb-3">۱۰ محصول پربازدید</h4>
+            {products && products.length > 0 ? (
+              <div className="space-y-3">
+                {[...products].sort((a: any, b: any) => b.views - a.views).slice(0, 10).map((p: any) => {
+                  const maxViews = Math.max(...(products ?? []).map((tp: any) => tp.views), 1);
+                  const pct = (p.views / maxViews) * 100;
+                  return (
+                    <div key={p._id}>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="font-medium truncate max-w-[200px]">{p.name}</span>
+                        <span className="text-muted-foreground flex items-center gap-1"><Eye className="h-3 w-3" />{p.views}</span>
+                      </div>
+                      <div className="h-2.5 bg-muted rounded-full overflow-hidden">
+                        <div className="h-full bg-primary rounded-full transition-all duration-1000" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-6">داده‌ای وجود ندارد.</p>
+            )}
+          </div>
+          {/* Full table */}
+          <div className="clay-card overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b bg-muted/50">
+                  <th className="p-3 text-right text-xs font-medium text-muted-foreground">نام محصول</th>
+                  <th className="p-3 text-center text-xs font-medium text-muted-foreground">بازدید</th>
+                  <th className="p-3 text-center text-xs font-medium text-muted-foreground">امتیاز</th>
+                  <th className="p-3 text-center text-xs font-medium text-muted-foreground">نظرات</th>
+                  <th className="p-3 text-right text-xs font-medium text-muted-foreground">قیمت</th>
+                  <th className="p-3 text-center text-xs font-medium text-muted-foreground">وضعیت</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...products ?? []].sort((a: any, b: any) => b.views - a.views).map((p: any) => (
+                  <tr key={p._id} className="border-b hover:bg-muted/30 transition-colors">
+                    <td className="p-3 font-medium text-xs">{p.name}</td>
+                    <td className="p-3 text-center text-xs flex items-center justify-center gap-1"><Eye className="h-3 w-3" /> {p.views}</td>
+                    <td className="p-3 text-center text-xs">{p.rating ? `⭐ ${p.rating}` : "—"}</td>
+                    <td className="p-3 text-center text-xs">{p.reviewCount ?? 0}</td>
+                    <td className="p-3 text-xs">{p.price.toLocaleString("fa-IR")} ریال</td>
+                    <td className="p-3 text-center">
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full ${p.isActive ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"}`}>{p.isActive ? "فعال" : "غیرفعال"}</span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
