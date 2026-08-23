@@ -294,6 +294,9 @@ const schema = defineSchema(
       senderEmail: v.optional(v.string()),
       senderPhone: v.optional(v.string()),
       ipAddress: v.optional(v.string()),
+      chatEnded: v.optional(v.boolean()),
+      endedBy: v.optional(v.string()),
+      endedAt: v.optional(v.number()),
     })
       .index("by_chatId", ["chatId"])
       .index("by_sender", ["senderId"])
@@ -411,6 +414,18 @@ const schema = defineSchema(
     })
       .index("by_key", ["key"])
       .index("by_category", ["category"]),
+
+    chatRatings: defineTable({
+      chatId: v.string(),
+      sessionId: v.string(),
+      rating: v.number(),
+      feedback: v.optional(v.string()),
+      guestName: v.optional(v.string()),
+      guestEmail: v.optional(v.string()),
+      ratedAt: v.number(),
+    })
+      .index("by_chatId", ["chatId"])
+      .index("by_sessionId", ["sessionId"]),
 
     licenses: defineTable({
       key: v.string(),
