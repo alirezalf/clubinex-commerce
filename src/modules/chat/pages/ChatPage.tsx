@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { ChatReadTicks, UnreadDivider } from "../components/ChatReadTicks";
 import { ChatDateSeparator, formatExactTime, isDifferentDay } from "../components/ChatDateSeparator";
+import { JalaliDateRange } from "@/components/ui/JalaliDatePicker";
+import { parseJalaliString } from "@/lib/jalali";
 
 type FilterTab = "all" | "unread" | "active" | "ended";
 
@@ -66,14 +68,14 @@ export default function ChatPage() {
         if (!c.guestName?.toLowerCase().includes(s) && !c.guestEmail?.toLowerCase().includes(s) &&
             !c.guestPhone?.includes(s) && !c.ipAddress?.includes(s)) return false;
       }
-      // فیلتر تاریخ
+      // فیلتر تاریخ شمسی
       if (dateFrom) {
-        const from = new Date(dateFrom).getTime();
-        if (c.lastMessage?.createdAt < from) return false;
+        const d = parseJalaliString(dateFrom);
+        if (d && c.lastMessage?.createdAt < d.getTime()) return false;
       }
       if (dateTo) {
-        const to = new Date(dateTo).getTime() + 86400000;
-        if (c.lastMessage?.createdAt > to) return false;
+        const d = parseJalaliString(dateTo);
+        if (d && c.lastMessage?.createdAt > d.getTime() + 86400000) return false;
       }
       return true;
     });
@@ -213,16 +215,7 @@ export default function ChatPage() {
             {showFilters && (
               <div className="mt-2 space-y-2 p-2 rounded-lg bg-muted/30">
                 <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-[9px] text-muted-foreground block mb-0.5">از تاریخ</label>
-                    <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
-                      className="clay-input w-full px-2 py-1 text-[10px] outline-none" />
-                  </div>
-                  <div>
-                    <label className="text-[9px] text-muted-foreground block mb-0.5">تا تاریخ</label>
-                    <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}
-                      className="clay-input w-full px-2 py-1 text-[10px] outline-none" />
-                  </div>
+                  <JalaliDateRange from={dateFrom} to={dateTo} onFromChange={setDateFrom} onToChange={setDateTo} />
                 </div>
                 {(dateFrom || dateTo) && (
                   <button onClick={() => { setDateFrom(""); setDateTo(""); }}

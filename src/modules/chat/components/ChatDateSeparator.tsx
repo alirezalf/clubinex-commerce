@@ -1,7 +1,8 @@
 /**
  * ChatDateSeparator — جداکننده تاریخ در چت
- * نمایش زیبای تاریخ بین گروه‌های پیام
+ * نمایش زیبای تاریخ شمسی بین گروه‌های پیام
  */
+import { formatJalaliFull, formatJalaliDate } from "@/lib/jalali";
 
 interface ChatDateSeparatorProps {
   timestamp: number;
@@ -19,12 +20,7 @@ export function ChatDateSeparator({ timestamp }: ChatDateSeparatorProps) {
   } else if (d.toDateString() === yesterday.toDateString()) {
     label = "دیروز";
   } else {
-    label = d.toLocaleDateString("fa-IR", {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+    label = formatJalaliFull(d);
   }
 
   return (
@@ -53,10 +49,7 @@ export function formatExactTime(ts: number): string {
  */
 export function formatDateTime(ts: number): string {
   const d = new Date(ts);
-  const datePart = d.toLocaleDateString("fa-IR", {
-    month: "short",
-    day: "numeric",
-  });
+  const datePart = formatJalaliDate(d);
   const timePart = d.toLocaleTimeString("fa-IR", {
     hour: "2-digit",
     minute: "2-digit",

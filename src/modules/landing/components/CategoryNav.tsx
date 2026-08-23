@@ -1,5 +1,8 @@
+/**
+ * CategoryNav — نوار دسته‌بندی افقی زیر ناوبری
+ * آیکون‌ها بالا و نام زیرش — طراحی مدرن و زیبا
+ */
 import { useRef, useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
@@ -21,17 +24,12 @@ const CATEGORY_ICONS: Record<string, string> = {
   cars: "🚗",
 };
 
-/**
- * نوار دسته‌بندی افقی زیر ناوبری
- * قابل اسکرول با فلش‌های چپ و راست
- */
 export function CategoryNav() {
   const categories = useQuery(api.categories.listActive);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
-  /** بررسی امکان اسکرول */
   const checkScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
@@ -45,26 +43,24 @@ export function CategoryNav() {
     return () => window.removeEventListener("resize", checkScroll);
   }, [categories]);
 
-  /** اسکرول با فلش‌ها */
   const scroll = (dir: "left" | "right") => {
     const el = scrollRef.current;
     if (!el) return;
-    const amount = dir === "right" ? -200 : 200;
-    el.scrollBy({ left: amount, behavior: "smooth" });
+    el.scrollBy({ left: dir === "right" ? -250 : 250, behavior: "smooth" });
   };
 
   if (!categories || categories.length === 0) return null;
 
   return (
-    <div className="sticky top-[52px] z-40 bg-white/95 backdrop-blur-xl border-b border-gray-100 shadow-sm">
+    <div className="sticky top-[52px] z-40 bg-white/90 backdrop-blur-xl border-b border-gray-100/80 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
       <div className="mx-auto max-w-7xl relative">
         {/* فلش راست */}
         {canScrollRight && (
           <button
             onClick={() => scroll("right")}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 items-center justify-center bg-gradient-to-l from-white via-white to-transparent text-gray-500 hover:text-primary transition-colors"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center bg-gradient-to-l from-white via-white/90 to-transparent text-gray-400 hover:text-primary transition-colors"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-5 w-5" />
           </button>
         )}
 
@@ -72,28 +68,36 @@ export function CategoryNav() {
         <div
           ref={scrollRef}
           onScroll={checkScroll}
-          className="flex items-center gap-1 px-4 py-2 overflow-x-auto scrollbar-hide"
+          className="flex items-end gap-0.5 px-6 py-3 overflow-x-auto scrollbar-hide"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {/* همه محصولات */}
           <Link
             to="/products"
-            className="shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary/5 transition-all"
+            className="shrink-0 flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl text-center hover:bg-primary/5 transition-all group min-w-[72px]"
           >
-            <span className="text-base">🛒</span>
-            همه محصولات
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/10 to-primary/5 group-hover:from-primary/20 group-hover:to-primary/10 transition-all group-hover:scale-110 group-hover:shadow-md shadow-sm">
+              <span className="text-xl">🛒</span>
+            </div>
+            <span className="text-[11px] font-semibold text-gray-600 group-hover:text-primary transition-colors leading-tight">
+              همه محصولات
+            </span>
           </Link>
 
           {categories.map((cat: any) => (
             <Link
               key={cat._id}
               to={`/products?category=${cat.slug}`}
-              className="shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary/5 transition-all group"
+              className="shrink-0 flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl text-center hover:bg-primary/5 transition-all group min-w-[72px]"
             >
-              <span className="text-base group-hover:scale-110 transition-transform">
-                {CATEGORY_ICONS[cat.slug] || "📂"}
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100/80 group-hover:from-primary/10 group-hover:to-primary/5 transition-all group-hover:scale-110 group-hover:shadow-md shadow-sm">
+                <span className="text-xl group-hover:scale-110 transition-transform">
+                  {CATEGORY_ICONS[cat.slug] || "📂"}
+                </span>
+              </div>
+              <span className="text-[11px] font-semibold text-gray-600 group-hover:text-primary transition-colors leading-tight line-clamp-2">
+                {cat.name}
               </span>
-              {cat.name}
             </Link>
           ))}
         </div>
@@ -102,9 +106,9 @@ export function CategoryNav() {
         {canScrollLeft && (
           <button
             onClick={() => scroll("left")}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 items-center justify-center bg-gradient-to-r from-white via-white to-transparent text-gray-500 hover:text-primary transition-colors"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 flex h-10 w-10 items-center justify-center bg-gradient-to-r from-white via-white/90 to-transparent text-gray-400 hover:text-primary transition-colors"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-5 w-5" />
           </button>
         )}
       </div>

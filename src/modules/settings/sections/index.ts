@@ -1,4 +1,4 @@
-import { Settings, Globe, Share2, Palette, Type, CreditCard, Truck, Hash, Mail, Phone, Bell, Shield, Lock, Key, Database, FileText, Languages, HelpCircle } from "lucide-react";
+import { Settings, Globe, Share2, Palette, Type, CreditCard, Truck, Hash, Mail, Phone, Bell, Shield, Lock, Key, Database, FileText, Languages, HelpCircle, MessageSquare } from "lucide-react";
 import { lazy, ComponentType } from "react";
 
 /**
@@ -33,6 +33,7 @@ const SeedSection = lazy(() => import("./SeedSection"));
 const ContentSection = lazy(() => import("./ContentSection"));
 const TranslationsSection = lazy(() => import("./TranslationsSection"));
 const ChatFaqSection = lazy(() => import("./ChatFaqSection"));
+const ChatThemeSection = lazy(() => import("./ChatThemeSection"));
 
 export const SECTION_GROUPS = [
   { label: "عمومی", items: ["general", "seo", "social"] },
@@ -41,7 +42,7 @@ export const SECTION_GROUPS = [
   { label: "فروش", items: ["payment", "shipping", "tax"] },
   { label: "ارتباطات", items: ["email", "sms", "notifications"] },
   { label: "امنیت", items: ["captcha", "lockscreen", "license"] },
-  { label: "چت", items: ["chatfaq"] },
+  { label: "چت", items: ["chattheme", "chatfaq"] },
   { label: "ابزار", items: ["seed"] },
 ];
 
@@ -63,6 +64,7 @@ export const SECTIONS: SectionConfig[] = [
   { id: "seed", label: "داده‌های تستی", desc: "ایجاد نمونه", icon: Database, component: SeedSection },
   { id: "content", label: "مدیریت محتوا", desc: "صفحات قانونی و لوگوها", icon: FileText, component: ContentSection },
   { id: "translations", label: "ترجمه‌ها (چندزبانه)", desc: "ویرایش ترجمه‌های فارسی/انگلیسی", icon: Languages, component: TranslationsSection },
+  { id: "chattheme", label: "ظاهر چت زنده", desc: "رنگ و ظاهر ویجت چت", icon: MessageSquare, component: ChatThemeSection },
   { id: "chatfaq", label: "سؤالات متداول چت", desc: "FAQ برای چت زنده", icon: HelpCircle, component: ChatFaqSection },
 ];
 
