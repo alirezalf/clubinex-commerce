@@ -292,6 +292,8 @@ const schema = defineSchema(
       sessionId: v.optional(v.string()),
       senderName: v.optional(v.string()),
       senderEmail: v.optional(v.string()),
+      senderPhone: v.optional(v.string()),
+      ipAddress: v.optional(v.string()),
     })
       .index("by_chatId", ["chatId"])
       .index("by_sender", ["senderId"])

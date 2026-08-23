@@ -2,7 +2,10 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
-/** لیست همه پیام‌ها برای ادمین (شامل پیام‌های مهمان) */
+/**
+ * لیست همه چت‌ها برای ادمین (شامل چت‌های مهمان)
+ * هر آیتم شامل اطلاعات هویتی مهمان (نام، ایمیل، تلفن، IP) است
+ */
 export const listAll = query({
   args: {},
   handler: async (ctx) => {
@@ -10,13 +13,71 @@ export const listAll = query({
     if (!userId) return [];
     const userIdStr = userId as unknown as string;
     const allMessages = await ctx.db.query("messages").collect();
-    return allMessages
-      .filter((m) => m.senderId === userIdStr || m.receiverId === userIdStr || m.sessionId?.startsWith("guest-"))
-      .sort((a, b) => a.createdAt - b.createdAt);
+
+    // پیام‌های مرتبط با ادمین یا مهمان
+    const relevant = allMessages.filter(
+      (m) =>
+        m.senderId === userIdStr ||
+        m.receiverId === userIdStr ||
+        m.sessionId?.startsWith("guest-")
+    );
+
+    // گروه‌بندی بر اساس chatId
+    const chatMap = new Map<string, any[]>();
+    for (const msg of relevant) {
+      const existing = chatMap.get(msg.chatId) || [];
+      existing.push(msg);
+      chatMap.set(msg.chatId, existing);
+    }
+
+    // ساخت لیست چت‌ها با اطلاعات هویتی
+    const result: any[] = [];
+    for (const [chatId, msgs] of chatMap) {
+      msgs.sort((a, b) => a.createdAt - b.createdAt);
+      const lastMsg = msgs[msgs.length - 1];
+
+      // استخراج اطلاعات هویتی مهمان از پیام‌ها
+      const guestMessages = msgs.filter(
+        (m) => m.sessionId?.startsWith("guest-") || m.senderId.startsWith("guest-")
+      );
+      const guestInfo = guestMessages[0] || {};
+
+      // شمارش پیام‌های خوانده‌نشده برای ادمین
+      const unread = msgs.filter(
+        (m) => m.receiverId === userIdStr && !m.isRead
+      ).length;
+
+      // آیا مهمان آنلاین است (پیام در ۵ دقیقه اخیر)
+      const isOnline = msgs.some(
+        (m) =>
+          m.senderId.startsWith("guest-") &&
+          Date.now() - m.createdAt < 5 * 60 * 1000
+      );
+
+      result.push({
+        chatId,
+        partnerId: guestInfo.senderId || chatId,
+        guestName: guestInfo.senderName || "ناشناس",
+        guestEmail: guestInfo.senderEmail || "",
+        guestPhone: guestInfo.senderPhone || "",
+        ipAddress: guestInfo.ipAddress || "",
+        lastMessage: lastMsg,
+        unread,
+        isOnline,
+        messageCount: msgs.length,
+      });
+    }
+
+    // مرتب‌سازی بر اساس آخرین پیام
+    result.sort((a, b) => b.lastMessage.createdAt - a.lastMessage.createdAt);
+    return result;
   },
 });
 
-/** لیست پیام‌ها بر اساس sessionId (چت مهمان) */
+/**
+ * لیست پیام‌ها بر اساس sessionId (چت مهمان)
+ * هم برای ویجت مهمان و هم برای نمایش در پنل
+ */
 export const listBySession = query({
   args: { sessionId: v.string() },
   handler: async (ctx, args) => {
@@ -50,7 +111,9 @@ export const listBySession = query({
   },
 });
 
-/** لیست پیام‌ها بر اساس chatId */
+/**
+ * دریافت پیام‌های یک چت خاص (برای پنل ادمین)
+ */
 export const getByChat = query({
   args: { chatId: v.string() },
   handler: async (ctx, args) => {
@@ -62,27 +125,31 @@ export const getByChat = query({
   },
 });
 
-/** چت‌های من */
-export const getMyChats = query({
-  args: {},
-  handler: async (ctx) => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return [];
-    const userIdStr = userId as unknown as string;
-    const all = await ctx.db.query("messages").collect();
-    const myMessages = all.filter(
-      (m) => m.senderId === userIdStr || m.receiverId === userIdStr
-    );
-    const chatMap = new Map<string, any>();
-    for (const msg of myMessages) {
-      const existing = chatMap.get(msg.chatId);
-      if (!existing || msg.createdAt > existing.createdAt) chatMap.set(msg.chatId, msg);
-    }
-    return Array.from(chatMap.values()).sort((a, b) => b.createdAt - a.createdAt);
+/**
+ * دریافت اطلاعات مهمان بر اساس sessionId
+ */
+export const getGuestInfo = query({
+  args: { sessionId: v.string() },
+  handler: async (ctx, args) => {
+    const msgs = await ctx.db
+      .query("messages")
+      .withIndex("by_sender", (q) => q.eq("senderId", args.sessionId))
+      .order("asc")
+      .first();
+    if (!msgs) return null;
+    return {
+      name: msgs.senderName || "ناشناس",
+      email: msgs.senderEmail || "",
+      phone: msgs.senderPhone || "",
+      ip: msgs.ipAddress || "",
+      sessionId: args.sessionId,
+    };
   },
 });
 
-/** ارسال پیام (کاربر لاگین‌شده) */
+/**
+ * ارسال پیام (کاربر لاگین‌شده — ادمین/اپراتور)
+ */
 export const send = mutation({
   args: {
     receiverId: v.string(),
@@ -93,16 +160,20 @@ export const send = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
-    // اگر chatId ارسال شود، از آن استفاده کن، وگرنه بر اساس sessionId کاربر مهمان
+
     let chatId = args.chatId;
     if (!chatId) {
-      // اگر receiver یک guest session باشد، از receiverId به عنوان chatId استفاده کن
       if (args.receiverId.startsWith("guest-")) {
         chatId = args.receiverId;
       } else {
         chatId = [userId, args.receiverId].sort().join("-");
       }
     }
+
+    // دریافت نام ادمین
+    const adminUser = await ctx.db.get(userId);
+    const adminName = adminUser?.name || "اپراتور";
+
     return await ctx.db.insert("messages", {
       chatId,
       senderId: userId as unknown as string,
@@ -111,17 +182,23 @@ export const send = mutation({
       attachments: args.attachments,
       isRead: false,
       createdAt: Date.now(),
+      senderName: adminName,
     });
   },
 });
 
-/** ارسال پیام مهمان (بدون احراز هویت) */
+/**
+ * ارسال پیام مهمان (بدون احراز هویت)
+ * شامل نام، ایمیل، تلفن و IP
+ */
 export const sendGuest = mutation({
   args: {
     sessionId: v.string(),
     body: v.string(),
     senderName: v.string(),
     senderEmail: v.optional(v.string()),
+    senderPhone: v.optional(v.string()),
+    ipAddress: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("messages", {
@@ -134,11 +211,15 @@ export const sendGuest = mutation({
       sessionId: args.sessionId,
       senderName: args.senderName,
       senderEmail: args.senderEmail,
+      senderPhone: args.senderPhone,
+      ipAddress: args.ipAddress,
     });
   },
 });
 
-/** علامت خوانده شدن */
+/**
+ * علامت خوانده شدن
+ */
 export const markRead = mutation({
   args: {
     chatId: v.optional(v.string()),
