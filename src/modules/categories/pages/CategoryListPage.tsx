@@ -121,7 +121,7 @@ export default function CategoryListPage() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [showForm, setShowForm] = useState(false);
   const [editCat, setEditCat] = useState<Category | null>(null);
-  const [form, setForm] = useState({ name: "", slug: "", description: "", parentId: "", isActive: true, features: "" });
+  const [form, setForm] = useState({ name: "", slug: "", description: "", parentId: "", isActive: true, features: "", image: "" });
 
   const rootCategories = (categories || []).filter((c: Category) => !c.parentId).sort((a: Category, b: Category) => a.order - b.order);
 
@@ -144,24 +144,24 @@ export default function CategoryListPage() {
     try {
       if (editCat) {
         const parsedFeatures = form.features ? form.features.split(",").map((f) => { const [k, ...l] = f.trim().split(":"); return { key: k?.trim() || "", label: l.join(":").trim() || k?.trim() || "" }; }).filter((f) => f.key) : undefined;
-        await updateCategory({ categoryId: editCat._id as any, name: form.name, slug: form.slug, description: form.description || undefined, features: parsedFeatures } as any);
+        await updateCategory({ categoryId: editCat._id as any, name: form.name, slug: form.slug, description: form.description || undefined, features: parsedFeatures, image: form.image || undefined } as any);
         toast.success("دسته‌بندی بروزرسانی شد.");
       } else {
         const level = form.parentId ? (categories?.find((c: Category) => c._id === form.parentId)?.level ?? 0) + 1 : 0;
         const parsedFeatures = form.features ? form.features.split(",").map((f) => { const [k, ...l] = f.trim().split(":"); return { key: k?.trim() || "", label: l.join(":").trim() || k?.trim() || "" }; }).filter((f) => f.key) : undefined;
-        await createCategory({ name: form.name, slug: form.slug || undefined, description: form.description || undefined, parentId: (form.parentId || undefined) as any, order: categories?.length || 0, features: parsedFeatures } as any);
+        await createCategory({ name: form.name, slug: form.slug || undefined, description: form.description || undefined, parentId: (form.parentId || undefined) as any, order: categories?.length || 0, features: parsedFeatures, image: form.image || undefined } as any);
         toast.success("دسته‌بندی جدید ایجاد شد.");
       }
       setShowForm(false);
       setEditCat(null);
-      setForm({ name: "", slug: "", description: "", parentId: "", isActive: true, features: "" });
+      setForm({ name: "", slug: "", description: "", parentId: "", isActive: true, features: "", image: "" });
     } catch { toast.error("خطا در ذخیره‌سازی."); }
   };
 
   const handleEdit = (cat: any) => {
     setEditCat(cat);
     const feats = (cat.features || []).map((f: any) => `${f.key}:${f.label}`).join(", ");
-    setForm({ name: cat.name, slug: cat.slug, description: cat.description || "", parentId: cat.parentId || "", isActive: cat.isActive, features: feats });
+    setForm({ name: cat.name, slug: cat.slug, description: cat.description || "", parentId: cat.parentId || "", isActive: cat.isActive, features: feats, image: (cat as any).image || "" });
     setShowForm(true);
   };
 
@@ -181,7 +181,7 @@ export default function CategoryListPage() {
         </div>
         <div className="flex items-center gap-2">
           <button onClick={expandAll} className="clay-button px-4 py-2 text-xs font-semibold">باز کردن همه</button>
-          <button onClick={() => { setEditCat(null); setForm({ name: "", slug: "", description: "", parentId: "", isActive: true, features: "" }); setShowForm(true); }} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
+          <button onClick={() => { setEditCat(null); setForm({ name: "", slug: "", description: "", parentId: "", isActive: true, features: "", image: "" }); setShowForm(true); }} className="clay-button flex items-center gap-2 px-4 py-2 text-sm font-semibold">
             <Plus className="h-4 w-4" /> دسته جدید
           </button>
         </div>
@@ -212,6 +212,17 @@ export default function CategoryListPage() {
             <div>
               <label className="text-sm text-muted-foreground mb-1 block">توضیحات</label>
               <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="clay-input w-full p-3 text-sm outline-none" />
+            </div>
+            <div className="md:col-span-2">
+              <label className="text-sm text-muted-foreground mb-1 block">تصویر دسته‌بندی (URL)</label>
+              <div className="flex gap-3 items-start">
+                <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://example.com/image.jpg" className="clay-input flex-1 p-3 text-sm outline-none" dir="ltr" />
+                {form.image && (
+                  <div className="w-16 h-16 rounded-xl overflow-hidden border shrink-0">
+                    <img src={form.image} alt="پیش‌نمایش" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           <div>

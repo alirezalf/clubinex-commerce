@@ -90,10 +90,14 @@ export function CategoryNav() {
               to={`/products?category=${cat.slug}`}
               className="shrink-0 flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl text-center hover:bg-primary/5 transition-all group min-w-[72px]"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100/80 group-hover:from-primary/10 group-hover:to-primary/5 transition-all group-hover:scale-110 group-hover:shadow-md shadow-sm">
-                <span className="text-xl group-hover:scale-110 transition-transform">
-                  {CATEGORY_ICONS[cat.slug] || "📂"}
-                </span>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-gray-50 to-gray-100/80 group-hover:from-primary/10 group-hover:to-primary/5 transition-all group-hover:scale-110 group-hover:shadow-md shadow-sm overflow-hidden">
+                {cat.image ? (
+                  <img src={cat.image} alt={cat.name} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-xl group-hover:scale-110 transition-transform">
+                    {CATEGORY_ICONS[cat.slug] || "📂"}
+                  </span>
+                )}
               </div>
               <span className="text-[11px] font-semibold text-gray-600 group-hover:text-primary transition-colors leading-tight line-clamp-2">
                 {cat.name}

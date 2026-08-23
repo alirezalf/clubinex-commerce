@@ -29,10 +29,8 @@ function DateSep({ timestamp }: { timestamp: number }) {
   else if (d.toDateString() === yesterday.toDateString()) label = "دیروز";
   else label = d.toLocaleDateString("fa-IR", { weekday: "long", month: "long", day: "numeric" });
   return (
-    <div className="flex items-center gap-3 my-3">
-      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-purple-200 to-transparent" />
-      <span className="text-[10px] text-purple-400 bg-purple-50/80 border border-purple-100 px-3 py-0.5 rounded-full font-medium">{label}</span>
-      <div className="flex-1 h-px bg-gradient-to-r from-transparent via-purple-200 to-transparent" />
+    <div className="flex items-center gap-2 my-2 px-2">
+      <span className="text-[9px] text-purple-400 bg-purple-50/80 border border-purple-100 px-2 py-0.5 rounded-full font-medium whitespace-nowrap shrink-0">{label}</span>
     </div>
   );
 }
