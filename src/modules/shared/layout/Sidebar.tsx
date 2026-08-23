@@ -1,10 +1,24 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, type ComponentType } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { useAppName } from "@/hooks/use-app-name";
 import { applySidebarTheme, getCurrentSidebarTheme } from "@/config/sidebar-themes";
+import {
+  LayoutDashboard, Package, FolderTree, SlidersHorizontal, Scale, Tag,
+  ShoppingCart, ShoppingBag, CreditCard, Gift, Truck, CalendarDays,
+  Users, MessageSquare, Bell, BarChart3, Newspaper, Shield, FileText,
+  User, Settings, ChevronDown, Search as SearchIcon,
+} from "lucide-react";
 
 const STORAGE_KEY = "sidebar_groups";
+
+/** نقشه آیکون‌ها — با نام رشته‌ای قابل فعال‌سازی است */
+const ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
+  LayoutDashboard, Package, FolderTree, SlidersHorizontal, Scale, Tag,
+  ShoppingCart, ShoppingBag, CreditCard, Gift, Truck, CalendarDays,
+  Users, MessageSquare, Bell, BarChart3, Newspaper, Shield, FileText,
+  User, Settings,
+};
 
 interface SidebarGroup {
   id: string;
@@ -16,57 +30,57 @@ const NAV_GROUPS: SidebarGroup[] = [
   {
     id: "home",
     label: "خانه",
-    items: [{ to: "/dashboard", icon: "🏠", label: "داشبورد" }],
+    items: [{ to: "/dashboard", icon: "LayoutDashboard", label: "داشبورد" }],
   },
   {
     id: "shop",
     label: "فروشگاه",
     items: [
-      { to: "/dashboard/products", icon: "📦", label: "محصولات" },
-      { to: "/dashboard/categories", icon: "📂", label: "دسته‌بندی‌ها" },
-      { to: "/dashboard/features", icon: "⚙️", label: "ویژگی محصولات" },
-      { to: "/dashboard/compare", icon: "⚖️", label: "مقایسه محصولات" },
-      { to: "/dashboard/brands", icon: "🏷️", label: "برندها" },
+      { to: "/dashboard/products", icon: "Package", label: "محصولات" },
+      { to: "/dashboard/categories", icon: "FolderTree", label: "دسته‌بندی‌ها" },
+      { to: "/dashboard/features", icon: "SlidersHorizontal", label: "ویژگی محصولات" },
+      { to: "/dashboard/compare", icon: "Scale", label: "مقایسه محصولات" },
+      { to: "/dashboard/brands", icon: "Tag", label: "برندها" },
     ],
   },
   {
     id: "sales",
     label: "فروش و سفارشات",
     items: [
-      { to: "/dashboard/orders", icon: "🛒", label: "سفارشات" },
-      { to: "/dashboard/cart", icon: "🧺", label: "سبد خرید" },
-      { to: "/dashboard/checkout", icon: "💳", label: "تسویه حساب" },
-      { to: "/dashboard/discounts", icon: "🎁", label: "تخفیف‌ها" },
-      { to: "/dashboard/shipping", icon: "🚚", label: "روش ارسال" },
-      { to: "/dashboard/bookings", icon: "📅", label: "نوبت‌دهی و رزرو" },
+      { to: "/dashboard/orders", icon: "ShoppingBag", label: "سفارشات" },
+      { to: "/dashboard/cart", icon: "ShoppingCart", label: "سبد خرید" },
+      { to: "/dashboard/checkout", icon: "CreditCard", label: "تسویه حساب" },
+      { to: "/dashboard/discounts", icon: "Gift", label: "تخفیف‌ها" },
+      { to: "/dashboard/shipping", icon: "Truck", label: "روش ارسال" },
+      { to: "/dashboard/bookings", icon: "CalendarDays", label: "نوبت‌دهی و رزرو" },
     ],
   },
   {
     id: "communication",
     label: "ارتباطات",
     items: [
-      { to: "/dashboard/users", icon: "👥", label: "کاربران" },
-      { to: "/dashboard/tickets", icon: "🎫", label: "تیکت و پشتیبانی" },
-      { to: "/dashboard/chat", icon: "💬", label: "چت زنده" },
-      { to: "/dashboard/notifications", icon: "🔔", label: "اعلان‌ها" },
+      { to: "/dashboard/users", icon: "Users", label: "کاربران" },
+      { to: "/dashboard/tickets", icon: "FileText", label: "تیکت و پشتیبانی" },
+      { to: "/dashboard/chat", icon: "MessageSquare", label: "چت زنده" },
+      { to: "/dashboard/notifications", icon: "Bell", label: "اعلان‌ها" },
     ],
   },
   {
     id: "reports",
     label: "گزارش‌ها",
     items: [
-      { to: "/dashboard/reports", icon: "📊", label: "گزارش‌ها و تحلیل" },
-      { to: "/dashboard/blog", icon: "📰", label: "بلاگ و اخبار" },
+      { to: "/dashboard/reports", icon: "BarChart3", label: "گزارش‌ها و تحلیل" },
+      { to: "/dashboard/blog", icon: "Newspaper", label: "بلاگ و اخبار" },
     ],
   },
   {
     id: "system",
     label: "مدیریت سیستم",
     items: [
-      { to: "/dashboard/roles", icon: "🔐", label: "نقش‌ها و دسترسی" },
-      { to: "/dashboard/templates", icon: "📝", label: "قالب‌ها" },
-      { to: "/dashboard/profile", icon: "👤", label: "پروفایل من" },
-      { to: "/dashboard/settings", icon: "⚙️", label: "تنظیمات" },
+      { to: "/dashboard/roles", icon: "Shield", label: "نقش‌ها و دسترسی" },
+      { to: "/dashboard/templates", icon: "FileText", label: "قالب‌ها" },
+      { to: "/dashboard/profile", icon: "User", label: "پروفایل من" },
+      { to: "/dashboard/settings", icon: "Settings", label: "تنظیمات" },
     ],
   },
 ];
@@ -82,12 +96,9 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const appName = useAppName();
   const navigate = useNavigate();
 
-  // اعمال تم سایدبار هنگام بارگذاری و تغییر
   useEffect(() => {
     const themeId = getCurrentSidebarTheme();
     applySidebarTheme(themeId);
-
-    // گوش دادن به تغییرات تم
     const interval = setInterval(() => {
       const current = getCurrentSidebarTheme();
       applySidebarTheme(current);
@@ -95,7 +106,6 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
     return () => clearInterval(interval);
   }, []);
 
-  // وضعیت باز/بسته گروه‌ها
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -114,7 +124,6 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
     setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  // جستجو
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredGroups = useMemo(() => {
@@ -155,7 +164,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
             {appName?.[0] || "C"}
           </div>
           <span className="text-sm font-bold truncate" style={{ color: "var(--sb-text)" }}>
-            {appName || "Clubinex"}
+            {appName || "Store"}
           </span>
         </Link>
 
@@ -188,12 +197,10 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
         {/* ── جستجو ── */}
         <div className="px-3 py-2.5">
           <div className="relative">
-            <span
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none"
+            <SearchIcon
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 pointer-events-none"
               style={{ color: "var(--sb-text-muted)" }}
-            >
-              🔍
-            </span>
+            />
             <input
               type="text"
               value={searchQuery}
@@ -242,15 +249,13 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
                   }}
                 >
                   <span>{group.label}</span>
-                  <span
-                    className="text-[10px] transition-transform duration-200"
+                  <ChevronDown
+                    className="h-3 w-3 transition-transform duration-200"
                     style={{
                       color: "var(--sb-text-muted)",
-                      transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                      transform: isExpanded ? "rotate(0deg)" : "rotate(-90deg)",
                     }}
-                  >
-                    ▾
-                  </span>
+                  />
                 </button>
 
                 {/* ── آیتم‌های گروه ── */}
@@ -258,6 +263,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
                   <div className="mt-0.5" style={{ gap: "var(--sb-item-gap)", display: "flex", flexDirection: "column" }}>
                     {group.items.map((item) => {
                       const isActive = location.pathname === item.to;
+                      const IconComp = ICON_MAP[item.icon];
                       return (
                         <Link
                           key={item.to}
@@ -277,7 +283,11 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
                             if (!isActive) e.currentTarget.style.background = "transparent";
                           }}
                         >
-                          <span className="text-base">{item.icon}</span>
+                          {IconComp ? (
+                            <IconComp className="h-4 w-4 shrink-0" />
+                          ) : (
+                            <span className="text-base">•</span>
+                          )}
                           <span>{item.label}</span>
                         </Link>
                       );

@@ -3,6 +3,7 @@ import { api } from "@/convex/_generated/api";
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
+import { jalaliToIso } from "@/lib/jalali";
 import { Search, Plus, Trash2, ChevronLeft, ChevronRight, ToggleLeft, ToggleRight, ArrowUpDown, ArrowUp, ArrowDown, RotateCcw } from "lucide-react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { formatJalaliDate } from "@/lib/jalali";
@@ -60,9 +61,11 @@ export default function DiscountListPage() {
     if (!code) { toast.error("کد تخفیف را وارد کنید."); return; }
     if (!startDate || !endDate) { toast.error("تاریخ شروع و پایان را انتخاب کنید."); return; }
     try {
-      const startTs = new Date(startDate).getTime();
-      const endTs = new Date(endDate).getTime();
-      if (isNaN(startTs) || isNaN(endTs)) { toast.error("تاریخ نامعتبر است."); return; }
+      const startIso = startDate ? jalaliToIso(startDate) : "";
+      const endIso = endDate ? jalaliToIso(endDate) : "";
+      const startTs = startIso ? new Date(startIso).getTime() : 0;
+      const endTs = endIso ? new Date(endIso).getTime() : 0;
+      if (!startTs || !endTs) { toast.error("تاریخ نامعتبر است."); return; }
       if (endTs <= startTs) { toast.error("تاریخ پایان باید بعد از تاریخ شروع باشد."); return; }
 
       await createDiscount({
