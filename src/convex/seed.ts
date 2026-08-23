@@ -92,6 +92,7 @@ export const seedAll = mutation({
       ["telegram", "https://t.me/clubinex", "social"],
       ["whatsapp", "۰۹۱۲۱۲۳۴۵۶۷", "social"],
       ["captchaEnabled", false, "captcha"],
+      ["contactWorkingHours", "شنبه تا پنج‌شنبه ۹ تا ۱۸", "about"],
     ];
     for (const [key, value, category] of settingsData) {
       const existing = await ctx.db.query("settings").withIndex("by_key", (q) => q.eq("key", key)).first();

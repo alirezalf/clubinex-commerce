@@ -1,10 +1,18 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, Mail, Phone, MapPin, Send, Clock } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { useAppName } from "@/hooks/use-app-name";
 import { SEO } from "@/components/SEO";
 import { toast } from "sonner";
 
 export default function ContactPage() {
+  const appName = useAppName();
+  const sitePhone = useQuery(api.settings.get, { key: "sitePhone" });
+  const siteEmail = useQuery(api.settings.get, { key: "siteEmail" });
+  const siteAddress = useQuery(api.settings.get, { key: "siteAddress" });
+  const workingHours = useQuery(api.settings.get, { key: "contactWorkingHours" });
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -28,11 +36,11 @@ export default function ContactPage() {
 
   return (
     <>
-      <SEO title="تماس با ما | فروشگاه" description="ارتباط با ما برای پشتیبانی و سوالات" />
+      <SEO title={`تماس با ما | ${appName}`} description="ارتباط با ما برای پشتیبانی و سوالات" />
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-background/95 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link to="/" className="text-lg font-bold">Clubinex Commerce</Link>
+          <Link to="/" className="text-lg font-bold">{appName}</Link>
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
             <ArrowRight className="h-4 w-4" /> بازگشت به خانه
           </Link>
@@ -52,10 +60,10 @@ export default function ContactPage() {
           <div className="space-y-6">
             <h2 className="font-bold text-lg">اطلاعات تماس</h2>
             {[
-              { icon: Phone, label: "تلفن", value: "۰۲۱-۱۲۳۴۵۶۷۸", dir: "ltr" as const },
-              { icon: Mail, label: "ایمیل", value: "support@clubinex.com" },
-              { icon: MapPin, label: "آدرس", value: "تهران، خیابان ولیعصر، پلاک ۱۲۳" },
-              { icon: Clock, label: "ساعات کاری", value: "شنبه تا پنج‌شنبه ۹ تا ۱۸" },
+              { icon: Phone, label: "تلفن", value: String(sitePhone || "۰۲۱-۱۲۳۴۵۶۷۸"), dir: "ltr" as const },
+              { icon: Mail, label: "ایمیل", value: String(siteEmail || "support@clubinex.com") },
+              { icon: MapPin, label: "آدرس", value: String(siteAddress || "تهران، خیابان ولیعصر، پلاک ۱۲۳") },
+              { icon: Clock, label: "ساعات کاری", value: String(workingHours || "شنبه تا پنج‌شنبه ۹ تا ۱۸") },
             ].map((item) => (
               <div key={item.label} className="clay-card p-4 flex items-start gap-3">
                 <div className="clay-icon flex h-10 w-10 items-center justify-center bg-primary/10 text-primary shrink-0">
@@ -100,7 +108,7 @@ export default function ContactPage() {
       </section>
 
       <footer className="py-8 border-t border-border text-center text-sm text-muted-foreground">
-        <p>© {new Date().getFullYear()} Clubinex Commerce. تمامی حقوق محفوظ است.</p>
+        <p>© {new Date().getFullYear()} {appName}. تمامی حقوق محفوظ است.</p>
       </footer>
     </div>
     </>

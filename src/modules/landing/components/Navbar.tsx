@@ -1,16 +1,18 @@
 import { Link, useNavigate } from "react-router";
 import { ShoppingCart } from "lucide-react";
+import { useAppName } from "@/hooks/use-app-name";
 
 /** ناوبری اصلی صفحه فروشگاه با جستجو */
 export function Navbar() {
   const navigate = useNavigate();
+  const appName = useAppName();
 
   return (
     <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-sm">
       <div className="mx-auto max-w-7xl flex items-center justify-between px-4 py-3">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center bg-primary rounded-xl text-white text-sm font-bold">Cx</div>
-          <span className="text-lg font-extrabold tracking-tight text-gray-900 hidden sm:block">Clubinex</span>
+          <div className="flex h-9 w-9 items-center justify-center bg-primary rounded-xl text-white text-sm font-bold">{appName.slice(0, 2).toUpperCase()}</div>
+          <span className="text-lg font-extrabold tracking-tight text-gray-900 hidden sm:block">{appName.split(" ")[0]}</span>
         </Link>
 
         <div className="flex-1 max-w-xl mx-6 hidden md:block">

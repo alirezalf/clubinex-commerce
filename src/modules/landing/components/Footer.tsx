@@ -1,14 +1,57 @@
 import { Store, Mail, Phone, MapPin, Send, ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
-import { useState } from "react";
-import { useMutation } from "convex/react";
+import { useState, useMemo } from "react";
+import { useMutation, useQuery } from "convex/react";
 import { useAppName } from "@/hooks/use-app-name";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 
+/** لینک‌های پیش‌فرض */
+const DEFAULT_QUICK_LINKS = [
+  { label: "فروشگاه", href: "/products" },
+  { label: "بلاگ و اخبار", href: "/blog" },
+  { label: "مقایسه محصولات", href: "/compare" },
+  { label: "ورود / ثبت‌نام", href: "/auth" },
+  { label: "پیگیری سفارش", href: "/track-order" },
+  { label: "پنل کاربری", href: "/dashboard" },
+];
+const DEFAULT_POLICY_LINKS = [
+  { label: "شرایط استفاده", href: "/legal/terms" },
+  { label: "حریم خصوصی", href: "/legal/privacy" },
+  { label: "شرایط مرجوعی کالا", href: "/legal/return" },
+  { label: "درباره ما", href: "/about" },
+  { label: "تماس با ما", href: "/contact" },
+];
+const DEFAULT_TRUST_LOGOS = [
+  { name: "نماد اعتماد الکترونیکی", url: "https://trustseminister.ir", icon: "🛡️" },
+  { name: "ساماندهی وزارت ارشاد", url: "https://samandehi.ir", icon: "✅" },
+  { name: "گواهی SSL امن", url: "", icon: "🔒" },
+  { name: "مجوز صنفی", url: "", icon: "📋" },
+];
+
 export function LandingFooter() {
   const [email, setEmail] = useState("");
   const subscribe = useMutation(api.newsletters.subscribe);
+  const sitePhone = useQuery(api.settings.get, { key: "sitePhone" });
+  const siteEmail = useQuery(api.settings.get, { key: "siteEmail" });
+  const siteAddress = useQuery(api.settings.get, { key: "siteAddress" });
+  const footerCopyright = useQuery(api.settings.get, { key: "footerCopyright" });
+  const footerQuickLinksData = useQuery(api.settings.get, { key: "footerQuickLinks" });
+  const footerPolicyLinksData = useQuery(api.settings.get, { key: "footerPolicyLinks" });
+  const footerTrustLogosData = useQuery(api.settings.get, { key: "footerTrustLogos" });
+
+  const quickLinks = useMemo(() =>
+    Array.isArray(footerQuickLinksData) ? footerQuickLinksData : DEFAULT_QUICK_LINKS,
+    [footerQuickLinksData]
+  );
+  const policyLinks = useMemo(() =>
+    Array.isArray(footerPolicyLinksData) ? footerPolicyLinksData : DEFAULT_POLICY_LINKS,
+    [footerPolicyLinksData]
+  );
+  const trustLogos = useMemo(() =>
+    Array.isArray(footerTrustLogosData) ? footerTrustLogosData : DEFAULT_TRUST_LOGOS,
+    [footerTrustLogosData]
+  );
 
   const handleSubscribe = async () => {
     if (!email.trim()) { toast.error("ایمیل را وارد کنید."); return; }
@@ -74,12 +117,9 @@ export function LandingFooter() {
           <div>
             <h3 className="font-bold text-sm text-white mb-4">دسترسی سریع</h3>
             <ul className="space-y-3 text-sm">
-              <li><Link to="/products" className="hover:text-primary transition-colors">فروشگاه</Link></li>
-              <li><Link to="/blog" className="hover:text-primary transition-colors">بلاگ و اخبار</Link></li>
-              <li><Link to="/compare" className="hover:text-primary transition-colors">مقایسه محصولات</Link></li>
-              <li><Link to="/auth" className="hover:text-primary transition-colors">ورود / ثبت‌نام</Link></li>
-              <li><Link to="/track-order" className="hover:text-primary transition-colors">پیگیری سفارش</Link></li>
-              <li><Link to="/dashboard" className="hover:text-primary transition-colors">پنل کاربری</Link></li>
+              {quickLinks.map((link: any) => (
+                <li key={link.href}><Link to={link.href} className="hover:text-primary transition-colors">{link.label}</Link></li>
+              ))}
             </ul>
           </div>
 
@@ -87,11 +127,9 @@ export function LandingFooter() {
           <div>
             <h3 className="font-bold text-sm text-white mb-4">قانونی و پشتیبانی</h3>
             <ul className="space-y-3 text-sm">
-              <li><Link to="/legal/terms" className="hover:text-primary transition-colors">شرایط استفاده</Link></li>
-              <li><Link to="/legal/privacy" className="hover:text-primary transition-colors">حریم خصوصی</Link></li>
-              <li><Link to="/legal/return" className="hover:text-primary transition-colors">شرایط مرجوعی کالا</Link></li>
-              <li><Link to="/about" className="hover:text-primary transition-colors">درباره ما</Link></li>
-              <li><Link to="/contact" className="hover:text-primary transition-colors">تماس با ما</Link></li>
+              {policyLinks.map((link: any) => (
+                <li key={link.href}><Link to={link.href} className="hover:text-primary transition-colors">{link.label}</Link></li>
+              ))}
             </ul>
           </div>
 
@@ -100,14 +138,14 @@ export function LandingFooter() {
             <h3 className="font-bold text-sm text-white mb-4">تماس با ما</h3>
             <ul className="space-y-3 text-sm">
               <li className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 text-primary shrink-0" /> ۰۲۱-۱۲۳۴۵۶۷۸
+                <Phone className="h-3.5 w-3.5 text-primary shrink-0" /> {String(sitePhone || "۰۲۱-۱۲۳۴۵۶۷۸")}
               </li>
               <li className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 text-primary shrink-0" /> support@clubinex.com
+                <Mail className="h-3.5 w-3.5 text-primary shrink-0" /> {String(siteEmail || "support@clubinex.com")}
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-                <span className="leading-relaxed">تهران، خیابان ولیعصر، پلاک ۱۲۳</span>
+                <span className="leading-relaxed">{String(siteAddress || "تهران، خیابان ولیعصر، پلاک ۱۲۳")}</span>
               </li>
             </ul>
           </div>
@@ -120,34 +158,23 @@ export function LandingFooter() {
           <div className="flex flex-col items-center gap-6">
             <p className="text-xs text-gray-500 font-medium tracking-wider uppercase">نمادها و مجوزهای رسمی</p>
             <div className="flex flex-wrap items-center justify-center gap-6">
-              {/* اینماد */}
-              <a href="https://trustseminister.ir" target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-2">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-800 border border-gray-700 group-hover:border-primary/50 transition-colors">
-                  <span className="text-2xl">🛡️</span>
-                </div>
-                <span className="text-[10px] text-gray-500 group-hover:text-primary transition-colors">نماد اعتماد الکترونیکی</span>
-              </a>
-              {/* ساماندهی */}
-              <a href="https://samandehi.ir" target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-2">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-800 border border-gray-700 group-hover:border-primary/50 transition-colors">
-                  <span className="text-2xl">✅</span>
-                </div>
-                <span className="text-[10px] text-gray-500 group-hover:text-primary transition-colors">ساماندهی وزارت ارشاد</span>
-              </a>
-              {/* SSL */}
-              <div className="flex flex-col items-center gap-2">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-800 border border-gray-700">
-                  <span className="text-2xl">🔒</span>
-                </div>
-                <span className="text-[10px] text-gray-500">گواهی SSL امن</span>
-              </div>
-              {/* صنفی */}
-              <div className="flex flex-col items-center gap-2">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-800 border border-gray-700">
-                  <span className="text-2xl">📋</span>
-                </div>
-                <span className="text-[10px] text-gray-500">مجوز صنفی</span>
-              </div>
+              {trustLogos.map((logo: any, i: number) => (
+                logo.url ? (
+                  <a key={i} href={logo.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-2">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-800 border border-gray-700 group-hover:border-primary/50 transition-colors">
+                      <span className="text-2xl">{logo.icon}</span>
+                    </div>
+                    <span className="text-[10px] text-gray-500 group-hover:text-primary transition-colors">{logo.name}</span>
+                  </a>
+                ) : (
+                  <div key={i} className="flex flex-col items-center gap-2">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-800 border border-gray-700">
+                      <span className="text-2xl">{logo.icon}</span>
+                    </div>
+                    <span className="text-[10px] text-gray-500">{logo.name}</span>
+                  </div>
+                )
+              ))}
             </div>
           </div>
         </div>
@@ -156,7 +183,7 @@ export function LandingFooter() {
       {/* Bottom bar */}
       <div className="border-t border-gray-800">
         <div className="mx-auto max-w-7xl px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-gray-500">© ۱۴۰۵ {appName}. تمامی حقوق محفوظ است.</p>
+          <p className="text-xs text-gray-500">{String(footerCopyright || `© ۱۴۰۵ ${appName}. تمامی حقوق محفوظ است.`)}</p>
           <div className="flex items-center gap-4 text-xs text-gray-500">
             <Link to="/legal/terms" className="hover:text-primary transition-colors">شرایط استفاده</Link>
             <span>·</span>

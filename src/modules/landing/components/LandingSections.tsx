@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
@@ -5,18 +6,38 @@ import { api } from "@/convex/_generated/api";
 import {
   Star, ArrowLeft, Zap, Shield, Truck, Headphones,
   Clock, Flame, TrendingUp, Gift, ChevronLeft,
-  ShoppingCart, Sparkles,
+  ShoppingCart, Sparkles, Heart, CheckCircle, Award, Lock,
 } from "lucide-react";
 import { ProductCard } from "./ProductCard";
 
+/** نقشه آیکون‌ها */
+const ICON_MAP: Record<string, any> = { Truck, Shield, Headphones, Zap, Gift, TrendingUp, Star, Heart, Clock, Flame, ShoppingCart, Sparkles, CheckCircle, Award, Lock };
+
+const DEFAULT_FEATURES = [
+  { icon: "Truck", title: "ارسال رایگان", desc: "بالای ۵۰۰ هزار تومان", color: "bg-blue-50 text-blue-600" },
+  { icon: "Shield", title: "ضمانت اصالت", desc: "۱۰۰٪ اورجینال", color: "bg-green-50 text-green-600" },
+  { icon: "Headphones", title: "پشتیبانی ۲۴/۷", desc: "همیشه در دسترس", color: "bg-purple-50 text-purple-600" },
+  { icon: "Zap", title: "ارسال سریع", desc: "۱-۳ روز کاری", color: "bg-amber-50 text-amber-600" },
+];
+
+const DEFAULT_BANNERS = [
+  { gradient: "from-indigo-600 to-purple-700", title: "کد تخفیف ۱۰٪", desc: "برای خرید اول — کد: WELCOME10", badge: "WELCOME10" },
+  { gradient: "from-emerald-500 to-teal-600", title: "ارسال رایگان", desc: "برای سفارش‌های بالای ۵۰۰ هزار تومان", badge: null },
+  { gradient: "from-amber-500 to-orange-500", title: "فروش ویژه", desc: "تا ۵۰٪ تخفیف روی محصولات منتخب", badge: null },
+];
+
 /** نوار ویژگی‌ها با انیمیشن */
 export function FeaturesStrip() {
-  const features = [
-    { icon: Truck, title: "ارسال رایگان", desc: "بالای ۵۰۰ هزار تومان", color: "bg-blue-50 text-blue-600" },
-    { icon: Shield, title: "ضمانت اصالت", desc: "۱۰۰٪ اورجینال", color: "bg-green-50 text-green-600" },
-    { icon: Headphones, title: "پشتیبانی ۲۴/۷", desc: "همیشه در دسترس", color: "bg-purple-50 text-purple-600" },
-    { icon: Zap, title: "ارسال سریع", desc: "۱-۳ روز کاری", color: "bg-amber-50 text-amber-600" },
-  ];
+  const featuresData = useQuery(api.settings.get, { key: "landingFeatures" });
+  const features = useMemo(() => {
+    if (Array.isArray(featuresData) && featuresData.length > 0) {
+      return featuresData.map((f: any) => ({
+        ...f,
+        IconComp: ICON_MAP[f.icon] || Truck,
+      }));
+    }
+    return DEFAULT_FEATURES.map((f) => ({ ...f, IconComp: ICON_MAP[f.icon] || Truck }));
+  }, [featuresData]);
 
   return (
     <section className="py-6 px-4">
@@ -32,7 +53,7 @@ export function FeaturesStrip() {
               className="flex items-center gap-3 bg-white rounded-2xl border border-gray-100 p-4 hover:shadow-md transition-shadow group"
             >
               <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${f.color} group-hover:scale-110 transition-transform`}>
-                <f.icon className="h-5 w-5" />
+                <f.IconComp className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm font-bold text-gray-800">{f.title}</p>
@@ -110,11 +131,17 @@ export function FlashSaleSection() {
 
 /** بخش بنرهای تبلیغاتی */
 export function BannerSection() {
-  const banners = [
-    { gradient: "from-indigo-600 to-purple-700", icon: Gift, title: "کد تخفیف ۱۰٪", desc: "برای خرید اول — کد: WELCOME10", badge: "WELCOME10" },
-    { gradient: "from-emerald-500 to-teal-600", icon: Truck, title: "ارسال رایگان", desc: "برای سفارش‌های بالای ۵۰۰ هزار تومان", badge: null },
-    { gradient: "from-amber-500 to-orange-500", icon: TrendingUp, title: "فروش ویژه", desc: "تا ۵۰٪ تخفیف روی محصولات منتخب", badge: null },
-  ];
+  const bannersData = useQuery(api.settings.get, { key: "landingBanners" });
+  const banners = useMemo(() => {
+    if (Array.isArray(bannersData) && bannersData.length > 0) {
+      return bannersData.map((b: any) => ({
+        ...b,
+        IconComp: Gift,
+        badge: b.badge || null,
+      }));
+    }
+    return DEFAULT_BANNERS.map((b) => ({ ...b, IconComp: Gift }));
+  }, [bannersData]);
 
   return (
     <section className="py-8 px-4">
@@ -132,7 +159,7 @@ export function BannerSection() {
             >
               <div className="absolute top-0 left-0 h-24 w-24 rounded-full bg-white/10 -translate-x-1/2 -translate-y-1/2 group-hover:scale-150 transition-transform duration-500" />
               <div className="absolute bottom-0 right-0 h-16 w-16 rounded-full bg-white/10 translate-x-1/3 translate-y-1/3 group-hover:scale-125 transition-transform duration-500" />
-              <b.icon className="h-8 w-8 mb-3 text-white/80" />
+              <b.IconComp className="h-8 w-8 mb-3 text-white/80" />
               <h3 className="text-lg font-bold mb-1">{b.title}</h3>
               <p className="text-xs text-white/70 mb-3">{b.desc}</p>
               {b.badge && <span className="text-xs font-mono bg-white/20 backdrop-blur-sm px-3 py-1 rounded-lg">{b.badge}</span>}

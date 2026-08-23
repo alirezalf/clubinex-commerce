@@ -1,4 +1,4 @@
-import { Settings, Globe, Share2, Palette, Type, CreditCard, Truck, Hash, Mail, Phone, Bell, Shield, Lock, Key, Database, FileText, Languages, HelpCircle, MessageSquare } from "lucide-react";
+import { Settings, Globe, Share2, Palette, Type, CreditCard, Truck, Hash, Mail, Phone, Bell, Shield, Lock, Key, Database, FileText, Languages, HelpCircle, MessageSquare, Images, Layout, Newspaper } from "lucide-react";
 import { lazy, ComponentType } from "react";
 
 /**
@@ -34,11 +34,15 @@ const ContentSection = lazy(() => import("./ContentSection"));
 const TranslationsSection = lazy(() => import("./TranslationsSection"));
 const ChatFaqSection = lazy(() => import("./ChatFaqSection"));
 const ChatThemeSection = lazy(() => import("./ChatThemeSection"));
+const HeroSection = lazy(() => import("./HeroSection"));
+const LandingFeaturesSection = lazy(() => import("./LandingFeaturesSection"));
+const FooterContentSection = lazy(() => import("./FooterContentSection"));
+const AboutContactSection = lazy(() => import("./AboutContactSection"));
 
 export const SECTION_GROUPS = [
   { label: "عمومی", items: ["general", "seo", "social"] },
   { label: "ظاهر", items: ["themes", "font"] },
-  { label: "محتوا", items: ["content", "translations"] },
+  { label: "محتوا", items: ["content", "hero", "landing", "footer", "about", "translations"] },
   { label: "فروش", items: ["payment", "shipping", "tax"] },
   { label: "ارتباطات", items: ["email", "sms", "notifications"] },
   { label: "امنیت", items: ["captcha", "lockscreen", "license"] },
@@ -63,6 +67,10 @@ export const SECTIONS: SectionConfig[] = [
   { id: "license", label: "لایسنس", desc: "مدیریت مجوز", icon: Key, component: LicenseSection },
   { id: "seed", label: "داده‌های تستی", desc: "ایجاد نمونه", icon: Database, component: SeedSection },
   { id: "content", label: "مدیریت محتوا", desc: "صفحات قانونی و لوگوها", icon: FileText, component: ContentSection },
+  { id: "hero", label: "اسلایدر هیرو", desc: "اسلایدهای صفحه اصلی", icon: Images, component: HeroSection },
+  { id: "landing", label: "ویژگی‌ها و بنرها", desc: "نوار ویژگی و بنرهای صفحه هوم", icon: Layout, component: LandingFeaturesSection },
+  { id: "footer", label: "فوتر و تماس", desc: "اطلاعات تماس و لینک‌های فوتر", icon: Newspaper, component: FooterContentSection },
+  { id: "about", label: "درباره و تماس", desc: "محتوای صفحات درباره و تماس", icon: Shield, component: AboutContactSection },
   { id: "translations", label: "ترجمه‌ها (چندزبانه)", desc: "ویرایش ترجمه‌های فارسی/انگلیسی", icon: Languages, component: TranslationsSection },
   { id: "chattheme", label: "ظاهر چت زنده", desc: "رنگ و ظاهر ویجت چت", icon: MessageSquare, component: ChatThemeSection },
   { id: "chatfaq", label: "سؤالات متداول چت", desc: "FAQ برای چت زنده", icon: HelpCircle, component: ChatFaqSection },

@@ -1,12 +1,12 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Sparkles, ShoppingBag, Percent, Truck, Zap } from "lucide-react";
 import { Link } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 
-/** اسلایدهای اصلی هیرو */
-const SLIDES = [
+/** اسلایدهای پیش‌فرض — اگر دیتابیس خالی باشد */
+const DEFAULT_SLIDES = [
   {
     badge: "فروش ویژه تا ۵۰٪ تخفیف",
     title: "خرید هوشمند،",
@@ -15,7 +15,6 @@ const SLIDES = [
     btnPrimary: "شروع خرید",
     btnSecondary: "مشاهده تخفیف‌ها",
     gradient: "from-[#6366f1] via-[#8b5cf6] to-[#a855f7]",
-    mesh: "radial-gradient(ellipse_at_20%_50%, oklch(1_0_0_/_0.18)_0%, transparent_60%)",
   },
   {
     badge: "ارسال رایگان بالای ۵۰۰ هزار تومان",
@@ -25,7 +24,6 @@ const SLIDES = [
     btnPrimary: "مشاهده محصولات",
     btnSecondary: "درباره ما",
     gradient: "from-[#0ea5e9] via-[#06b6d4] to-[#14b8a6]",
-    mesh: "radial-gradient(ellipse_at_70%_30%, oklch(1_0_0_/_0.15)_0%, transparent_50%)",
   },
   {
     badge: "تا ۵۰٪ تخفیف روی محصولات منتخب",
@@ -35,13 +33,21 @@ const SLIDES = [
     btnPrimary: "مشاهده فروش ویژه",
     btnSecondary: "مشاهده همه",
     gradient: "from-[#f43f5e] via-[#e11d48] to-[#be123c]",
-    mesh: "radial-gradient(ellipse_at_30%_70%, oklch(1_0_0_/_0.12)_0%, transparent_55%)",
   },
 ];
 
 export function HeroSlider() {
   const featured = useQuery(api.products.getFeatured, { limit: 4 });
+  const heroSlidesData = useQuery(api.settings.get, { key: "heroSlides" });
   const [current, setCurrent] = useState(0);
+
+  /** خواندن اسلایدها از دیتابیس یا استفاده از پیش‌فرض */
+  const SLIDES = useMemo(() => {
+    if (Array.isArray(heroSlidesData) && heroSlidesData.length > 0) {
+      return heroSlidesData.map((s: any) => ({ ...s, mesh: "radial-gradient(ellipse_at_20%_50%, oklch(1_0_0_/_0.18)_0%, transparent_60%)" }));
+    }
+    return DEFAULT_SLIDES;
+  }, [heroSlidesData]);
   const [direction, setDirection] = useState(1);
 
   /** رفتن به اسلاید بعدی */
