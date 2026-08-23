@@ -62,10 +62,12 @@ export function Breadcrumb() {
     const path = "/dashboard/" + dashboardSegments.slice(0, index + 1).join("/");
     // اطلاعات مسیر از نقشه
     const routeInfo = ROUTE_MAP[segment];
+    // اگر segment در نقشه نبود (مثل slug یا id)، آن را فقط متن نشان بده
+    const isDynamicSegment = !routeInfo && !isLast;
     const label = routeInfo?.label || decodeURIComponent(segment);
     const Icon = routeInfo?.icon;
 
-    return { label, path, isLast, Icon };
+    return { label, path, isLast, Icon, isDynamicSegment };
   });
 
   return (
@@ -85,8 +87,8 @@ export function Breadcrumb() {
           {/* جداکننده */}
           <ChevronLeft className="h-3 w-3 text-muted-foreground/50" />
 
-          {crumb.isLast ? (
-            /* آیتم فعلی (فعال) */
+          {crumb.isLast || crumb.isDynamicSegment ? (
+            /* آیتم فعلی یا سگメント داینامیک (غیرقابل کلیک) */
             <span className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-primary/10 text-primary font-semibold text-xs">
               {crumb.Icon && <crumb.Icon className="h-3.5 w-3.5" />}
               <span>{crumb.label}</span>

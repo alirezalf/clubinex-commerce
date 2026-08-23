@@ -129,19 +129,6 @@ export default function ProductEditPage() {
 
   return (
     <div className="space-y-6">
-      {/* مسیر ناوبری */}
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Link to="/dashboard" className="hover:text-primary">
-          داشبورد
-        </Link>
-        <span>/</span>
-        <Link to="/dashboard/products" className="hover:text-primary">
-          محصولات
-        </Link>
-        <span>/</span>
-        <span className="text-foreground font-medium">ویرایش محصول</span>
-      </div>
-
       <h1 className="text-2xl font-bold tracking-tight">
         ویرایش محصول: {product.name}
       </h1>

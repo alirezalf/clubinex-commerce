@@ -10,7 +10,6 @@ export const listAll = query({
     if (!userId) return [];
     const userIdStr = userId as unknown as string;
     const allMessages = await ctx.db.query("messages").collect();
-    // Show messages where user is sender/receiver, OR guest messages (sessionId starts with "guest-")
     return allMessages
       .filter((m) => m.senderId === userIdStr || m.receiverId === userIdStr || m.sessionId?.startsWith("guest-"))
       .sort((a, b) => a.createdAt - b.createdAt);
@@ -21,11 +20,33 @@ export const listAll = query({
 export const listBySession = query({
   args: { sessionId: v.string() },
   handler: async (ctx, args) => {
-    return await ctx.db
+    const sid = args.sessionId;
+    // 1) messages whose chatId equals the session
+    const byChatId = await ctx.db
       .query("messages")
-      .filter((q) => q.eq(q.field("sessionId"), args.sessionId))
+      .withIndex("by_chatId", (q) => q.eq("chatId", sid))
       .order("asc")
       .collect();
+    // 2) messages whose senderId equals the session
+    const bySender = await ctx.db
+      .query("messages")
+      .withIndex("by_sender", (q) => q.eq("senderId", sid))
+      .order("asc")
+      .collect();
+    // 3) messages whose receiverId equals the session (admin replies)
+    const byReceiver = await ctx.db
+      .query("messages")
+      .withIndex("by_receiver", (q) => q.eq("receiverId", sid))
+      .order("asc")
+      .collect();
+    // Merge and deduplicate
+    const seen = new Set<string>();
+    const all = [...byChatId, ...bySender, ...byReceiver].filter((m) => {
+      if (seen.has(m._id)) return false;
+      seen.add(m._id);
+      return true;
+    });
+    return all.sort((a, b) => a.createdAt - b.createdAt);
   },
 });
 
@@ -72,7 +93,16 @@ export const send = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
-    const chatId = args.chatId || [userId, args.receiverId].sort().join("-");
+    // اگر chatId ارسال شود، از آن استفاده کن، وگرنه بر اساس sessionId کاربر مهمان
+    let chatId = args.chatId;
+    if (!chatId) {
+      // اگر receiver یک guest session باشد، از receiverId به عنوان chatId استفاده کن
+      if (args.receiverId.startsWith("guest-")) {
+        chatId = args.receiverId;
+      } else {
+        chatId = [userId, args.receiverId].sort().join("-");
+      }
+    }
     return await ctx.db.insert("messages", {
       chatId,
       senderId: userId as unknown as string,

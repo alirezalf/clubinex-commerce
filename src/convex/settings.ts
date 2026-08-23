@@ -49,7 +49,8 @@ export const set = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     const user = await ctx.db.get(userId);
-    if (user?.role !== "admin") throw new Error("Unauthorized");
+    if (!user) throw new Error("User not found");
+    if (user.role !== "admin") throw new Error("Unauthorized: only admins can modify settings");
 
     const existing = await ctx.db
       .query("settings")

@@ -72,9 +72,12 @@ export default function ChatPage() {
     if (!newMessage.trim() || !selectedChat) return;
     try {
       const attachments = attachmentUrl ? [attachmentUrl] : undefined;
+      // اگر به کاربر مهمان پاسخ می‌دهیم، chatId را به صورت sessionId ارسال کن
+      const isGuest = selectedChat.startsWith("guest-");
       await sendMessage({
         receiverId: selectedChat as any,
         body: newMessage.trim(),
+        chatId: isGuest ? selectedChat : undefined,
         attachments,
       });
       setNewMessage("");
