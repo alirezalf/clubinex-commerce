@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, Mail, Phone, MapPin, Send, Clock } from "lucide-react";
+import { SEO } from "@/components/SEO";
 import { toast } from "sonner";
 
 export default function ContactPage() {
@@ -26,6 +27,8 @@ export default function ContactPage() {
   };
 
   return (
+    <>
+      <SEO title="تماس با ما | فروشگاه" description="ارتباط با ما برای پشتیبانی و سوالات" />
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-background/95 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
@@ -100,5 +103,6 @@ export default function ContactPage() {
         <p>© {new Date().getFullYear()} Clubinex Commerce. تمامی حقوق محفوظ است.</p>
       </footer>
     </div>
+    </>
   );
 }

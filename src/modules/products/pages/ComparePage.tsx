@@ -2,6 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState, useMemo } from "react";
 import { Link } from "react-router";
+import { SEO } from "@/components/SEO";
 import { Star, ArrowLeft, X, Plus, Scale } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -43,6 +44,8 @@ export default function ComparePage() {
   };
 
   return (
+    <>
+      <SEO title="مقایسه محصولات | فروشگاه" description="مقایسه مشخصات و قیمت محصولات" />
     <div className="min-h-screen bg-gray-50">
       <div className="mx-auto max-w-7xl px-4 py-8">
         <div className="flex items-center justify-between mb-6">
@@ -188,5 +191,6 @@ export default function ComparePage() {
         )}
       </div>
     </div>
+    </>
   );
 }

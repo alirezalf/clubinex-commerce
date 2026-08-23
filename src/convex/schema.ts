@@ -140,7 +140,7 @@ const schema = defineSchema(
 
     discounts: defineTable({
       code: v.string(),
-      type: v.union(v.literal("percentage"), v.literal("fixed")),
+      type: v.union(v.literal("percentage"), v.literal("fixed"), v.literal("gift_card")),
       value: v.number(),
       minOrderAmount: v.optional(v.number()),
       maxDiscount: v.optional(v.number()),
@@ -152,6 +152,7 @@ const schema = defineSchema(
       productId: v.optional(v.id("products")),
       categoryId: v.optional(v.id("categories")),
       createdAt: v.number(),
+      updatedAt: v.optional(v.number()),
     })
       .index("by_code", ["code"])
       .index("by_isActive", ["isActive"]),

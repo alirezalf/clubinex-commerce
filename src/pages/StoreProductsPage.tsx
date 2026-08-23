@@ -2,6 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
+import { SEO } from "@/components/SEO";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, SlidersHorizontal, Star, Home, ShoppingCart, Eye } from "lucide-react";
 import { toast } from "sonner";
@@ -146,6 +147,8 @@ export default function StoreProductsPage() {
   const hasFilters = search || selectedCategory || priceRange[0] > 0 || priceRange[1] < 100000000;
 
   return (
+    <>
+    <SEO title="فروشگاه | خرید آنلاین" description="مشاهده و خرید آنلاین محصولات با بهترین قیمت" keywords="فروشگاه, خرید آنلاین, محصول" />
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b border-gray-100 sticky top-0 z-10">
@@ -282,5 +285,6 @@ export default function StoreProductsPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

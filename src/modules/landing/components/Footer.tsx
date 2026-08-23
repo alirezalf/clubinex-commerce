@@ -2,6 +2,7 @@ import { Store, Mail, Phone, MapPin, Send, ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 import { useState } from "react";
 import { useMutation } from "convex/react";
+import { useAppName } from "@/hooks/use-app-name";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 
@@ -18,6 +19,8 @@ export function LandingFooter() {
     } catch { toast.error("خطا در عضویت."); }
   };
 
+  const appName = useAppName();
+
   return (
     <footer className="bg-gray-900 text-gray-300">
       {/* Newsletter */}
@@ -25,7 +28,7 @@ export function LandingFooter() {
         <div className="mx-auto max-w-7xl px-4 py-10">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
-              <h3 className="text-lg font-extrabold text-white mb-1">خبرنامه Clubinex</h3>
+              <h3 className="text-lg font-extrabold text-white mb-1">خبرنامه {appName}</h3>
               <p className="text-sm text-gray-400">از تخفیف‌ها و محصولات جدید باخبر شوید.</p>
             </div>
             <div className="flex items-center gap-2 w-full md:w-auto">
@@ -53,7 +56,7 @@ export function LandingFooter() {
               <div className="flex h-9 w-9 items-center justify-center bg-primary rounded-xl text-white text-sm font-bold">
                 Cx
               </div>
-              <span className="text-lg font-extrabold text-white tracking-tight">Clubinex</span>
+              <span className="text-lg font-extrabold text-white tracking-tight">{appName}</span>
             </div>
             <p className="text-sm text-gray-400 leading-relaxed mb-4">
               فروشگاه آنلاین هوشمند؛ خریدی ساده، سریع و لذت‌بخش برای همه.
@@ -75,6 +78,7 @@ export function LandingFooter() {
               <li><Link to="/blog" className="hover:text-primary transition-colors">بلاگ و اخبار</Link></li>
               <li><Link to="/compare" className="hover:text-primary transition-colors">مقایسه محصولات</Link></li>
               <li><Link to="/auth" className="hover:text-primary transition-colors">ورود / ثبت‌نام</Link></li>
+              <li><Link to="/track-order" className="hover:text-primary transition-colors">پیگیری سفارش</Link></li>
               <li><Link to="/dashboard" className="hover:text-primary transition-colors">پنل کاربری</Link></li>
             </ul>
           </div>
@@ -113,7 +117,7 @@ export function LandingFooter() {
       {/* Bottom bar */}
       <div className="border-t border-gray-800">
         <div className="mx-auto max-w-7xl px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-gray-500">© ۱۴۰۵ Clubinex Commerce. تمامی حقوق محفوظ است.</p>
+          <p className="text-xs text-gray-500">© ۱۴۰۵ {appName}. تمامی حقوق محفوظ است.</p>
           <div className="flex items-center gap-3">
             <span className="text-[10px] text-gray-600 bg-gray-800 px-3 py-1 rounded-full">نماد اعتماد الکترونیکی</span>
             <span className="text-[10px] text-gray-600 bg-gray-800 px-3 py-1 rounded-full">ساماندهی</span>

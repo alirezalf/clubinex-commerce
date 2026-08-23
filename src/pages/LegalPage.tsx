@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 import { ArrowRight } from "lucide-react";
+import { SEO } from "@/components/SEO";
 
 const LEGAL_CONTENT: Record<string, { title: string; lastUpdated: string; sections: { heading: string; content: string }[] }> = {
   terms: {
@@ -63,6 +64,7 @@ export default function LegalPage() {
       </header>
 
       <main className="py-16 container mx-auto px-4 max-w-3xl">
+        <SEO title={`${content.title} | فروشگاه`} description={content.sections[0]?.content?.slice(0, 160) || content.title} />
         <h1 className="text-3xl font-bold mb-2">{content.title}</h1>
         <p className="text-sm text-muted-foreground mb-8">آخرین به‌روزرسانی: {content.lastUpdated}</p>
 

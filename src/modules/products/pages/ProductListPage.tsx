@@ -1,6 +1,8 @@
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Link, useSearchParams } from "react-router";
+import { toast } from "sonner";
+import { Edit3, Trash2 } from "lucide-react";
 import { useState, useMemo, lazy, Suspense } from "react";
 const ProductImport = lazy(() => import("@/modules/products/components/ProductImport").then((m) => ({ default: m.ProductImport })));
 
@@ -13,11 +15,22 @@ const SORT_OPTIONS = [
 
 export default function ProductListPage() {
   const products = useQuery(api.products.listActive);
+  const removeProduct = useMutation(api.products.remove);
   const [searchParams] = useSearchParams();
   const initialSearch = searchParams.get("search") || "";
   const [search, setSearch] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<string>("newest");
   const [showImport, setShowImport] = useState(false);
+
+  const handleDelete = async (productId: string, productName: string) => {
+    if (!confirm(`آیا از حذف محصول «${productName}» اطمینان دارید؟`)) return;
+    try {
+      await removeProduct({ productId: productId as any });
+      toast.success("محصول حذف شد.");
+    } catch (e: any) {
+      toast.error(e.message || "خطا در حذف محصول.");
+    }
+  };
 
   const filteredProducts = useMemo(() => {
     if (!products) return [];
@@ -117,11 +130,22 @@ export default function ProductListPage() {
               : 0;
 
             return (
-              <Link
+              <div
                 key={product._id}
-                to={`/dashboard/products/${product.slug}`}
+                className="clay-card overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:shadow-lg relative"
               >
-                <div className="clay-card overflow-hidden cursor-pointer group transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+                {/* Action buttons */}
+                <div className="absolute top-2 left-2 z-10 flex gap-1">
+                  <Link to={`/dashboard/products/edit/${product.slug}`} className="p-1.5 rounded-lg bg-background/80 backdrop-blur-sm hover:bg-background transition-colors">
+                    <Edit3 className="h-3 w-3 text-muted-foreground" />
+                  </Link>
+                  <button onClick={(e) => { e.preventDefault(); handleDelete(product._id, product.name); }} className="p-1.5 rounded-lg bg-background/80 backdrop-blur-sm hover:bg-rose-50 transition-colors">
+                    <Trash2 className="h-3 w-3 text-rose-500" />
+                  </button>
+                </div>
+
+                <Link to={`/dashboard/products/${product.slug}`}>
+                <div className="cursor-pointer">
                   {/* Image */}
                   <div className="relative aspect-square bg-muted/50 overflow-hidden">
                     {product.images && product.images.length > 0 ? (
@@ -194,7 +218,8 @@ export default function ProductListPage() {
                     </div>
                   </div>
                 </div>
-              </Link>
+                </Link>
+              </div>
             );
           })}
         </div>

@@ -28,6 +28,7 @@ const AdminLayout = lazy(() => import("./modules/shared/layout/AdminLayout"));
 const ProductListPage = lazy(() => import("./modules/products/pages/ProductListPage"));
 const ProductDetailPage = lazy(() => import("./modules/products/pages/ProductDetailPage"));
 const ProductFormPage = lazy(() => import("./modules/products/pages/ProductFormPage"));
+const ProductEditPage = lazy(() => import("./modules/products/pages/ProductEditPage"));
 const CartPage = lazy(() => import("./modules/cart/pages/CartPage"));
 const CheckoutPage = lazy(() => import("./modules/cart/pages/CheckoutPage"));
 const OrderListPage = lazy(() => import("./modules/orders/pages/OrderListPage"));
@@ -49,6 +50,7 @@ const FeaturesPage = lazy(() => import("./modules/products/pages/FeaturesPage"))
 const ComparePage = lazy(() => import("./modules/products/pages/ComparePage"));
 const BlogPage = lazy(() => import("./pages/BlogPage"));
 const InvoicePrintPage = lazy(() => import("./modules/orders/pages/InvoicePrintPage"));
+const OrderTrackingPage = lazy(() => import("./pages/OrderTrackingPage"));
 
 function RouteLoading() {
   return <div className="min-h-screen flex items-center justify-center"><div className="animate-pulse text-muted-foreground">Loading...</div></div>;
@@ -96,10 +98,12 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/payment/return" element={<LazyRoute><PaymentReturnPage /></LazyRoute>} />
               <Route path="/compare" element={<LazyRoute><ComparePage /></LazyRoute>} />
               <Route path="/blog" element={<LazyRoute><BlogPage /></LazyRoute>} />
+              <Route path="/track-order" element={<LazyRoute><OrderTrackingPage /></LazyRoute>} />
               <Route path="/dashboard" element={<RequireAuth><LazyRoute><AdminLayout /></LazyRoute></RequireAuth>}>
                 <Route index element={<LazyRoute><Dashboard /></LazyRoute>} />
                 <Route path="products" element={<LazyRoute><ProductListPage /></LazyRoute>} />
                 <Route path="products/new" element={<LazyRoute><ProductFormPage /></LazyRoute>} />
+                <Route path="products/edit/:slug" element={<LazyRoute><ProductEditPage /></LazyRoute>} />
                 <Route path="products/:slug" element={<LazyRoute><ProductDetailPage /></LazyRoute>} />
                 <Route path="categories" element={<LazyRoute><CategoryListPage /></LazyRoute>} />
                 <Route path="features" element={<LazyRoute><FeaturesPage /></LazyRoute>} />

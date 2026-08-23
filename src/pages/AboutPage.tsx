@@ -1,8 +1,12 @@
 import { Link } from "react-router";
 import { ArrowRight, Mail, Phone, MapPin, Shield, Truck, Headphones, CreditCard } from "lucide-react";
+import { SEO } from "@/components/SEO";
 
 export default function AboutPage() {
   return (
+    <>
+      <SEO title="درباره ما | فروشگاه" description="آشنایی با تیم و اهداف فروشگاه" />
+
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b border-border bg-background/95 backdrop-blur-sm sticky top-0 z-50">
@@ -106,5 +110,6 @@ export default function AboutPage() {
         <p>© {new Date().getFullYear()} Clubinex Commerce. تمامی حقوق محفوظ است.</p>
       </footer>
     </div>
+    </>
   );
 }

@@ -18,6 +18,7 @@ import type * as cart from "../cart.js";
 import type * as categories from "../categories.js";
 import type * as discounts from "../discounts.js";
 import type * as emailTemplates from "../emailTemplates.js";
+import type * as giftCards from "../giftCards.js";
 import type * as http from "../http.js";
 import type * as messages from "../messages.js";
 import type * as newsletters from "../newsletters.js";
@@ -51,6 +52,7 @@ declare const fullApi: ApiFromModules<{
   categories: typeof categories;
   discounts: typeof discounts;
   emailTemplates: typeof emailTemplates;
+  giftCards: typeof giftCards;
   http: typeof http;
   messages: typeof messages;
   newsletters: typeof newsletters;

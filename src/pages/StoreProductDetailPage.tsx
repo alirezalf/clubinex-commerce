@@ -3,6 +3,7 @@ import { api } from "@/convex/_generated/api";
 import { useParams, Link, useNavigate } from "react-router";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { SEO } from "@/components/SEO";
 import { Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw, ChevronLeft, Plus, Minus, Package, ZoomIn, ZoomOut, Send, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -138,6 +139,8 @@ export default function StoreProductDetailPage() {
   }
 
   return (
+    <>
+      <SEO title={`${product.name} | فروشگاه`} description={product.shortDescription || product.description?.slice(0, 160)} keywords={(product.tags || []).join(", ")} image={product.images?.[0]} />
     <div className="min-h-screen bg-gray-50">
       {/* Lightbox */}
       {lightboxOpen && product.images?.[selectedImage] && (
@@ -424,5 +427,6 @@ export default function StoreProductDetailPage() {
         )}
       </div>
     </div>
+    </>
   );
 }

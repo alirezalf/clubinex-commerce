@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Calendar, Clock, User, ChevronLeft, Tag, Search } from "lucide-react";
 import { formatJalaliDate } from "@/lib/jalali";
 import { useState, useMemo } from "react";
+import { SEO } from "@/components/SEO";
 
 const SAMPLE_ARTICLES = [
   {
@@ -94,6 +95,8 @@ export default function BlogPage() {
   }, [search, selectedCategory]);
 
   return (
+    <>
+      <SEO title="بلاگ و اخبار | فروشگاه" description="آخرین اخبار و مقالات فروشگاه" keywords="بلاگ, اخبار, مقاله" />
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b border-gray-100">
@@ -175,5 +178,6 @@ export default function BlogPage() {
         )}
       </div>
     </div>
+    </>
   );
 }
