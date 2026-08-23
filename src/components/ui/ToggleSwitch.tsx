@@ -25,7 +25,7 @@ export function ToggleSwitch({ checked, onChange, size = "md", disabled = false 
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none inline-block rounded-full bg-white shadow-lg ring-0 transition-transform duration-200 ease-in-out ${isSm ? "h-3 w-3" : "h-5 w-5"} ${checked ? (isSm ? "translate-x-[14px]" : "translate-x-[22px]") : "translate-x-0.5"}`}
+        className={`pointer-events-none inline-block rounded-full bg-white shadow-lg ring-0 transition-transform duration-200 ease-in-out ${isSm ? "h-3 w-3" : "h-5 w-5"}        ${checked ? (isSm ? "translate-x-[14px]" : "translate-x-[22px]") : "translate-x-[1px]"}`}
       />
     </button>
   );

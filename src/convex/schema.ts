@@ -282,13 +282,16 @@ const schema = defineSchema(
 
     messages: defineTable({
       chatId: v.string(),
-      senderId: v.id("users"),
-      receiverId: v.id("users"),
+      senderId: v.string(),
+      receiverId: v.string(),
       body: v.string(),
       attachments: v.optional(v.array(v.string())),
       isRead: v.boolean(),
       readAt: v.optional(v.number()),
       createdAt: v.number(),
+      sessionId: v.optional(v.string()),
+      senderName: v.optional(v.string()),
+      senderEmail: v.optional(v.string()),
     })
       .index("by_chatId", ["chatId"])
       .index("by_sender", ["senderId"])

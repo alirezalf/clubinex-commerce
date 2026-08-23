@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Menu, Bell, Search, LogOut, ShoppingCart, Store, Sun, Moon } from "lucide-react";
 import { useState, useEffect } from "react";
+import { getCurrentTheme, applyTheme } from "@/config/themes";
 import { formatJalaliDate, formatPersianTime, toPersianDigits } from "@/lib/jalali";
 
 /** خواندن رنگ سفارشی تاپبار از CSS variable */
@@ -30,8 +31,13 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
   }, []);
 
   const toggleTheme = () => {
+    const newIsDark = !isDark;
     document.documentElement.classList.toggle("dark");
-    setIsDark(!isDark);
+    setIsDark(newIsDark);
+    // Re-apply theme with correct dark/light variant
+    const currentTheme = getCurrentTheme();
+    if (currentTheme) applyTheme(currentTheme);
+    localStorage.setItem("clubinex-dark-mode", String(newIsDark));
   };
 
   const handleSignOut = async () => {

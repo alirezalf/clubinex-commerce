@@ -583,29 +583,29 @@ export function applyTheme(themeId: string) {
     root.style.setProperty(key, value);
   }
 
-  // Derive sidebar variables from the theme's primary color
-  // so sidebar always matches the overall theme
-  const primary = vars["--primary"] || "oklch(0.50 0.18 270)";
-  const bg = vars["--background"] || "oklch(0.98 0.005 270)";
-  const fg = vars["--foreground"] || "oklch(0.15 0.02 270)";
-  const muted = vars["--muted"] || "oklch(0.96 0.01 270)";
-  const border = vars["--border"] || "oklch(0.92 0.01 270)";
-  const cardBg = vars["--card"] || "oklch(1.0 0 0)";
-
-  // Sidebar stays light, but primary color matches theme
-  root.style.setProperty("--sb-bg", cardBg);
-  root.style.setProperty("--sb-text", fg);
-  root.style.setProperty("--sb-text-muted", vars["--muted-foreground"] || "#6b7280");
-  root.style.setProperty("--sb-border", border);
-  root.style.setProperty("--sb-search-bg", muted);
-  root.style.setProperty("--sb-search-text", vars["--muted-foreground"] || "#6b7280");
-  root.style.setProperty("--sb-group-label", vars["--muted-foreground"] || "#9ca3af");
-  root.style.setProperty("--sb-active-bg", "color-mix(in oklch, " + primary + " 10%, transparent)");
-  root.style.setProperty("--sb-active-text", primary);
-  root.style.setProperty("--sb-hover-bg", muted);
-  root.style.setProperty("--sb-logo-bg", primary);
-  root.style.setProperty("--sb-logo-text", vars["--primary-foreground"] || "#ffffff");
-  root.style.setProperty("--sb-scrollbar", border);
+  // Only derive sidebar variables if NO sidebar theme is explicitly set.
+  // If a sidebar theme is set, it takes full control of --sb-* variables.
+  const hasSidebarTheme = !!localStorage.getItem("clubinex-sidebar-theme");
+  if (!hasSidebarTheme) {
+    const primary = vars["--primary"] || "oklch(0.50 0.18 270)";
+    const fg = vars["--foreground"] || "oklch(0.15 0.02 270)";
+    const muted = vars["--muted"] || "oklch(0.96 0.01 270)";
+    const border = vars["--border"] || "oklch(0.92 0.01 270)";
+    const cardBg = vars["--card"] || "oklch(1.0 0 0)";
+    root.style.setProperty("--sb-bg", cardBg);
+    root.style.setProperty("--sb-text", fg);
+    root.style.setProperty("--sb-text-muted", vars["--muted-foreground"] || "#6b7280");
+    root.style.setProperty("--sb-border", border);
+    root.style.setProperty("--sb-search-bg", muted);
+    root.style.setProperty("--sb-search-text", vars["--muted-foreground"] || "#6b7280");
+    root.style.setProperty("--sb-group-label", vars["--muted-foreground"] || "#9ca3af");
+    root.style.setProperty("--sb-active-bg", "color-mix(in oklch, " + primary + " 10%, transparent)");
+    root.style.setProperty("--sb-active-text", primary);
+    root.style.setProperty("--sb-hover-bg", muted);
+    root.style.setProperty("--sb-logo-bg", primary);
+    root.style.setProperty("--sb-logo-text", vars["--primary-foreground"] || "#ffffff");
+    root.style.setProperty("--sb-scrollbar", border);
+  }
 
   // Apply layout class
   root.removeAttribute("data-theme-layout");
@@ -638,6 +638,11 @@ export function applyFont(fontFamily: string, fontSize?: string) {
 
 /** Load saved theme from localStorage and apply it */
 export function loadSavedTheme() {
+  // Restore dark mode state
+  const savedDarkMode = localStorage.getItem("clubinex-dark-mode");
+  if (savedDarkMode === "true") {
+    document.documentElement.classList.add("dark");
+  }
   const saved = localStorage.getItem("clubinex-theme");
   if (saved) applyTheme(saved);
   const savedFont = localStorage.getItem("clubinex-font");

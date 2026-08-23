@@ -4,7 +4,7 @@ import { CategoryNav } from "@/modules/landing/components/CategoryNav";
 import { CategoryShowcase } from "@/modules/landing/components/CategoryShowcase";
 import { FeaturedProducts } from "@/modules/landing/components/FeaturedProducts";
 import { LandingFooter } from "@/modules/landing/components/Footer";
-import { LiveChatWidget } from "@/modules/shared/ui/LiveChatWidget";
+import { LiveChatWidget } from "@/modules/landing/components/LiveChatWidget";
 import { Navbar } from "@/modules/landing/components/Navbar";
 import { FeaturesStrip, FlashSaleSection, BannerSection, ProductSection, CTASection } from "@/modules/landing/components/LandingSections";
 import { useQuery } from "convex/react";
