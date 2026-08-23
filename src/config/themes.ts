@@ -591,10 +591,31 @@ export function applyTheme(themeId: string) {
   localStorage.setItem("clubinex-theme", themeId);
 }
 
+/** Apply font to the document */
+export function applyFont(fontFamily: string, fontSize?: string) {
+  const root = document.documentElement;
+  const fontMap: Record<string, string> = {
+    Vazirmatn: "Vazirmatn, sans-serif",
+    IRANSans: "IRANSans, sans-serif",
+    YekanBakh: "YekanBakh, sans-serif",
+    Shabnam: "Shabnam, sans-serif",
+    Tahoma: "Tahoma, sans-serif",
+    "system-ui": "system-ui, sans-serif",
+  };
+  root.style.setProperty("--font-family", fontMap[fontFamily] || fontFamily);
+  root.style.fontFamily = fontMap[fontFamily] || fontFamily;
+  if (fontSize) root.style.setProperty("--font-size-base", `${fontSize}px`);
+  localStorage.setItem("clubinex-font", fontFamily);
+  if (fontSize) localStorage.setItem("clubinex-fontSize", fontSize);
+}
+
 /** Load saved theme from localStorage and apply it */
 export function loadSavedTheme() {
   const saved = localStorage.getItem("clubinex-theme");
   if (saved) applyTheme(saved);
+  const savedFont = localStorage.getItem("clubinex-font");
+  const savedFontSize = localStorage.getItem("clubinex-fontSize");
+  if (savedFont) applyFont(savedFont, savedFontSize || undefined);
 }
 
 /** Get the current theme ID from localStorage */
