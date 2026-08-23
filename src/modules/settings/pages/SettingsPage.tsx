@@ -64,8 +64,8 @@ function Field({ label, placeholder, value, onChange, type = "text", icon: Icon,
     <div className="group">
       <label className="block text-[11px] font-medium text-muted-foreground mb-1 group-focus-within:text-primary transition-colors">{label}</label>
       <div className={`relative flex items-center rounded-lg border bg-card transition-all duration-200 ${focused ? "border-primary/40 ring-2 ring-primary/10 shadow-sm" : "border-border hover:border-border/80"}`}>
-        {Icon && <div className="pr-2.5 pl-0.5"><Icon className="h-3.5 w-3.5 text-muted-foreground/60" /></div>}
-        <input type={isPw && !showPw ? "password" : type} value={value} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} placeholder={placeholder} className={`flex-1 bg-transparent ${compact ? "px-2.5 py-2" : "px-3 py-2.5"} text-sm outline-none placeholder:text-muted-foreground/40`} />
+        {Icon && <div className="pr-2 pl-0.5"><Icon className="h-3 w-3 text-muted-foreground/60" /></div>}
+        <input type={isPw && !showPw ? "password" : type} value={value} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} placeholder={placeholder} className={`flex-1 bg-transparent ${compact ? "px-2 py-1.5" : "px-2.5 py-2"} text-[13px] outline-none placeholder:text-muted-foreground/40`} />
         {isPw && <button type="button" onClick={() => setShowPw(!showPw)} className="pr-2.5 text-muted-foreground/50 hover:text-muted-foreground transition-colors">{showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}</button>}
       </div>
     </div>
@@ -73,8 +73,7 @@ function Field({ label, placeholder, value, onChange, type = "text", icon: Icon,
 }
 
 function Toggle({ checked, onChange, label, description }: { checked: boolean; onChange: () => void; label: string; description?: string; }) {
-  return (
-    <button type="button" onClick={onChange} className="w-full flex items-center justify-between gap-4 p-3.5 rounded-xl bg-card border border-border hover:border-border/80 transition-all">
+  return (      <button type="button" onClick={onChange} className="w-full flex items-center justify-between gap-4 p-3 rounded-xl bg-card border border-border hover:border-border/80 transition-all">
       <div className="text-right"><p className="text-sm font-medium">{label}</p>{description && <p className="text-[11px] text-muted-foreground mt-0.5">{description}</p>}</div>
       <div className={`relative h-6 w-11 rounded-full transition-colors duration-200 shrink-0 ${checked ? "bg-primary" : "bg-muted"}`}>
         <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${checked ? "translate-x-[22px]" : "translate-x-0.5"}`} />
@@ -87,7 +86,7 @@ function Select({ label, value, onChange, options }: { label: string; value: str
   return (
     <div>
       <label className="block text-xs font-medium text-muted-foreground mb-1.5">{label}</label>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-xl border bg-card px-3 py-2.5 text-sm outline-none border-border focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all appearance-none cursor-pointer" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: "no-repeat", backgroundPosition: "12px center" }}>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-xl border bg-card px-2.5 py-2 text-[13px] outline-none border-border focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all appearance-none cursor-pointer" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: "no-repeat", backgroundPosition: "12px center" }}>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>
@@ -109,8 +108,8 @@ function ColorPicker({ label, value, onChange }: { label: string; value: string;
 function SaveButton({ onClick, loading }: { onClick: () => void; loading?: boolean }) {
   return (
     <div className="sticky bottom-0 bg-background/80 backdrop-blur-sm border-t pt-3 mt-4 -mx-6 px-6 pb-0">
-      <button onClick={onClick} disabled={loading} className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50">
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+      <button onClick={onClick} disabled={loading} className="flex items-center justify-center gap-2 w-full py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-[13px] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50">
+        {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
         ذخیره تنظیمات
       </button>
     </div>
@@ -133,6 +132,7 @@ function SettingsForm({ section }: { section: string }) {
   const [isMakingAdmin, setIsMakingAdmin] = useState(false);
   const [activeTheme, setActiveTheme] = useState(getCurrentTheme());
   const [sidebarTheme, setSidebarTheme] = useState(() => localStorage.getItem("clubinex-sidebar-theme") || "sidebar-light");
+  const [syncWithTheme, setSyncWithTheme] = useState(() => true);
 
   const getVal = (key: string) => { const existing = settings?.find((s) => s.key === key); return values[key] ?? existing?.value ?? ""; };
   const setVal = (key: string, value: any) => setValues((prev) => ({ ...prev, [key]: value }));
@@ -215,10 +215,7 @@ function SettingsForm({ section }: { section: string }) {
       );
 
       // ── تم و رنگ‌بندی ──
-      case "themes": {
-        // هماهنگ با تم: رنگ‌های سفارشی = رنگ‌های تم اصلی
-        const [syncWithTheme, setSyncWithTheme] = useState(() => getVal("syncColorsWithTheme") !== false);
-        return (
+      case "themes": return (
         <div className="space-y-8">
           {/* هدر */}
           <div className="rounded-2xl bg-gradient-to-br from-violet-50 to-purple-50 p-5 border border-violet-200/50">
@@ -392,8 +389,7 @@ function SettingsForm({ section }: { section: string }) {
           </button>
           <SaveButton onClick={handleSaveAll} loading={isSaving} />
         </div>
-        );
-      }
+      );
 
       // ── فونت ──
       case "font": return (
