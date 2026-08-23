@@ -114,23 +114,55 @@ export function LandingFooter() {
         </div>
       </div>
 
+      {/* Trust Logos */}
+      <div className="border-t border-gray-800">
+        <div className="mx-auto max-w-7xl px-4 py-8">
+          <div className="flex flex-col items-center gap-6">
+            <p className="text-xs text-gray-500 font-medium tracking-wider uppercase">نمادها و مجوزهای رسمی</p>
+            <div className="flex flex-wrap items-center justify-center gap-6">
+              {/* اینماد */}
+              <a href="https://trustseminister.ir" target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-2">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-800 border border-gray-700 group-hover:border-primary/50 transition-colors">
+                  <span className="text-2xl">🛡️</span>
+                </div>
+                <span className="text-[10px] text-gray-500 group-hover:text-primary transition-colors">نماد اعتماد الکترونیکی</span>
+              </a>
+              {/* ساماندهی */}
+              <a href="https://samandehi.ir" target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-2">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-800 border border-gray-700 group-hover:border-primary/50 transition-colors">
+                  <span className="text-2xl">✅</span>
+                </div>
+                <span className="text-[10px] text-gray-500 group-hover:text-primary transition-colors">ساماندهی وزارت ارشاد</span>
+              </a>
+              {/* SSL */}
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-800 border border-gray-700">
+                  <span className="text-2xl">🔒</span>
+                </div>
+                <span className="text-[10px] text-gray-500">گواهی SSL امن</span>
+              </div>
+              {/* صنفی */}
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-800 border border-gray-700">
+                  <span className="text-2xl">📋</span>
+                </div>
+                <span className="text-[10px] text-gray-500">مجوز صنفی</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Bottom bar */}
       <div className="border-t border-gray-800">
         <div className="mx-auto max-w-7xl px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs text-gray-500">© ۱۴۰۵ {appName}. تمامی حقوق محفوظ است.</p>
-          <div className="flex items-center gap-3 flex-wrap justify-center">
-            <div className="flex items-center gap-1.5 bg-gray-800 px-3 py-1.5 rounded-full border border-gray-700">
-              <span className="text-[10px]">🛡️</span>
-              <span className="text-[10px] text-gray-400">نماد اعتماد الکترونیکی</span>
-            </div>
-            <div className="flex items-center gap-1.5 bg-gray-800 px-3 py-1.5 rounded-full border border-gray-700">
-              <span className="text-[10px]">✅</span>
-              <span className="text-[10px] text-gray-400">ساماندهی</span>
-            </div>
-            <div className="flex items-center gap-1.5 bg-gray-800 px-3 py-1.5 rounded-full border border-gray-700">
-              <span className="text-[10px]">🔒</span>
-              <span className="text-[10px] text-gray-400">SSL امن</span>
-            </div>
+          <div className="flex items-center gap-4 text-xs text-gray-500">
+            <Link to="/legal/terms" className="hover:text-primary transition-colors">شرایط استفاده</Link>
+            <span>·</span>
+            <Link to="/legal/privacy" className="hover:text-primary transition-colors">حریم خصوصی</Link>
+            <span>·</span>
+            <Link to="/legal/return" className="hover:text-primary transition-colors">مرجوعی</Link>
           </div>
         </div>
       </div>

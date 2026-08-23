@@ -383,6 +383,30 @@ const schema = defineSchema(
       createdAt: v.number(),
     }).index("by_identifier", ["identifier"]),
 
+    contentPages: defineTable({
+      slug: v.string(),
+      title: v.string(),
+      titleEn: v.optional(v.string()),
+      content: v.string(),
+      contentEn: v.optional(v.string()),
+      lastUpdated: v.string(),
+      isActive: v.boolean(),
+      createdAt: v.number(),
+      updatedAt: v.number(),
+    })
+      .index("by_slug", ["slug"])
+      .index("by_isActive", ["isActive"]),
+
+    translations: defineTable({
+      key: v.string(),
+      fa: v.string(),
+      en: v.string(),
+      category: v.optional(v.string()),
+      updatedAt: v.number(),
+    })
+      .index("by_key", ["key"])
+      .index("by_category", ["category"]),
+
     licenses: defineTable({
       key: v.string(),
       type: v.union(

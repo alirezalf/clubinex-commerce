@@ -1,4 +1,4 @@
-import { Settings, Globe, Share2, Palette, Type, CreditCard, Truck, Hash, Mail, Phone, Bell, Shield, Lock, Key, Database } from "lucide-react";
+import { Settings, Globe, Share2, Palette, Type, CreditCard, Truck, Hash, Mail, Phone, Bell, Shield, Lock, Key, Database, FileText, Languages } from "lucide-react";
 import { lazy, ComponentType } from "react";
 
 /**
@@ -30,10 +30,13 @@ const TaxSection = lazy(() => import("./TaxSection"));
 const ShippingSection = lazy(() => import("./ShippingSection"));
 const LicenseSection = lazy(() => import("./LicenseSection"));
 const SeedSection = lazy(() => import("./SeedSection"));
+const ContentSection = lazy(() => import("./ContentSection"));
+const TranslationsSection = lazy(() => import("./TranslationsSection"));
 
 export const SECTION_GROUPS = [
   { label: "عمومی", items: ["general", "seo", "social"] },
   { label: "ظاهر", items: ["themes", "font"] },
+  { label: "محتوا", items: ["content", "translations"] },
   { label: "فروش", items: ["payment", "shipping", "tax"] },
   { label: "ارتباطات", items: ["email", "sms", "notifications"] },
   { label: "امنیت", items: ["captcha", "lockscreen", "license"] },
@@ -56,6 +59,8 @@ export const SECTIONS: SectionConfig[] = [
   { id: "lockscreen", label: "قفل صفحه", desc: "قفل خودکار", icon: Lock, component: LockscreenSection },
   { id: "license", label: "لایسنس", desc: "مدیریت مجوز", icon: Key, component: LicenseSection },
   { id: "seed", label: "داده‌های تستی", desc: "ایجاد نمونه", icon: Database, component: SeedSection },
+  { id: "content", label: "مدیریت محتوا", desc: "صفحات قانونی و لوگوها", icon: FileText, component: ContentSection },
+  { id: "translations", label: "ترجمه‌ها (چندزبانه)", desc: "ویرایش ترجمه‌های فارسی/انگلیسی", icon: Languages, component: TranslationsSection },
 ];
 
 /** پیدا کردن بخش با شناسه */
