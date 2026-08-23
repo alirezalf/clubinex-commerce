@@ -161,7 +161,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
   // ساخت استایل‌های داینامیک سایدبار
   const sidebarStyle: React.CSSProperties = {
     background: effectiveSidebarBg,
-    color: isDarkSidebar && !customSidebarColor ? sidebarTheme.text : undefined,
+    color: sidebarTheme.text,
   };
 
   return (
@@ -172,6 +172,14 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       }`}
     >
       <div className={`min-w-[16rem] h-full flex flex-col ${isOpen ? "" : "invisible"}`}>
+        {/* عنوان برنامه */}
+        <Link to="/dashboard" className="flex items-center gap-2.5 px-4 py-3 border-b transition-colors" style={{ borderColor: isDarkSidebar && !customSidebarColor ? "rgba(255,255,255,0.1)" : "var(--border)" }}>
+          <div className="w-8 h-8 rounded-xl flex items-center justify-center text-sm" style={{ background: isDarkSidebar && !customSidebarColor ? "rgba(255,255,255,0.15)" : "var(--primary)", color: isDarkSidebar && !customSidebarColor ? "#fff" : "var(--primary-foreground)" }}>
+            {appName?.[0] || "C"}
+          </div>
+          <span className="text-sm font-bold truncate" style={{ color: isDarkSidebar && !customSidebarColor ? sidebarTheme.text : undefined }}>{appName || "Clubinex"}</span>
+        </Link>
+
         {/* User section */}
         <Link to="/dashboard/profile" className="flex items-center gap-3 p-4 border-b cursor-pointer transition-colors" style={{ borderColor: isDarkSidebar && !customSidebarColor ? "rgba(255,255,255,0.1)" : "var(--border)" }}>
           {user?.avatar ? (

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { THEME_PRESETS, applyTheme, getCurrentTheme, applyFont } from "@/config/themes";
 import { ThemePreviewCard } from "../components/ThemePreviewCard";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 
 /* ═══════════════════════════════════════════════════════════════
  *  تنظیمات فروشگاه — بازطراحی حرفه‌ای
@@ -73,12 +74,11 @@ function Field({ label, placeholder, value, onChange, type = "text", icon: Icon,
 }
 
 function Toggle({ checked, onChange, label, description }: { checked: boolean; onChange: () => void; label: string; description?: string; }) {
-  return (      <button type="button" onClick={onChange} className="w-full flex items-center justify-between gap-4 p-3 rounded-xl bg-card border border-border hover:border-border/80 transition-all">
-      <div className="text-right"><p className="text-sm font-medium">{label}</p>{description && <p className="text-[11px] text-muted-foreground mt-0.5">{description}</p>}</div>
-      <div className={`relative h-6 w-11 rounded-full transition-colors duration-200 shrink-0 ${checked ? "bg-primary" : "bg-muted"}`}>
-        <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${checked ? "translate-x-[22px]" : "translate-x-0.5"}`} />
-      </div>
-    </button>
+  return (
+    <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-card border border-border hover:border-border/80 transition-all">
+      <div className="text-right min-w-0"><p className="text-sm font-medium">{label}</p>{description && <p className="text-[11px] text-muted-foreground mt-0.5">{description}</p>}</div>
+      <ToggleSwitch checked={checked} onChange={() => onChange()} />
+    </div>
   );
 }
 
@@ -107,8 +107,8 @@ function ColorPicker({ label, value, onChange }: { label: string; value: string;
 
 function SaveButton({ onClick, loading }: { onClick: () => void; loading?: boolean }) {
   return (
-    <div className="sticky bottom-0 bg-background/80 backdrop-blur-sm border-t pt-3 mt-4 -mx-6 px-6 pb-0">
-      <button onClick={onClick} disabled={loading} className="flex items-center justify-center gap-2 w-full py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-[13px] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50">
+    <div className="flex justify-end pt-3 mt-3 border-t border-border/30">
+      <button onClick={onClick} disabled={loading} className="flex items-center gap-2 px-5 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-[13px] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50">
         {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
         ذخیره تنظیمات
       </button>
@@ -373,9 +373,7 @@ function SettingsForm({ section }: { section: string }) {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium">افکت شیشه‌ای (Glass)</span>
-                    <button type="button" onClick={() => { const next = getVal("glassEffect") !== true; setVal("glassEffect", next); document.documentElement.style.setProperty("--glass-blur", next ? "12px" : "0px"); }} className={`relative h-6 w-11 rounded-full transition-colors duration-200 ${getVal("glassEffect") === true ? "bg-primary" : "bg-muted"}`}>
-                      <div className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${getVal("glassEffect") === true ? "translate-x-[22px]" : "translate-x-0.5"}`} />
-                    </button>
+                    <ToggleSwitch checked={getVal("glassEffect") === true} onChange={(v) => { setVal("glassEffect", v); document.documentElement.style.setProperty("--glass-blur", v ? "12px" : "0px"); }} />
                   </div>
                 </div>
               </div>
