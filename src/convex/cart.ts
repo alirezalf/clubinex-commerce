@@ -29,6 +29,17 @@ export const addItem = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
 
+    // Validate quantity
+    if (!Number.isInteger(args.quantity) || args.quantity <= 0 || args.quantity > 999) {
+      throw new Error("تعداد نامعتبر است.");
+    }
+
+    // Check product stock before adding
+    const product = await ctx.db.get(args.productId);
+    if (!product) throw new Error("محصول یافت نشد.");
+    if (!product.isActive) throw new Error("این محصول غیرفعال است.");
+
+    // Check existing cart quantity
     const existing = await ctx.db
       .query("cartItems")
       .withIndex("by_user_product", (q) =>
@@ -36,9 +47,16 @@ export const addItem = mutation({
       )
       .first();
 
+    const currentQty = existing?.quantity || 0;
+    const totalQty = currentQty + args.quantity;
+
+    if (totalQty > product.stock) {
+      throw new Error(`موجودی کافی نیست. موجودی فعلی: ${product.stock} عدد`);
+    }
+
     if (existing) {
       await ctx.db.patch(existing._id, {
-        quantity: existing.quantity + args.quantity,
+        quantity: totalQty,
       });
     } else {
       await ctx.db.insert("cartItems", {
@@ -57,11 +75,26 @@ export const updateQuantity = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
 
+    // Validate quantity
+    if (!Number.isInteger(args.quantity) || args.quantity > 999) {
+      throw new Error("تعداد نامعتبر است.");
+    }
+
     if (args.quantity <= 0) {
       await ctx.db.delete(args.cartItemId);
-    } else {
-      await ctx.db.patch(args.cartItemId, { quantity: args.quantity });
+      return;
     }
+
+    // Check product stock
+    const cartItem = await ctx.db.get(args.cartItemId);
+    if (!cartItem) throw new Error("آیتم سبد خرید یافت نشد.");
+    const product = await ctx.db.get(cartItem.productId);
+    if (!product) throw new Error("محصول یافت نشد.");
+    if (args.quantity > product.stock) {
+      throw new Error(`موجودی کافی نیست. موجودی فعلی: ${product.stock} عدد`);
+    }
+
+    await ctx.db.patch(args.cartItemId, { quantity: args.quantity });
   },
 });
 

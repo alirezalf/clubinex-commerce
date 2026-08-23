@@ -232,6 +232,108 @@ export const processRefund = mutation({
   },
 });
 
+export const confirmDelivery = mutation({
+  args: {
+    orderId: v.id("orders"),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const order = await ctx.db.get(args.orderId);
+    if (!order) throw new Error("Order not found");
+    if (order.userId !== userId) throw new Error("Unauthorized");
+    if (order.status !== "shipped") throw new Error("سفارش هنوز ارسال نشده است.");
+
+    const now = Date.now();
+    await ctx.db.patch(args.orderId, {
+      status: "delivered",
+      updatedAt: now,
+    });
+
+    // Notify admins
+    const admins = await ctx.db
+      .query("users")
+      .withIndex("by_role", (q) => q.gte("role", "admin"))
+      .collect();
+    for (const admin of admins) {
+      await ctx.db.insert("notifications", {
+        userId: admin._id,
+        title: "تحویل سفارش",
+        message: `سفارش ${order.orderNumber} توسط مشتری تایید تحویل شد.`,
+        type: "order",
+        isRead: false,
+        createdAt: now,
+      });
+    }
+
+    return { success: true };
+  },
+});
+
+/** Verify payment callback and update order */
+export const verifyPayment = mutation({
+  args: {
+    orderNumber: v.string(),
+    transactionId: v.string(),
+    success: v.boolean(),
+  },
+  handler: async (ctx, args) => {
+    const order = await ctx.db
+      .query("orders")
+      .withIndex("by_orderNumber", (q) => q.eq("orderNumber", args.orderNumber))
+      .first();
+    if (!order) throw new Error("Order not found");
+
+    const now = Date.now();
+    if (args.success) {
+      await ctx.db.patch(order._id, {
+        paymentStatus: "paid",
+        status: "paid",
+        transactionId: args.transactionId,
+        updatedAt: now,
+      });
+
+      // Notify user about successful payment
+      await ctx.db.insert("notifications", {
+        userId: order.userId,
+        title: "پرداخت موفق",
+        message: `پرداخت سفارش ${order.orderNumber} با موفقیت انجام شد.`,
+        type: "payment",
+        isRead: false,
+        createdAt: now,
+      });
+    } else {
+      await ctx.db.patch(order._id, {
+        paymentStatus: "failed",
+        updatedAt: now,
+      });
+
+      // Restore stock for failed payment
+      for (const item of order.items) {
+        const product = await ctx.db.get(item.productId);
+        if (product) {
+          await ctx.db.patch(item.productId, {
+            stock: product.stock + item.quantity,
+            updatedAt: now,
+          });
+        }
+      }
+
+      // Notify user about failed payment
+      await ctx.db.insert("notifications", {
+        userId: order.userId,
+        title: "پرداخت ناموفق",
+        message: `پرداخت سفارش ${order.orderNumber} ناموفق بود. لطفاً دوباره تلاش کنید.`,
+        type: "payment",
+        isRead: false,
+        createdAt: now,
+      });
+    }
+
+    return { success: true };
+  },
+});
+
 export const getStats = query({
   args: {},
   handler: async (ctx) => {

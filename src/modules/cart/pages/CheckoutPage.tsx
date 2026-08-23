@@ -106,12 +106,14 @@ export default function CheckoutPage() {
         notes: notes || undefined,
       });
 
-      setOrderResult({ orderId: orderId as string, orderNumber: `ORD-${Date.now()}` });
+      setOrderResult({ orderId: orderId as string, orderNumber: (orderId as string).replace(/.*\//, '').slice(0, 12) || `ORD${Date.now()}` });
       setStep("result");
       if (paymentMethod === "cod") {
         toast.success("سفارش شما با موفقیت ثبت شد.");
       } else {
         toast.success("سفارش ثبت شد. در حال انتقال به درگاه پرداخت...");
+        // TODO: Redirect to payment gateway using payment.initiateZarinPal or other provider
+        // const callbackUrl = `${window.location.origin}/payment/return?orderNumber=${orderResult.orderNumber}`;
       }
     } catch (error: any) {
       toast.error(error.message || "خطا در ثبت سفارش.");
