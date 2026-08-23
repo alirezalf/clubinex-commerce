@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
 import { Search, Plus, Trash2, ChevronLeft, ChevronRight, ToggleLeft, ToggleRight, ArrowUpDown, ArrowUp, ArrowDown, RotateCcw } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { formatJalaliDate } from "@/lib/jalali";
 
 const PAGE_SIZE = 15;
@@ -95,8 +96,9 @@ export default function DiscountListPage() {
     }
   };
 
+  const confirmDialog = useConfirm();
   const handleDelete = async (discountId: string) => {
-    if (!confirm("آیا از حذف این تخفیف اطمینان دارید؟")) return;
+    if (!await confirmDialog({ title: "حذف تخفیف", message: "آیا از حذف این تخفیف اطمینان دارید؟", variant: "danger" })) return;
     try {
       await removeDiscount({ discountId: discountId as any });
       toast.success("تخفیف حذف شد.");

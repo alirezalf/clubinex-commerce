@@ -6,6 +6,7 @@ import { SIDEBAR_THEMES, applySidebarTheme, SIDEBAR_THEME_PREVIEWS, getCurrentSi
 import { ThemePreviewCard } from "../components/ThemePreviewCard";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { useSettings } from "../hooks/use-settings";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { ColorPicker, SaveButton, SectionHeader } from "../components/SettingsUI";
 
 /** بخش تم و رنگ‌بندی */
@@ -14,6 +15,7 @@ export default function ThemesSection() {
   const [activeTheme, setActiveTheme] = useState(getCurrentTheme());
   const [sidebarTheme, setSidebarTheme] = useState(getCurrentSidebarTheme);
   const [syncWithTheme, setSyncWithTheme] = useState(() => true);
+  const confirmDialog = useConfirm();
 
   /** تغییر تم اصلی سایت */
   const handleThemeChange = (themeId: string) => {
@@ -31,8 +33,8 @@ export default function ThemesSection() {
   };
 
   /** بازگشت به تنظیمات پیش‌فرض */
-  const handleResetDefaults = () => {
-    if (!confirm("آیا از بازگشت به تنظیمات پیش‌فرض اطمینان دارید؟")) return;
+  const handleResetDefaults = async () => {
+    if (!await confirmDialog({ title: "بازگشت به پیش‌فرض", message: "آیا از بازگشت به تنظیمات پیش‌فرض اطمینان دارید؟", variant: "warning" })) return;
     applyTheme("royal-indigo");
     setActiveTheme("royal-indigo");
     localStorage.removeItem("clubinex-sidebar-theme");

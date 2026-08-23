@@ -6,6 +6,7 @@ import { Search, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Eye
 import { toast } from "sonner";
 import { formatJalaliDate } from "@/lib/jalali";
 import { ORDER_STATUSES } from "@/config/constants";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 const PAGE_SIZE = 15;
 
@@ -20,6 +21,7 @@ export default function OrderListPage() {
   const [sortAsc, setSortAsc] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [statusFilter, setStatusFilter] = useState("");
+  const confirmDialog = useConfirm();
 
   const filtered = useMemo(() => {
     let list = orders || [];
@@ -245,7 +247,7 @@ export default function OrderListPage() {
               <div className="border-t pt-3">
                 <button
                   onClick={async () => {
-                    if (!confirm(`آیا از بازپرداخت سفارش ${selectedOrder.orderNumber} به مبلغ ${selectedOrder.total.toLocaleString("fa-IR")} تومان اطمینان دارید؟`)) return;
+                    if (!await confirmDialog({ title: "بازپرداخت سفارش", message: `آیا از بازپرداخت سفارش ${selectedOrder.orderNumber} به مبلغ ${selectedOrder.total.toLocaleString("fa-IR")} تومان اطمینان دارید؟`, variant: "danger" })) return;
                     try {
                       // Update status to cancelled
                       await updateStatus({ orderId: selectedOrder._id, status: "cancelled" });

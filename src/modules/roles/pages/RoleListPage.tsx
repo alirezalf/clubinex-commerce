@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { PERMISSIONS, PERMISSION_GROUPS, ROLES_FA } from "@/config/constants";
 import { Shield, Plus, Trash2, ChevronLeft, ChevronRight, Check, X, Edit3 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 const PAGE_SIZE = 15;
 
@@ -77,9 +78,10 @@ export default function RoleListPage() {
     }
   };
 
+  const confirmDialog = useConfirm();
   const handleDelete = async (roleId: string, isSystem: boolean) => {
     if (isSystem) { toast.error("نقش‌های سیستمی قابل حذف نیستند."); return; }
-    if (!confirm("آیا از حذف این نقش اطمینان دارید؟")) return;
+    if (!await confirmDialog({ title: "حذف نقش", message: "آیا از حذف این نقش اطمینان دارید؟", variant: "danger" })) return;
     try {
       await removeRole({ roleId: roleId as any });
       toast.success("نقش حذف شد.");

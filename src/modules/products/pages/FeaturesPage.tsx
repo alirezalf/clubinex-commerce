@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Plus, Trash2, Settings, Search, ChevronDown, ChevronRight } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 interface Feature {
   key: string;
@@ -53,8 +54,9 @@ export default function FeaturesPage() {
     }
   };
 
+  const confirmDialog = useConfirm();
   const handleRemoveFeature = async (categoryId: string, key: string) => {
-    if (!confirm("آیا از حذف این ویژگی اطمینان دارید؟")) return;
+    if (!await confirmDialog({ title: "حذف ویژگی", message: "آیا از حذف این ویژگی اطمینان دارید؟", variant: "danger" })) return;
     try {
       await removeFeature({ categoryId: categoryId as any, key });
     } catch (e) {

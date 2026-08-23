@@ -3,6 +3,7 @@ import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Layers, Plus, Edit3, Trash2, ChevronRight, ChevronDown, FolderOpen } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 interface Category {
   _id: string;
@@ -164,8 +165,9 @@ export default function CategoryListPage() {
     setShowForm(true);
   };
 
+  const confirmDialog = useConfirm();
   const handleDelete = async (id: string) => {
-    if (!confirm("آیا از حذف این دسته‌بندی مطمئن هستید؟")) return;
+    if (!await confirmDialog({ title: "حذف دسته‌بندی", message: "آیا از حذف این دسته‌بندی مطمئن هستید؟", variant: "danger" })) return;
     try {        await deleteCategory({ categoryId: id as any }); toast.success("حذف شد."); }
     catch { toast.error("خطا در حذف."); }
   };

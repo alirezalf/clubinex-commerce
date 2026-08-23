@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { FileText, Plus, Eye, Pencil, Trash2, Copy, X } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import type { Id } from "@/convex/_generated/dataModel";
 
 const TEMPLATE_TYPES = [
@@ -31,6 +32,7 @@ export default function TemplateListPage() {
 
   const [preview, setPreview] = useState<Id<'emailTemplates'> | null>(null);
   const [editing, setEditing] = useState<Id<'emailTemplates'> | null>(null);
+  const confirmDialog = useConfirm();
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -69,7 +71,7 @@ export default function TemplateListPage() {
   };
 
   const handleDelete = async (templateId: Id<'emailTemplates'>) => {
-    if (!confirm("آیا از حذف این قالب اطمینان دارید؟")) return;
+    if (!await confirmDialog({ title: "حذف قالب", message: "آیا از حذف این قالب اطمینان دارید؟", variant: "danger" })) return;
     try {
       await removeTemplate({ templateId });
       toast.success("قالب با موفقیت حذف شد.");

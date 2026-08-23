@@ -4,6 +4,7 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
 import { Loader2, Save, Plus, Trash2, Search, Languages } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { SectionHeader } from "../components/SettingsUI";
 
 /**
@@ -29,6 +30,7 @@ export default function TranslationsSection() {
   const upsertTranslation = useMutation(api.contentPages.upsertTranslation);
   const deleteTranslation = useMutation(api.contentPages.deleteTranslation);
 
+  const confirmDialog = useConfirm();
   const [category, setCategory] = useState("app");
   const [searchQuery, setSearchQuery] = useState("");
   const [newKey, setNewKey] = useState("");
@@ -60,7 +62,7 @@ export default function TranslationsSection() {
   };
 
   const handleDelete = async (id: Id<"translations">) => {
-    if (!confirm("آیا از حذف این ترجمه اطمینان دارید؟")) return;
+    if (!await confirmDialog({ title: "حذف ترجمه", message: "آیا از حذف این ترجمه اطمینان دارید؟", variant: "danger" })) return;
     try {
       await deleteTranslation({ id });
       toast.success("ترجمه حذف شد.");

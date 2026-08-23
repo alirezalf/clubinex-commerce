@@ -19,7 +19,7 @@ export function ToggleSwitch({ checked, onChange, size = "md", disabled = false 
       aria-checked={checked}
       disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
-      className={`relative inline-flex shrink-0 items-center rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 ${isSm ? "h-4 w-8" : "h-6 w-11"} ${checked ? "bg-primary" : "bg-muted"}`}
+      className={`relative inline-flex shrink-0 items-center overflow-hidden rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 ${isSm ? "h-4 w-8" : "h-6 w-11"} ${checked ? "bg-primary" : "bg-muted"}`}
       // اجبار LTR روی track تا translate-x همیشه درست کار کند
       style={{ direction: "ltr" }}
     >

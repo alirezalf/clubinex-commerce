@@ -11,6 +11,7 @@ import { loadSavedTheme } from "@/config/themes";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
 
 import "./index.css";
 import "./types/global.d.ts";
@@ -135,7 +136,9 @@ createRoot(document.getElementById("root")!).render(
             </Routes>
           </Suspense>
         </BrowserRouter>
+        <ConfirmProvider>
         <Toaster />
+        </ConfirmProvider>
         </I18nProvider>
       </ConvexAuthProvider>
     </InstrumentationProvider>

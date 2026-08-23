@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Edit3, Trash2, Eye, Clock, User, Tag, Search, FileText } from "lucide-react";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 interface BlogPost {
   id: string;
@@ -44,6 +45,7 @@ const INITIAL_POSTS: BlogPost[] = [
 
 export default function AdminBlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>(INITIAL_POSTS);
+  const confirmDialog = useConfirm();
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
@@ -80,8 +82,8 @@ export default function AdminBlogPage() {
     setShowForm(true);
   };
 
-  const handleDelete = (id: string) => {
-    if (!confirm("آیا از حذف این مقاله مطمئن هستید؟")) return;
+  const handleDelete = async (id: string) => {
+    if (!await confirmDialog({ title: "حذف مقاله", message: "آیا از حذف این مقاله مطمئن هستید؟", variant: "danger" })) return;
     setPosts((prev) => prev.filter((p) => p.id !== id));
     toast.success("مقاله حذف شد");
   };

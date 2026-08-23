@@ -568,7 +568,10 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
 ];
 
-/** Apply a theme preset by setting CSS variables on <html> */
+/** Apply a theme preset by setting CSS variables on <html>.
+ * Also derives sidebar CSS variables (--sb-*) from the theme colors
+ * so that the sidebar matches the overall theme.
+ */
 export function applyTheme(themeId: string) {
   const preset = THEME_PRESETS.find((t) => t.id === themeId);
   if (!preset) return;
@@ -579,6 +582,30 @@ export function applyTheme(themeId: string) {
   for (const [key, value] of Object.entries(vars)) {
     root.style.setProperty(key, value);
   }
+
+  // Derive sidebar variables from the theme's primary color
+  // so sidebar always matches the overall theme
+  const primary = vars["--primary"] || "oklch(0.50 0.18 270)";
+  const bg = vars["--background"] || "oklch(0.98 0.005 270)";
+  const fg = vars["--foreground"] || "oklch(0.15 0.02 270)";
+  const muted = vars["--muted"] || "oklch(0.96 0.01 270)";
+  const border = vars["--border"] || "oklch(0.92 0.01 270)";
+  const cardBg = vars["--card"] || "oklch(1.0 0 0)";
+
+  // Sidebar stays light, but primary color matches theme
+  root.style.setProperty("--sb-bg", cardBg);
+  root.style.setProperty("--sb-text", fg);
+  root.style.setProperty("--sb-text-muted", vars["--muted-foreground"] || "#6b7280");
+  root.style.setProperty("--sb-border", border);
+  root.style.setProperty("--sb-search-bg", muted);
+  root.style.setProperty("--sb-search-text", vars["--muted-foreground"] || "#6b7280");
+  root.style.setProperty("--sb-group-label", vars["--muted-foreground"] || "#9ca3af");
+  root.style.setProperty("--sb-active-bg", "color-mix(in oklch, " + primary + " 10%, transparent)");
+  root.style.setProperty("--sb-active-text", primary);
+  root.style.setProperty("--sb-hover-bg", muted);
+  root.style.setProperty("--sb-logo-bg", primary);
+  root.style.setProperty("--sb-logo-text", vars["--primary-foreground"] || "#ffffff");
+  root.style.setProperty("--sb-scrollbar", border);
 
   // Apply layout class
   root.removeAttribute("data-theme-layout");

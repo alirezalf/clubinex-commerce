@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { MessageSquare, Search, Send, User, ArrowRight, Ticket, Paperclip, Circle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 export default function ChatPage() {
   const { user } = useAuth();
@@ -12,6 +13,7 @@ export default function ChatPage() {
   const markRead = useMutation(api.messages.markRead);
   const createTicket = useMutation(api.tickets.create);
 
+  const confirmDialog = useConfirm();
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const [newMessage, setNewMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -81,7 +83,7 @@ export default function ChatPage() {
   };
 
   const handleConvertToTicket = async (partnerId: string) => {
-    if (!confirm("آیا این مکالمه به تیکت پشتیبانی تبدیل شود؟")) return;
+    if (!await confirmDialog({ title: "تبدیل به تیکت", message: "آیا این مکالمه به تیکت پشتیبانی تبدیل شود؟", variant: "info" })) return;
     try {
       const partnerMessages = chatMessages.filter((m: any) => m.senderId === partnerId).map((m: any) => m.body).join("\n---\n");
       await createTicket({

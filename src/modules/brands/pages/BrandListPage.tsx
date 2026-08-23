@@ -3,6 +3,7 @@ import { api } from "@/convex/_generated/api";
 import { useState, useMemo } from "react";
 import { Search, Plus, Edit3, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 const PAGE_SIZE = 15;
 
@@ -42,8 +43,9 @@ export default function BrandListPage() {
     setEditId(b._id); setName(b.name); setNameFa(b.nameFa || ""); setSlug(b.slug); setDescription(b.description || ""); setLogo(b.logo || ""); setShowForm(true);
   };
 
+  const confirmDialog = useConfirm();
   const handleDelete = async (id: string) => {
-    if (!confirm("آیا از حذف این برند مطمئن هستید؟")) return;
+    if (!await confirmDialog({ title: "حذف برند", message: "آیا از حذف این برند مطمئن هستید؟", variant: "danger" })) return;
     try { await removeBrand({ brandId: id as any }); toast.success("برند حذف شد."); } catch { toast.error("خطا در حذف."); }
   };
 

@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { Edit3, Trash2 } from "lucide-react";
 import { useState, useMemo, lazy, Suspense } from "react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 const ProductImport = lazy(() => import("@/modules/products/components/ProductImport").then((m) => ({ default: m.ProductImport })));
 
 const SORT_OPTIONS = [
@@ -22,8 +23,9 @@ export default function ProductListPage() {
   const [sortBy, setSortBy] = useState<string>("newest");
   const [showImport, setShowImport] = useState(false);
 
+  const confirmDialog = useConfirm();
   const handleDelete = async (productId: string, productName: string) => {
-    if (!confirm(`آیا از حذف محصول «${productName}» اطمینان دارید؟`)) return;
+    if (!await confirmDialog({ title: "حذف محصول", message: `آیا از حذف محصول «${productName}» اطمینان دارید؟`, variant: "danger" })) return;
     try {
       await removeProduct({ productId: productId as any });
       toast.success("محصول حذف شد.");

@@ -3,6 +3,7 @@ import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Truck, Plus, Edit3, Trash2, MapPin, Package } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 export default function ShippingListPage() {
   const methods = useQuery(api.shipping.list);
@@ -10,6 +11,7 @@ export default function ShippingListPage() {
   const updateMethod = useMutation(api.shipping.update);
   const removeMethod = useMutation(api.shipping.remove);
 
+  const confirmDialog = useConfirm();
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -132,7 +134,7 @@ export default function ShippingListPage() {
                 <td className="p-3 text-center">
                   <div className="flex items-center justify-center gap-1">
                     <button onClick={() => { setEditId(m._id); setName(m.name); setCost(m.cost); setShowForm(true); }} className="p-1.5 rounded-lg hover:bg-muted"><Edit3 className="h-3.5 w-3.5 text-muted-foreground" /></button>
-                    <button onClick={() => { if (confirm("حذف شود؟")) { removeMethod({ shippingId: m._id }); toast.success("حذف شد."); } }} className="p-1.5 rounded-lg hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5 text-rose-500" /></button>
+                    <button onClick={async () => { if (await confirmDialog({ title: "حذف روش ارسال", message: "آیا از حذف این روش ارسال اطمینان دارید؟", variant: "danger" })) { await removeMethod({ shippingId: m._id }); toast.success("حذف شد."); } }} className="p-1.5 rounded-lg hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5 text-rose-500" /></button>
                   </div>
                 </td>
               </tr>

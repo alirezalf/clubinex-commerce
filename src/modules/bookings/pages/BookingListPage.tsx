@@ -5,6 +5,7 @@ import { Plus, Calendar, Trash2, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp
 import { toast } from "sonner";
 import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
 import { formatJalaliDate } from "@/lib/jalali";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 const PAGE_SIZE = 15;
 
@@ -71,8 +72,9 @@ export default function BookingListPage() {
     }
   };
 
+  const confirmDialog = useConfirm();
   const handleDelete = async (bookingId: string) => {
-    if (!confirm("آیا از حذف این نوبت اطمینان دارید؟")) return;
+    if (!await confirmDialog({ title: "حذف نوبت", message: "آیا از حذف این نوبت اطمینان دارید؟", variant: "danger" })) return;
     try {
       await removeBooking({ bookingId: bookingId as any });
       toast.success("نوبت حذف شد.");

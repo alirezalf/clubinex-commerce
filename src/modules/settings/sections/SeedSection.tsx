@@ -3,6 +3,7 @@ import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { Database, Crown, Loader2 } from "lucide-react";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { SectionHeader } from "../components/SettingsUI";
 
 /** بخش داده‌های تستی */
@@ -10,6 +11,7 @@ export default function SeedSection() {
   const seedAll = useMutation(api.seed.seedAll);
   const clearAll = useMutation(api.seed.clearAll);
   const makeAdmin = useMutation(api.users.makeAdmin);
+  const confirmDialog = useConfirm();
   const [isSeeding, setIsSeeding] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
   const [isMakingAdmin, setIsMakingAdmin] = useState(false);
@@ -29,7 +31,7 @@ export default function SeedSection() {
       <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-5 space-y-3">
         <p className="text-sm font-medium text-destructive">پاک کردن دیتابیس</p>
         <p className="text-xs text-muted-foreground">تمام داده‌های تستی پاک می‌شوند.</p>
-        <button onClick={async () => { if (!confirm("⚠️ تمام داده‌ها پاک می‌شوند!")) return; setIsClearing(true); try { await clearAll(); toast.success("پاک شد."); } catch (e: any) { toast.error(e.message); } finally { setIsClearing(false); } }} disabled={isClearing} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-destructive text-white text-sm font-semibold hover:opacity-90 disabled:opacity-50">
+        <button onClick={async () => { if (!await confirmDialog({ title: "پاک کردن دیتابیس", message: "⚠️ تمام داده‌های تستی پاک می‌شوند. این عمل غیرقابل بازگشت است!", variant: "danger" })) return; setIsClearing(true); try { await clearAll(); toast.success("پاک شد."); } catch (e: any) { toast.error(e.message); } finally { setIsClearing(false); } }} disabled={isClearing} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-destructive text-white text-sm font-semibold hover:opacity-90 disabled:opacity-50">
           {isClearing ? <Loader2 className="h-4 w-4 animate-spin" /> : "🗑️ پاک کردن"}
         </button>
       </div>
