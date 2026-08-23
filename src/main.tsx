@@ -50,6 +50,8 @@ const ChatPage = lazy(() => import("./modules/chat/pages/ChatPage"));
 const FeaturesPage = lazy(() => import("./modules/products/pages/FeaturesPage"));
 const ComparePage = lazy(() => import("./modules/products/pages/ComparePage"));
 const BlogPage = lazy(() => import("./pages/BlogPage"));
+const AdminBlogPage = lazy(() => import("./modules/blog/pages/AdminBlogPage"));
+const AdminComparePage = lazy(() => import("./modules/products/pages/AdminComparePage"));
 const InvoicePrintPage = lazy(() => import("./modules/orders/pages/InvoicePrintPage"));
 const OrderTrackingPage = lazy(() => import("./pages/OrderTrackingPage"));
 
@@ -126,6 +128,8 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="roles" element={<LazyRoute><RoleListPage /></LazyRoute>} />
                 <Route path="templates" element={<LazyRoute><TemplateListPage /></LazyRoute>} />
                 <Route path="settings" element={<LazyRoute><SettingsPage /></LazyRoute>} />
+                <Route path="compare" element={<LazyRoute><AdminComparePage /></LazyRoute>} />
+                <Route path="blog" element={<LazyRoute><AdminBlogPage /></LazyRoute>} />
               </Route>
               <Route path="*" element={<LazyRoute><NotFound /></LazyRoute>} />
             </Routes>

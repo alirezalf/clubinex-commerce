@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
+import { SubNav } from "./SubNav";
 import { LockScreen } from "@/components/LockScreen";
 
 const CHECK_INTERVAL_MS = 30000;
@@ -54,6 +55,7 @@ export default function AdminLayout() {
       <Sidebar isOpen={sidebarOpen} onToggle={() => setSidebarOpen(!sidebarOpen)} />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Topbar onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
+        <SubNav />
         <main className="flex-1 overflow-y-auto p-6">
           <Outlet />
         </main>
