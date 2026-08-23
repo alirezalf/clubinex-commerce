@@ -1,0 +1,64 @@
+import { Settings, Globe, Share2, Palette, Type, CreditCard, Truck, Hash, Mail, Phone, Bell, Shield, Lock, Key, Database } from "lucide-react";
+import { lazy, ComponentType } from "react";
+
+/**
+ * رجیستری بخش‌های تنظیمات
+ * هر بخش با آیکون، برچسب و کامپوننت lazy-loaded
+ */
+
+export interface SectionConfig {
+  id: string;
+  label: string;
+  desc: string;
+  icon: ComponentType<{ className?: string }>;
+  component: ComponentType;
+}
+
+// lazy imports
+const GeneralSection = lazy(() => import("./GeneralSection"));
+const SeoSection = lazy(() => import("./SeoSection"));
+const SocialSection = lazy(() => import("./SocialSection"));
+const ThemesSection = lazy(() => import("./ThemesSection"));
+const FontSection = lazy(() => import("./FontSection"));
+const PaymentSection = lazy(() => import("./PaymentSection"));
+const EmailSection = lazy(() => import("./EmailSection"));
+const SmsSection = lazy(() => import("./SmsSection"));
+const NotificationsSection = lazy(() => import("./NotificationsSection"));
+const CaptchaSection = lazy(() => import("./CaptchaSection"));
+const LockscreenSection = lazy(() => import("./LockscreenSection"));
+const TaxSection = lazy(() => import("./TaxSection"));
+const ShippingSection = lazy(() => import("./ShippingSection"));
+const LicenseSection = lazy(() => import("./LicenseSection"));
+const SeedSection = lazy(() => import("./SeedSection"));
+
+export const SECTION_GROUPS = [
+  { label: "عمومی", items: ["general", "seo", "social"] },
+  { label: "ظاهر", items: ["themes", "font"] },
+  { label: "فروش", items: ["payment", "shipping", "tax"] },
+  { label: "ارتباطات", items: ["email", "sms", "notifications"] },
+  { label: "امنیت", items: ["captcha", "lockscreen", "license"] },
+  { label: "ابزار", items: ["seed"] },
+];
+
+export const SECTIONS: SectionConfig[] = [
+  { id: "general", label: "عمومی", desc: "نام سایت، اطلاعات تماس", icon: Settings, component: GeneralSection },
+  { id: "seo", label: "سئو", desc: "متاتگ‌ها و بهینه‌سازی", icon: Globe, component: SeoSection },
+  { id: "social", label: "شبکه‌های اجتماعی", desc: "لینک‌های اجتماعی", icon: Share2, component: SocialSection },
+  { id: "themes", label: "تم و رنگ‌بندی", desc: "قالب و رنگ سایت", icon: Palette, component: ThemesSection },
+  { id: "font", label: "فونت", desc: "فونت و اندازه متن", icon: Type, component: FontSection },
+  { id: "payment", label: "درگاه پرداخت", desc: "تنظیمات پرداخت آنلاین", icon: CreditCard, component: PaymentSection },
+  { id: "shipping", label: "ارسال و حمل", desc: "روش‌های ارسال", icon: Truck, component: ShippingSection },
+  { id: "tax", label: "مالیات", desc: "نرخ مالیات و عوارض", icon: Hash, component: TaxSection },
+  { id: "email", label: "ایمیل (SMTP)", desc: "سرور ایمیل", icon: Mail, component: EmailSection },
+  { id: "sms", label: "پیامک", desc: "پنل اس‌ام‌اس", icon: Phone, component: SmsSection },
+  { id: "notifications", label: "اعلانات", desc: "نوتیفیکیشن‌ها", icon: Bell, component: NotificationsSection },
+  { id: "captcha", label: "کپچا", desc: "محافظت از فرم‌ها", icon: Shield, component: CaptchaSection },
+  { id: "lockscreen", label: "قفل صفحه", desc: "قفل خودکار", icon: Lock, component: LockscreenSection },
+  { id: "license", label: "لایسنس", desc: "مدیریت مجوز", icon: Key, component: LicenseSection },
+  { id: "seed", label: "داده‌های تستی", desc: "ایجاد نمونه", icon: Database, component: SeedSection },
+];
+
+/** پیدا کردن بخش با شناسه */
+export function getSectionById(id: string): SectionConfig | undefined {
+  return SECTIONS.find((s) => s.id === id);
+}
