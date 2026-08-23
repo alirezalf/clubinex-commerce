@@ -89,6 +89,7 @@ createRoot(document.getElementById("root")!).render(
     <InstrumentationProvider>
       <ConvexAuthProvider client={convex}>
         <I18nProvider>
+        <ConfirmProvider>
         <BrowserRouter>
           <RouteSyncer />
           <Suspense fallback={<RouteLoading />}>
@@ -136,7 +137,6 @@ createRoot(document.getElementById("root")!).render(
             </Routes>
           </Suspense>
         </BrowserRouter>
-        <ConfirmProvider>
         <Toaster />
         </ConfirmProvider>
         </I18nProvider>
