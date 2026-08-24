@@ -147,6 +147,21 @@ export const remove = mutation({
   },
 });
 
+/** فعال/غیرفعال کردن دسته‌بندی */
+export const toggleActive = mutation({
+  args: { categoryId: v.id("categories") },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin") throw new Error("Unauthorized");
+    const cat = await ctx.db.get(args.categoryId);
+    if (!cat) throw new Error("Category not found");
+    await ctx.db.patch(args.categoryId, { isActive: !cat.isActive });
+    return { isActive: !cat.isActive };
+  },
+});
+
 export const addFeature = mutation({
   args: {
     categoryId: v.id("categories"),

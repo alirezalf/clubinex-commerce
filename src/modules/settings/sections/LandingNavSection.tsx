@@ -14,7 +14,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useSettings } from "../hooks/use-settings";
 import { SaveButton, SectionHeader, ColorPicker, Toggle } from "../components/SettingsUI";
-import { DragDropList, type DragDropItem } from "@/components/ui/DragDropList";
+import { DragDropList, DndProvider, type DragDropItem } from "@/components/ui/DragDropList";
 import type { NavItem } from "@/hooks/use-landing-nav";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
@@ -148,20 +148,29 @@ function NavItemEditor({
   );
 }
 
-/** لیست آیتم‌ها با قابلیت Drag & Drop */
+/** لیست آیتم‌ها با قابلیت Drag & Drop بین بخش‌ها */
 function NavItemsList({
+  listId,
   items,
   onChange,
   showIcons = true,
+  allListIds,
+  onMoveItem,
 }: {
+  listId: string;
   items: NavItem[];
   onChange: (items: NavItem[]) => void;
   showIcons?: boolean;
+  allListIds: string[];
+  onMoveItem: (item: NavItem, fromListId: string, toListId: string, index: number) => void;
 }) {
   return (
     <DragDropList<NavItem & DragDropItem>
+      listId={listId}
       items={items as (NavItem & DragDropItem)[]}
       onReorder={(reordered) => onChange(reordered)}
+      onDropFromOther={(item, index) => onMoveItem(item, "", listId, index)}
+      targetListIds={allListIds}
       renderItem={(item, _index, handle) => (
         <NavItemEditor
           item={item}
@@ -272,7 +281,52 @@ export default function LandingNavSection() {
     toast.success("تنظیمات به پیش‌فرض بازگشت.");
   };
 
+  /** جابجایی آیتم بین بخش‌های مختلف ردیف ۱ */
+  const handleRow1MoveItem = (
+    item: NavItem, fromListId: string, toListId: string, toIndex: number,
+  ) => {
+    setRow1((prev) => {
+      const lists: Record<string, NavItem[]> = {
+        right: [...prev.rightItems],
+        center: [...prev.centerItems],
+        left: [...prev.leftItems],
+      };
+      // حذف از مبدا
+      if (fromListId && lists[fromListId]) {
+        lists[fromListId] = lists[fromListId].filter((i) => i.id !== item.id);
+      }
+      // اضافه به مقصد
+      if (lists[toListId]) {
+        lists[toListId].splice(toIndex, 0, item);
+      }
+      return { ...prev, rightItems: lists.right, centerItems: lists.center, leftItems: lists.left };
+    });
+  };
+
+  /** جابجایی آیتم بین بخش‌های مختلف ردیف ۳ */
+  const handleRow3MoveItem = (
+    item: NavItem, fromListId: string, toListId: string, toIndex: number,
+  ) => {
+    setRow3((prev) => {
+      const lists: Record<string, NavItem[]> = {
+        right: [...prev.rightItems],
+        left: [...prev.leftItems],
+      };
+      if (fromListId && lists[fromListId]) {
+        lists[fromListId] = lists[fromListId].filter((i) => i.id !== item.id);
+      }
+      if (lists[toListId]) {
+        lists[toListId].splice(toIndex, 0, item);
+      }
+      return { ...prev, rightItems: lists.right, leftItems: lists.left };
+    });
+  };
+
+  const row1ListIds = ["right", "center", "left"];
+  const row3ListIds = ["right", "left"];
+
   return (
+    <DndProvider>
     <div className="space-y-6">
       <SectionHeader
         title="ناوبری صفحه اصلی"
@@ -302,7 +356,7 @@ export default function LandingNavSection() {
               <Plus className="h-3 w-3" /> افزودن
             </button>
           </div>
-          <NavItemsList items={row1.rightItems} onChange={(items) => setRow1((p) => ({ ...p, rightItems: items }))} />
+          <NavItemsList listId="right" items={row1.rightItems} onChange={(items) => setRow1((p) => ({ ...p, rightItems: items }))} allListIds={row1ListIds} onMoveItem={handleRow1MoveItem} />
         </div>
 
         {/* مرکز */}
@@ -316,8 +370,8 @@ export default function LandingNavSection() {
               <Plus className="h-3 w-3" /> افزودن
             </button>
           </div>
-          <NavItemsList items={row1.centerItems} onChange={(items) => setRow1((p) => ({ ...p, centerItems: items }))} />
-        </div>
+          <NavItemsList listId="center" items={row1.centerItems} onChange={(items) => setRow1((p) => ({ ...p, centerItems: items }))} allListIds={row1ListIds} onMoveItem={handleRow1MoveItem} />
+          </div>
 
         {/* سمت چپ */}
         <div className="space-y-2">
@@ -330,8 +384,8 @@ export default function LandingNavSection() {
               <Plus className="h-3 w-3" /> افزودن
             </button>
           </div>
-          <NavItemsList items={row1.leftItems} onChange={(items) => setRow1((p) => ({ ...p, leftItems: items }))} />
-        </div>
+          <NavItemsList listId="left" items={row1.leftItems} onChange={(items) => setRow1((p) => ({ ...p, leftItems: items }))} allListIds={row1ListIds} onMoveItem={handleRow1MoveItem} />
+          </div>
 
         {!hasRow1Content && (
           <p className="text-[11px] text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
@@ -463,7 +517,7 @@ export default function LandingNavSection() {
               <Plus className="h-3 w-3" /> افزودن
             </button>
           </div>
-          <NavItemsList items={row3.rightItems} onChange={(items) => setRow3((p) => ({ ...p, rightItems: items }))} />
+          <NavItemsList listId="right" items={row3.rightItems} onChange={(items) => setRow3((p) => ({ ...p, rightItems: items }))} allListIds={row3ListIds} onMoveItem={handleRow3MoveItem} />
         </div>
 
         {/* آیتم‌های سمت چپ */}
@@ -477,7 +531,7 @@ export default function LandingNavSection() {
               <Plus className="h-3 w-3" /> افزودن
             </button>
           </div>
-          <NavItemsList items={row3.leftItems} onChange={(items) => setRow3((p) => ({ ...p, leftItems: items }))} />
+          <NavItemsList listId="left" items={row3.leftItems} onChange={(items) => setRow3((p) => ({ ...p, leftItems: items }))} allListIds={row3ListIds} onMoveItem={handleRow3MoveItem} />
         </div>
 
         {/* پیش‌نمایش */}
@@ -553,5 +607,6 @@ export default function LandingNavSection() {
         <SaveButton onClick={handleSave} loading={isSaving} />
       </div>
     </div>
+    </DndProvider>
   );
 }

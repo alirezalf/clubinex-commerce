@@ -25,6 +25,7 @@ function CategoryTreeItem({
   onToggle,
   onEdit,
   onDelete,
+  onToggleActive,
 }: {
   category: Category;
   allCategories: Category[];
@@ -33,6 +34,7 @@ function CategoryTreeItem({
   onToggle: (id: string) => void;
   onEdit: (cat: Category) => void;
   onDelete: (id: string) => void;
+  onToggleActive: (id: string) => void;
 }) {
   const children = allCategories.filter((c) => c.parentId === category._id);
   const hasChildren = children.length > 0;
@@ -81,6 +83,17 @@ function CategoryTreeItem({
 
         {/* Actions */}
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            onClick={() => onToggleActive(category._id)}
+            className={`flex h-7 items-center gap-1 px-2 rounded-lg text-[10px] font-medium transition-all border ${
+              category.isActive
+                ? "text-emerald-600 bg-emerald-50 border-emerald-200 hover:bg-emerald-100"
+                : "text-amber-600 bg-amber-50 border-amber-200 hover:bg-amber-100"
+            }`}
+            title={category.isActive ? "غیرفعال کردن" : "فعال کردن"}
+          >
+            {category.isActive ? "🟢 فعال" : "🔴 غیرفعال"}
+          </button>
           <button onClick={() => onEdit(category)} className="clay-icon flex h-7 w-7 items-center justify-center rounded-lg bg-muted hover:bg-accent transition-colors">
             <Edit3 className="h-3.5 w-3.5" />
           </button>
@@ -105,6 +118,7 @@ function CategoryTreeItem({
                 onToggle={onToggle}
                 onEdit={onEdit}
                 onDelete={onDelete}
+                onToggleActive={onToggleActive}
               />
             ))}
         </div>
@@ -118,6 +132,7 @@ export default function CategoryListPage() {
   const createCategory = useMutation(api.categories.create);
   const updateCategory = useMutation(api.categories.update);
   const deleteCategory = useMutation(api.categories.remove);
+  const toggleCategoryActive = useMutation(api.categories.toggleActive);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [showForm, setShowForm] = useState(false);
   const [editCat, setEditCat] = useState<Category | null>(null);
@@ -281,6 +296,7 @@ export default function CategoryListPage() {
                 onToggle={toggleExpand}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onToggleActive={(id) => toggleCategoryActive({ categoryId: id as any })}
               />
             ))}
           </div>
