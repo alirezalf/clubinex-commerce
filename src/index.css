@@ -89,6 +89,9 @@
     font-family: var(--font-family);
     font-size: var(--font-size-base);
   }
+  select, select option, input, textarea, button {
+    font-family: var(--font-family);
+  }
   body {
     @apply bg-background text-foreground;
   }

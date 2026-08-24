@@ -94,12 +94,12 @@ export const seedAll = mutation({
       ["captchaEnabled", false, "captcha"],
       ["contactWorkingHours", "شنبه تا پنج‌شنبه ۹ تا ۱۸", "about"],
       ["departments", [
-        { id: "sales", name: "فروش", icon: " ShoppingCart", color: "text-emerald-500" },
-        { id: "supply", name: "تامین", icon: "Package", color: "text-blue-500" },
-        { id: "support", name: "پشتیبانی", icon: "Headphones", color: "text-purple-500" },
-        { id: "site", name: "سایت", icon: "Globe", color: "text-cyan-500" },
-        { id: "finance", name: "مالی", icon: "DollarSign", color: "text-amber-500" },
-        { id: "hr", name: "نیروی انسانی", icon: "Users", color: "text-rose-500" },
+        { id: "sales", name: "فروش", icon: "ShoppingCart", color: "#10b981" },
+        { id: "supply", name: "تامین", icon: "Package", color: "#3b82f6" },
+        { id: "support", name: "پشتیبانی", icon: "Headphones", color: "#8b5cf6" },
+        { id: "site", name: "سایت", icon: "Globe", color: "#06b6d4" },
+        { id: "finance", name: "مالی", icon: "DollarSign", color: "#f59e0b" },
+        { id: "hr", name: "نیروی انسانی", icon: "Users", color: "#f43f5e" },
       ], "general"],
     ];
     for (const [key, value, category] of settingsData) {

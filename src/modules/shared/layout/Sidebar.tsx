@@ -8,6 +8,7 @@ import {
   ShoppingCart, ShoppingBag, CreditCard, Gift, Truck, CalendarDays,
   Users, MessageSquare, Bell, BarChart3, Newspaper, Shield, FileText,
   User, Settings, ChevronDown, Search as SearchIcon,
+  Building2, Headphones, Globe, DollarSign, Zap, Heart, Star, Briefcase,
 } from "lucide-react";
 
 const STORAGE_KEY = "sidebar_groups";
@@ -17,7 +18,7 @@ const ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
   LayoutDashboard, Package, FolderTree, SlidersHorizontal, Scale, Tag,
   ShoppingCart, ShoppingBag, CreditCard, Gift, Truck, CalendarDays,
   Users, MessageSquare, Bell, BarChart3, Newspaper, Shield, FileText,
-  User, Settings,
+  User, Settings, Building2, Headphones, Globe, DollarSign, Zap, Heart, Star, Briefcase,
 };
 
 interface SidebarGroup {

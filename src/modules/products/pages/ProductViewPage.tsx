@@ -17,6 +17,7 @@ export default function ProductViewPage() {
   const navigate = useNavigate();
   const [selectedImage, setSelectedImage] = useState(0);
   const [zoomed, setZoomed] = useState(false);
+  const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
 
   if (!product) {
     return (
@@ -65,12 +66,21 @@ export default function ProductViewPage() {
           <div
             className="clay-card overflow-hidden aspect-square cursor-pointer relative group"
             onClick={() => setZoomed(!zoomed)}
+            onMouseMove={(e) => {
+              if (!zoomed) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              setZoomPos({
+                x: ((e.clientX - rect.left) / rect.width) * 100,
+                y: ((e.clientY - rect.top) / rect.height) * 100,
+              });
+            }}
           >
             {product.images?.[selectedImage] ? (
               <img
                 src={product.images[selectedImage]}
                 alt={product.name}
-                className={`w-full h-full object-cover transition-transform duration-300 ${zoomed ? "scale-150" : "group-hover:scale-105"}`}
+                className={`w-full h-full object-cover transition-transform duration-200 ${zoomed ? "scale-[2.5]" : "group-hover:scale-105"}`}
+                style={zoomed ? { transformOrigin: `${zoomPos.x}% ${zoomPos.y}%` } : undefined}
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-8xl text-muted-foreground/20">📦</div>
