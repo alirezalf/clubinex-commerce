@@ -93,6 +93,14 @@ export const seedAll = mutation({
       ["whatsapp", "۰۹۱۲۱۲۳۴۵۶۷", "social"],
       ["captchaEnabled", false, "captcha"],
       ["contactWorkingHours", "شنبه تا پنج‌شنبه ۹ تا ۱۸", "about"],
+      ["departments", [
+        { id: "sales", name: "فروش", icon: " ShoppingCart", color: "text-emerald-500" },
+        { id: "supply", name: "تامین", icon: "Package", color: "text-blue-500" },
+        { id: "support", name: "پشتیبانی", icon: "Headphones", color: "text-purple-500" },
+        { id: "site", name: "سایت", icon: "Globe", color: "text-cyan-500" },
+        { id: "finance", name: "مالی", icon: "DollarSign", color: "text-amber-500" },
+        { id: "hr", name: "نیروی انسانی", icon: "Users", color: "text-rose-500" },
+      ], "general"],
     ];
     for (const [key, value, category] of settingsData) {
       const existing = await ctx.db.query("settings").withIndex("by_key", (q) => q.eq("key", key)).first();

@@ -25,13 +25,16 @@ export default function TicketListPage() {
   const [message, setMessage] = useState("");
   const [category, setCategory] = useState("general");
   const [priority, setPriority] = useState("medium");
+  const [department, setDepartment] = useState("");
+  const departments = useQuery(api.settings.get, { key: "departments" });
+  const deptList = (departments?.value as { id: string; name: string }[]) || [];
 
   const isAdmin = user?.role === "admin" || user?.role === "manager" || user?.role === "operator";
 
   const handleCreate = async () => {
     if (!subject || !message) { toast.error("لطفاً موضوع و متن پیام را وارد کنید."); return; }
     try {
-      await createTicket({ subject, message, category: category as any, priority: priority as any });
+      await createTicket({ subject, message, category: category as any, priority: priority as any, department: department || undefined });
       toast.success("تیکت پشتیبانی شما ثبت شد.");
       setShowForm(false); setSubject(""); setMessage("");
     } catch { toast.error("خطا در ارسال تیکت."); }
@@ -103,6 +106,13 @@ export default function TicketListPage() {
                 {TICKET_PRIORITIES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
               </select>
             </div>
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">دپارتمان</label>
+              <select value={department} onChange={(e) => setDepartment(e.target.value)} className="clay-input p-3 text-sm outline-none">
+                <option value="">ندارد</option>
+                {deptList.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            </div>
           </div>
           <div className="flex gap-2">
             <button onClick={handleCreate} className="clay-button px-4 py-2 text-sm font-semibold">ارسال تیکت</button>
@@ -133,7 +143,11 @@ export default function TicketListPage() {
                     <div>
                       <p className="font-semibold text-sm">{t.subject}</p>
                       <p className="text-[11px] text-muted-foreground">
-                        {TICKET_CATEGORIES.find((c) => c.value === t.category)?.label} · {new Date(t.createdAt).toLocaleDateString("fa-IR")}
+                        {TICKET_CATEGORIES.find((c) => c.value === t.category)?.label}
+                        {(t as any).department && deptList.length > 0 && (
+                          <span className="text-primary"> · {deptList.find((d) => d.id === (t as any).department)?.name || (t as any).department}</span>
+                        )}
+                        · {new Date(t.createdAt).toLocaleDateString("fa-IR")}
                       </p>
                     </div>
                   </div>

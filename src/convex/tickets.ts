@@ -53,6 +53,7 @@ export const create = mutation({
       v.literal("high"),
       v.literal("critical")
     ),
+    department: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);

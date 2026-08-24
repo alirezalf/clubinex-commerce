@@ -122,6 +122,7 @@ const schema = defineSchema(
       postalCode: v.string(),
       notes: v.optional(v.string()),
       receiveSms: v.optional(v.boolean()),
+      department: v.optional(v.string()),
       createdAt: v.number(),
       updatedAt: v.number(),
     })
@@ -215,6 +216,7 @@ const schema = defineSchema(
         v.literal("closed")
       ),
       assigneeId: v.optional(v.id("users")),
+      department: v.optional(v.string()),
       rating: v.optional(v.number()),
       ratingFeedback: v.optional(v.string()),
       createdAt: v.number(),

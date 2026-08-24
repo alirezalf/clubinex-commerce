@@ -63,6 +63,7 @@ const NAV_GROUPS: SidebarGroup[] = [
       { to: "/dashboard/tickets", icon: "FileText", label: "تیکت و پشتیبانی" },
       { to: "/dashboard/chat", icon: "MessageSquare", label: "چت زنده" },
       { to: "/dashboard/notifications", icon: "Bell", label: "اعلان‌ها" },
+      { to: "/dashboard/departments", icon: "Building2", label: "دپارتمان‌ها" },
     ],
   },
   {

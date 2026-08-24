@@ -10,7 +10,7 @@ import { api } from "@/convex/_generated/api";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import {
-  Edit3, Trash2, Copy, LayoutGrid, Table2, Search,
+  Edit3, Trash2, Copy, Eye, LayoutGrid, Table2, Search,
   ChevronLeft, ChevronRight, Package, Loader2,
 } from "lucide-react";
 import { useState, lazy, Suspense } from "react";
@@ -40,6 +40,7 @@ export default function ProductListPage() {
   const [viewMode, setViewMode] = useState<ViewMode>("table");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [showImport, setShowImport] = useState(false);
+  const [pageSize, setPageSize] = useState(20);
 
   const {
     items: products,
@@ -53,7 +54,7 @@ export default function ProductListPage() {
   } = useCursorPagination(
     api.products.listPaginated,
     { sortBy, search: appliedSearch || undefined, activeOnly: true },
-    { pageSize: 20 }
+    { pageSize }
   );
 
   const confirmDialog = useConfirm();
@@ -114,6 +115,11 @@ export default function ProductListPage() {
         <select value={sortBy} onChange={(e) => { setSortBy(e.target.value); reset(); }} className="clay-input h-9 px-3 text-sm outline-none min-w-[140px]">
           {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
+        <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); reset(); }} className="clay-input h-9 px-2 text-xs outline-none w-auto">
+          <option value={10}>۱۰ ردیف</option>
+          <option value={20}>۲۰ ردیف</option>
+          <option value={50}>۵۰ ردیف</option>
+        </select>
         <div className="flex items-center gap-1 border rounded-xl p-0.5">
           <button onClick={() => setViewMode("table")} className={`p-1.5 rounded-lg transition-all ${viewMode === "table" ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted"}`} title="جدولی">
             <Table2 className="h-4 w-4" />
@@ -161,7 +167,7 @@ export default function ProductListPage() {
                   const hasDiscount = product.salePrice && product.salePrice < product.price;
                   return (
                     <tr key={product._id} className="border-b last:border-0 hover:bg-muted/20 transition-colors">
-                      <td className="px-4 py-3 text-xs text-muted-foreground">{(page - 1) * 20 + idx + 1}</td>
+                      <td className="px-4 py-3 text-xs text-muted-foreground">{(page - 1) * pageSize + idx + 1}</td>
                       <td className="px-4 py-3">
                         <div className="w-10 h-10 rounded-lg overflow-hidden bg-muted/50">
                           {product.images?.[0] ? <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-lg text-muted-foreground/40">📦</div>}
@@ -193,6 +199,7 @@ export default function ProductListPage() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-center gap-1">
+                          <Link to={`/dashboard/products/view/${product.slug}`} className="p-1.5 rounded-lg hover:bg-blue-50 transition-colors" title="مشاهده"><Eye className="h-3.5 w-3.5 text-blue-500" /></Link>
                           <Link to={`/dashboard/products/edit/${product.slug}`} className="p-1.5 rounded-lg hover:bg-muted transition-colors" title="ویرایش"><Edit3 className="h-3.5 w-3.5 text-muted-foreground" /></Link>
                           <button onClick={() => handleDuplicate(product._id, product.name)} className="p-1.5 rounded-lg hover:bg-blue-50 transition-colors" title="کپی"><Copy className="h-3.5 w-3.5 text-blue-500" /></button>
                           <button onClick={() => handleDelete(product._id, product.name)} className="p-1.5 rounded-lg hover:bg-rose-50 transition-colors" title="حذف"><Trash2 className="h-3.5 w-3.5 text-rose-500" /></button>
@@ -216,6 +223,7 @@ export default function ProductListPage() {
             return (
               <div key={product._id} className="clay-card overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:shadow-lg relative">
                 <div className="absolute top-2 left-2 z-10 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Link to={`/dashboard/products/view/${product.slug}`} className="p-1.5 rounded-lg bg-background/80 backdrop-blur-sm hover:bg-blue-50 transition-colors"><Eye className="h-3 w-3 text-blue-500" /></Link>
                   <Link to={`/dashboard/products/edit/${product.slug}`} className="p-1.5 rounded-lg bg-background/80 backdrop-blur-sm hover:bg-background transition-colors"><Edit3 className="h-3 w-3 text-muted-foreground" /></Link>
                   <button onClick={() => handleDuplicate(product._id, product.name)} className="p-1.5 rounded-lg bg-background/80 backdrop-blur-sm hover:bg-blue-50 transition-colors"><Copy className="h-3 w-3 text-blue-500" /></button>
                   <button onClick={() => handleDelete(product._id, product.name)} className="p-1.5 rounded-lg bg-background/80 backdrop-blur-sm hover:bg-rose-50 transition-colors"><Trash2 className="h-3 w-3 text-rose-500" /></button>

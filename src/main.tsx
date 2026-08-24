@@ -32,6 +32,7 @@ const ProductListPage = lazy(() => import("./modules/products/pages/ProductListP
 const ProductDetailPage = lazy(() => import("./modules/products/pages/ProductDetailPage"));
 const ProductFormPage = lazy(() => import("./modules/products/pages/ProductFormPage"));
 const ProductEditPage = lazy(() => import("./modules/products/pages/ProductEditPage"));
+const ProductViewPage = lazy(() => import("./modules/products/pages/ProductViewPage"));
 const CartPage = lazy(() => import("./modules/cart/pages/CartPage"));
 const CheckoutPage = lazy(() => import("./modules/cart/pages/CheckoutPage"));
 const OrderListPage = lazy(() => import("./modules/orders/pages/OrderListPage"));
@@ -41,6 +42,7 @@ const CategoryListPage = lazy(() => import("./modules/categories/pages/CategoryL
 const DiscountListPage = lazy(() => import("./modules/discounts/pages/DiscountListPage"));
 const TicketListPage = lazy(() => import("./modules/tickets/pages/TicketListPage"));
 const NotificationListPage = lazy(() => import("./modules/notifications/pages/NotificationListPage"));
+const DepartmentListPage = lazy(() => import("./modules/departments/pages/DepartmentListPage"));
 const SettingsPage = lazy(() => import("./modules/settings/pages/SettingsPage"));
 const RoleListPage = lazy(() => import("./modules/roles/pages/RoleListPage"));
 const ShippingListPage = lazy(() => import("./modules/shipping/pages/ShippingListPage"));
@@ -111,6 +113,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="products" element={<LazyRoute><ProductListPage /></LazyRoute>} />
                 <Route path="products/new" element={<LazyRoute><ProductFormPage /></LazyRoute>} />
                 <Route path="products/edit/:slug" element={<LazyRoute><ProductEditPage /></LazyRoute>} />
+                <Route path="products/view/:slug" element={<LazyRoute><ProductViewPage /></LazyRoute>} />
                 <Route path="categories" element={<LazyRoute><CategoryListPage /></LazyRoute>} />
                 <Route path="features" element={<LazyRoute><FeaturesPage /></LazyRoute>} />
                 <Route path="brands" element={<LazyRoute><BrandListPage /></LazyRoute>} />
@@ -126,6 +129,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="tickets" element={<LazyRoute><TicketListPage /></LazyRoute>} />
                 <Route path="chat" element={<LazyRoute><ChatPage /></LazyRoute>} />
                 <Route path="notifications" element={<LazyRoute><NotificationListPage /></LazyRoute>} />
+                <Route path="departments" element={<LazyRoute><DepartmentListPage /></LazyRoute>} />
                 <Route path="reports" element={<LazyRoute><ReportsPage /></LazyRoute>} />
                 <Route path="roles" element={<LazyRoute><RoleListPage /></LazyRoute>} />
                 <Route path="templates" element={<LazyRoute><TemplateListPage /></LazyRoute>} />
