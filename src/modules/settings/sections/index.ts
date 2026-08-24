@@ -38,11 +38,12 @@ const HeroSection = lazy(() => import("./HeroSection"));
 const LandingFeaturesSection = lazy(() => import("./LandingFeaturesSection"));
 const FooterContentSection = lazy(() => import("./FooterContentSection"));
 const AboutContactSection = lazy(() => import("./AboutContactSection"));
+const ProductSectionsSection = lazy(() => import("./ProductSectionsSection").then((m) => ({ default: m.ProductSectionsSection })));
 
 export const SECTION_GROUPS = [
   { label: "عمومی", items: ["general", "seo", "social"] },
   { label: "ظاهر", items: ["themes", "font"] },
-  { label: "محتوا", items: ["content", "hero", "landing", "footer", "about", "translations"] },
+  { label: "محتوا", items: ["content", "hero", "landing", "productsections", "footer", "about", "translations"] },
   { label: "فروش", items: ["payment", "shipping", "tax"] },
   { label: "ارتباطات", items: ["email", "sms", "notifications"] },
   { label: "امنیت", items: ["captcha", "lockscreen", "license"] },
@@ -69,6 +70,7 @@ export const SECTIONS: SectionConfig[] = [
   { id: "content", label: "مدیریت محتوا", desc: "صفحات قانونی و لوگوها", icon: FileText, component: ContentSection },
   { id: "hero", label: "اسلایدر هیرو", desc: "اسلایدهای صفحه اصلی", icon: Images, component: HeroSection },
   { id: "landing", label: "ویژگی‌ها و بنرها", desc: "نوار ویژگی و بنرهای صفحه هوم", icon: Layout, component: LandingFeaturesSection },
+  { id: "productsections", label: "بخش‌های محصولات", desc: "تنظیم بخش‌های داینامیک صفحه اصلی", icon: Layout, component: ProductSectionsSection },
   { id: "footer", label: "فوتر و تماس", desc: "اطلاعات تماس و لینک‌های فوتر", icon: Newspaper, component: FooterContentSection },
   { id: "about", label: "درباره و تماس", desc: "محتوای صفحات درباره و تماس", icon: Shield, component: AboutContactSection },
   { id: "translations", label: "ترجمه‌ها (چندزبانه)", desc: "ویرایش ترجمه‌های فارسی/انگلیسی", icon: Languages, component: TranslationsSection },

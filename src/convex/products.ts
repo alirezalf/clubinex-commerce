@@ -186,6 +186,44 @@ export const update = mutation({
   },
 });
 
+export const duplicate = mutation({
+  args: { productId: v.id("products") },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin" && user?.role !== "manager")
+      throw new Error("Unauthorized");
+    const original = await ctx.db.get(args.productId);
+    if (!original) throw new Error("محصول یافت نشد.");
+    const now = Date.now();
+    const slug = generateSlug(original.name) + "-" + now;
+    return await ctx.db.insert("products", {
+      name: original.name + " (کپی)",
+      slug,
+      description: original.description,
+      shortDescription: original.shortDescription,
+      price: original.price,
+      salePrice: original.salePrice,
+      stock: original.stock,
+      stockAlert: original.stockAlert,
+      images: original.images,
+      categoryId: original.categoryId,
+      tags: original.tags,
+      brand: original.brand,
+      weight: original.weight,
+      features: original.features,
+      isFeatured: false,
+      isActive: false,
+      views: 0,
+      rating: 0,
+      reviewCount: 0,
+      createdAt: now,
+      updatedAt: now,
+    });
+  },
+});
+
 export const remove = mutation({
   args: { productId: v.id("products") },
   handler: async (ctx, args) => {
