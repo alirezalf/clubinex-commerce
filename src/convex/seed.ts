@@ -195,7 +195,35 @@ export const seedAll = mutation({
       await ctx.db.insert("licenses", { key: "CLUBINEX-PRO-2026", type: "permanent", isActive: true, features: { products: true, orders: true, tickets: true, chat: true, reports: true, emailTemplates: true, bookings: true, brands: true, settings: true, discounts: true, shipping: true, roles: true }, createdAt: now, updatedAt: now });
     }
 
-    return { success: true, productsCreated: products.length };
+    // ── کاربران تستی ──
+    const testUsers = [
+      { name: "علی رضایی", email: "ali@test.com", phone: "09121111111", role: "manager", gender: "male", nationalCode: "1111111111", postalCode: "1111111111", address: "تهران، خیابان آزادی" },
+      { name: "سارا احمدی", email: "sara@test.com", phone: "09122222222", role: "operator", gender: "female", nationalCode: "2222222222", postalCode: "2222222222", address: "تهران، خیابان ولیعصر" },
+      { name: "محمد حسینی", email: "mohammad@test.com", phone: "09123333333", role: "user", gender: "male", nationalCode: "3333333333", postalCode: "3333333333", address: "اصفهان، خیابان چهارباغ" },
+      { name: "زهرا کریمی", email: "zahra@test.com", phone: "09124444444", role: "user", gender: "female", nationalCode: "4444444444", postalCode: "4444444444", address: "شیراز، خیابان زند" },
+      { name: "امیر نوری", email: "amir@test.com", phone: "09125555555", role: "representative", gender: "male", nationalCode: "5555555555", postalCode: "5555555555", address: "تبریز، خیابان ارک" },
+    ];
+
+    // پیدا کردن کاربران موجود و اعمال اطلاعات تستی
+    const existingUsers = await ctx.db.query("users").collect();
+    const usersToPatch = existingUsers.slice(0, testUsers.length);
+    for (let i = 0; i < usersToPatch.length; i++) {
+      const tu = testUsers[i];
+      await ctx.db.patch(usersToPatch[i]._id, {
+        name: tu.name,
+        email: tu.email,
+        phone: tu.phone,
+        role: tu.role as any,
+        gender: tu.gender,
+        nationalCode: tu.nationalCode,
+        postalCode: tu.postalCode,
+        address: tu.address,
+        isActive: true,
+        updatedAt: Date.now(),
+      });
+    }
+
+    return { success: true, productsCreated: products.length, usersSeeded: usersToPatch.length };
   },
 });
 
@@ -215,18 +243,42 @@ export const clearAll = mutation({
     const user = await ctx.db.get(userId);
     if (user?.role !== "admin" && user?.role !== "manager") throw new Error("فقط مدیران می‌توانند دیتابیس را پاک کنند.");
 
-    // Clear all tables except users and auth
+    // ── پاک کردن تمام جدول‌ها ──
     const tables = [
       "products", "categories", "brands", "orders", "cartItems",
       "discounts", "shippingMethods", "notifications", "tickets",
       "ticketReplies", "roles", "messages", "auditLogs",
       "bookings", "licenses", "productViews", "settings",
+      "productSections", "heroSlides", "landingFeatures", "footerContent",
+      "aboutContact", "chatTheme", "chatFaqItems",
     ];
 
     for (const tableName of tables) {
       const items = await ctx.db.query(tableName as any).collect();
       for (const item of items) {
         await ctx.db.delete(item._id);
+      }
+    }
+
+    // ── پاک کردن کاربران (به جز ادمین فعلی) ──
+    const allUsers = await ctx.db.query("users").collect();
+    for (const u of allUsers) {
+      if (u._id !== userId) {
+        await ctx.db.delete(u._id);
+      } else {
+        // ریست کردن ادمین فعلی به حالت پیش‌فرض
+        await ctx.db.patch(u._id, {
+          name: "مدیر سیستم",
+          email: u.email || "admin@example.com",
+          phone: "09123456789",
+          role: "admin",
+          isActive: true,
+          nationalCode: "0012345678",
+          postalCode: "1234567890",
+          address: "تهران، خیابان ولیعصر، پلاک ۱۲۳",
+          gender: "male",
+          updatedAt: Date.now(),
+        });
       }
     }
 
