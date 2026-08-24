@@ -151,7 +151,7 @@ export default function UserListPage() {
                   <tr key={u._id} className="border-b last:border-0 hover:bg-muted/20 transition-colors">
                     <td className="p-3 text-center text-xs text-muted-foreground">{(page - 1) * PAGE_SIZE + i + 1}</td>
                     <td className="p-3">
-                      <div className="flex items-center gap-2.5 justify-end">
+                      <div className="flex items-center gap-2.5 justify-center">
                         {u.avatar ? (
                           <img src={u.avatar} alt="" className="w-8 h-8 rounded-full object-cover ring-2 ring-background" />
                         ) : (
@@ -165,8 +165,8 @@ export default function UserListPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="p-3 text-right text-xs" dir="ltr">{u.email || "—"}</td>
-                    <td className="p-3 text-right text-xs" dir="ltr">{u.phone || "—"}</td>
+                    <td className="p-3 text-center text-xs" dir="ltr">{u.email || "—"}</td>
+                    <td className="p-3 text-center text-xs" dir="ltr">{u.phone || "—"}</td>
                     <td className="p-3 text-center">
                       <select value={u.role || "user"} onChange={(e) => handleRoleChange(u._id, e.target.value)} className="clay-input px-2 py-1 text-[10px] outline-none">
                         {Object.entries(ROLE_MAP).map(([val, meta]) => <option key={val} value={val}>{meta.label}</option>)}

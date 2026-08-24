@@ -209,26 +209,50 @@ export const seedAll = mutation({
       { name: "الهام جعفری", email: "elham@test.com", phone: "09120000000", role: "user", gender: "female", nationalCode: "0000000000", postalCode: "0000000000", address: "یزد، خیابان قاسم آباد" },
     ];
 
-    // پیدا کردن کاربران موجود و اعمال اطلاعات تستی
+    // ── اعمال اطلاعات تستی روی کاربران موجود + ایجاد کاربران جدید ──
     const existingUsers = await ctx.db.query("users").collect();
-    const usersToPatch = existingUsers.slice(0, testUsers.length);
-    for (let i = 0; i < usersToPatch.length; i++) {
-      const tu = testUsers[i];
-      await ctx.db.patch(usersToPatch[i]._id, {
-        name: tu.name,
-        email: tu.email,
-        phone: tu.phone,
-        role: tu.role as any,
-        gender: tu.gender,
-        nationalCode: tu.nationalCode,
-        postalCode: tu.postalCode,
-        address: tu.address,
-        isActive: true,
-        updatedAt: Date.now(),
-      });
+    const existingEmails = new Set(existingUsers.map((u) => (u.email || "").toLowerCase()));
+    const existingMap = new Map(existingUsers.map((u) => [((u.email || "").toLowerCase()), u]));
+    let patched = 0;
+    let created = 0;
+
+    for (const tu of testUsers) {
+      const emailLower = tu.email.toLowerCase();
+      const existing = existingMap.get(emailLower);
+      if (existing) {
+        // اعمال اطلاعات تستی روی کاربر موجود
+        await ctx.db.patch(existing._id, {
+          name: tu.name,
+          email: tu.email,
+          phone: tu.phone,
+          role: tu.role as any,
+          gender: tu.gender,
+          nationalCode: tu.nationalCode,
+          postalCode: tu.postalCode,
+          address: tu.address,
+          isActive: true,
+          updatedAt: Date.now(),
+        });
+        patched++;
+      } else {
+        // ایجاد کاربر جدید در جدول users
+        await ctx.db.insert("users", {
+          name: tu.name,
+          email: tu.email,
+          phone: tu.phone,
+          role: tu.role as any,
+          gender: tu.gender,
+          nationalCode: tu.nationalCode,
+          postalCode: tu.postalCode,
+          address: tu.address,
+          isActive: true,
+          updatedAt: Date.now(),
+        });
+        created++;
+      }
     }
 
-    return { success: true, productsCreated: products.length, usersSeeded: usersToPatch.length };
+    return { success: true, productsCreated: products.length, usersPatched: patched, usersCreated: created };
   },
 });
 
