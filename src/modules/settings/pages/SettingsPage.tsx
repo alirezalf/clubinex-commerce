@@ -44,11 +44,11 @@ export default function SettingsPage() {
         <p className="text-sm text-muted-foreground mt-0.5">پیکربندی بخش‌های مختلف</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6 items-start">
         {/* ── سایدبار تنظیمات ── */}
-        <div className="rounded-2xl border bg-card overflow-hidden h-fit lg:sticky lg:top-6">
+        <div className="rounded-2xl border bg-card overflow-hidden lg:sticky lg:top-6 lg:max-h-[calc(100vh-100px)] flex flex-col">
           {/* جستجو */}
-          <div className="p-3 border-b">
+          <div className="p-3 border-b shrink-0">
             <div className="relative">
               <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
               <input
@@ -62,7 +62,7 @@ export default function SettingsPage() {
           </div>
 
           {/* لیست بخش‌ها */}
-          <div className="p-2 max-h-[calc(100vh-220px)] overflow-y-auto sidebar-scroll">
+          <div className="p-2 overflow-y-auto sidebar-scroll flex-1 min-h-0">
             {filteredGroups.map((group) => (
               <div key={group.label} className="mb-2">
                 <p className="px-3 py-1.5 text-[10px] font-bold text-muted-foreground/60 uppercase tracking-wider">
