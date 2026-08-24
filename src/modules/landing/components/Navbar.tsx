@@ -1,5 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router";
-import { ShoppingCart, Search, X, Menu, User, Heart, Phone, Mail, Instagram, MessageCircle } from "lucide-react";
+import * as LucideIcons from "lucide-react";
+import { ShoppingCart, Search, X, Menu, User, Heart } from "lucide-react";
 import { useAppName } from "@/hooks/use-app-name";
 import { useAuth } from "@/hooks/use-auth";
 import { useState, useRef, useEffect } from "react";
@@ -7,6 +8,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { MegaMenu } from "./MegaMenu";
 import { MobileBottomBar } from "./MobileBottomBar";
+import { useLandingNav } from "@/hooks/use-landing-nav";
 
 /**
  * ناوبری حرفه‌ای صفحه فروشگاه
@@ -30,6 +32,14 @@ export function Navbar() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const catNavRef = useRef<HTMLDivElement>(null);
+  const navConfig = useLandingNav();
+
+  /** تبدیل نام آیکون به کامپوننت */
+  const getIcon = (iconName?: string) => {
+    if (!iconName || !(iconName in LucideIcons)) return null;
+    const IconComp = (LucideIcons as any)[iconName];
+    return IconComp ? <IconComp className="h-3.5 w-3.5" /> : null;
+  };
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 10);
@@ -84,29 +94,34 @@ export function Navbar() {
   return (
     <>
     <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "shadow-lg shadow-black/5" : ""}`}>
-      {/* ── ردیف ۱: نوار ابزار بالا ── */}
-      <div className="bg-gray-900 text-gray-300 hidden md:block">
+      {/* ── ردیف ۱: نوار ابزار بالا (داینامیک) ── */}
+      <div className="hidden md:block" style={{ backgroundColor: navConfig.row1.bgColor, color: navConfig.row1.textColor }}>
         <div className="mx-auto max-w-7xl flex items-center justify-between px-4 py-1.5 text-[11px]">
           <div className="flex items-center gap-5">
-            <a href="tel:02112345678" className="flex items-center gap-1.5 hover:text-white transition-colors">
-              <Phone className="h-3 w-3" />
-              <span>۰۲۱-۱۲۳۴۵۶۷۸</span>
-            </a>
-            <a href="mailto:support@clubinex.com" className="flex items-center gap-1.5 hover:text-white transition-colors">
-              <Mail className="h-3 w-3" />
-              <span>support@clubinex.com</span>
-            </a>
+            {navConfig.row1.items.filter((i) => i.visible).slice(0, Math.ceil(navConfig.row1.items.filter((i) => i.visible).length / 2)).map((item) => (
+              <a key={item.id} href={item.url} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} className="flex items-center gap-1.5 hover:text-white transition-colors">
+                {getIcon(item.icon)} <span>{item.label}</span>
+              </a>
+            ))}
           </div>
           <div className="flex items-center gap-4">
-            <a href="https://instagram.com/clubinex" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors"><Instagram className="h-3.5 w-3.5" /></a>
-            <a href="https://t.me/clubinex" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors"><MessageCircle className="h-3.5 w-3.5" /></a>
-            <Link to="/track-order" className="hover:text-white transition-colors">پیگیری سفارش</Link>
+            {navConfig.row1.items.filter((i) => i.visible).slice(Math.ceil(navConfig.row1.items.filter((i) => i.visible).length / 2)).map((item) => (
+              item.url.startsWith("/") ? (
+                <Link key={item.id} to={item.url} className="flex items-center gap-1.5 hover:text-white transition-colors">
+                  {getIcon(item.icon)} <span>{item.label}</span>
+                </Link>
+              ) : (
+                <a key={item.id} href={item.url} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} className="flex items-center gap-1.5 hover:text-white transition-colors">
+                  {getIcon(item.icon)} <span>{item.label}</span>
+                </a>
+              )
+            ))}
           </div>
         </div>
       </div>
 
-      {/* ── ردیف ۲: لوگو + جستجو + آیکون‌ها ── */}
-      <div className="bg-white border-b border-gray-100">
+      {/* ── ردیف ۲: لوگو + جستجو + آیکون‌ها (داینامیک) ── */}
+      <div style={{ backgroundColor: navConfig.row2.bgColor, borderBottomColor: navConfig.row2.borderColor }} className="border-b">
         <div className="mx-auto max-w-7xl flex items-center gap-4 px-4 py-3">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <div className="flex h-10 w-10 items-center justify-center bg-gradient-to-br from-primary to-primary/80 rounded-2xl text-white text-sm font-extrabold shadow-md shadow-primary/20">
@@ -114,12 +129,12 @@ export function Navbar() {
             </div>
             <div className="hidden sm:block">
               <span className="text-base font-extrabold tracking-tight text-gray-900 block leading-tight">{appName.split(" ")[0]}</span>
-              <span className="text-[10px] text-gray-400 font-medium leading-none">فروشگاه آنلاین</span>
+              {navConfig.row2.logoLabel && <span className="text-[10px] text-gray-400 font-medium leading-none">{navConfig.row2.logoLabel}</span>}
             </div>
           </Link>
 
           {/* جستجوی دسکتاپ */}
-          <div className="flex-1 max-w-2xl hidden md:block relative" ref={suggestionsRef}>
+          {navConfig.row2.showSearch && (<div className="flex-1 max-w-2xl hidden md:block relative" ref={suggestionsRef}>
             <div className="relative group">
               <div className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
                 <Search className="h-4 w-4 text-gray-400 group-focus-within:text-primary transition-colors" />
@@ -168,29 +183,38 @@ export function Navbar() {
               </div>
             )}
           </div>
+          )}
 
-          {/* آیکون‌ها */}
+          {/* آیکون‌ها (داینامیک) */}
           <div className="flex items-center gap-1">
             <button onClick={() => setMobileSearchOpen(!mobileSearchOpen)} className="md:hidden p-2.5 rounded-2xl hover:bg-gray-100 text-gray-600 transition-colors">
               <Search className="h-5 w-5" />
             </button>
-            <Link to="/dashboard/profile" className="p-2.5 rounded-2xl hover:bg-gray-100 text-gray-600 transition-colors hidden sm:flex items-center justify-center">
-              <Heart className="h-5 w-5" />
-            </Link>
-            <Link to="/dashboard/cart" className="p-2.5 rounded-2xl hover:bg-gray-100 text-gray-600 transition-colors relative flex items-center justify-center">
-              <ShoppingCart className="h-5 w-5" />
-              <span className="absolute -top-0.5 -left-0.5 h-4 min-w-[16px] flex items-center justify-center bg-primary text-white text-[9px] font-bold rounded-full px-1">۰</span>
-            </Link>
-            <div className="w-px h-6 bg-gray-200 mx-1 hidden sm:block" />
-            {isAuthenticated ? (
-              <Link to="/dashboard" className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-primary/5 text-primary hover:bg-primary/10 transition-colors">
-                <div className="h-7 w-7 rounded-xl bg-primary/10 flex items-center justify-center"><User className="h-4 w-4" /></div>
-                <span className="text-sm font-semibold hidden sm:block">پنل کاربری</span>
+            {navConfig.row2.showWishlist && (
+              <Link to="/dashboard/profile" className="p-2.5 rounded-2xl hover:bg-gray-100 text-gray-600 transition-colors hidden sm:flex items-center justify-center">
+                <Heart className="h-5 w-5" />
               </Link>
-            ) : (
-              <Link to="/auth" className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-primary text-white hover:bg-primary/90 transition-all shadow-md shadow-primary/20">
-                <User className="h-4 w-4" /><span className="text-sm font-bold hidden sm:block">ورود / ثبت‌نام</span>
+            )}
+            {navConfig.row2.showCart && (
+              <Link to="/dashboard/cart" className="p-2.5 rounded-2xl hover:bg-gray-100 text-gray-600 transition-colors relative flex items-center justify-center">
+                <ShoppingCart className="h-5 w-5" />
+                <span className="absolute -top-0.5 -left-0.5 h-4 min-w-[16px] flex items-center justify-center bg-primary text-white text-[9px] font-bold rounded-full px-1">۰</span>
               </Link>
+            )}
+            {navConfig.row2.showWishlist && navConfig.row2.showCart && (
+              <div className="w-px h-6 bg-gray-200 mx-1 hidden sm:block" />
+            )}
+            {navConfig.row2.showAuth && (
+              isAuthenticated ? (
+                <Link to="/dashboard" className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-primary/5 text-primary hover:bg-primary/10 transition-colors">
+                  <div className="h-7 w-7 rounded-xl bg-primary/10 flex items-center justify-center"><User className="h-4 w-4" /></div>
+                  <span className="text-sm font-semibold hidden sm:block">پنل کاربری</span>
+                </Link>
+              ) : (
+                <Link to="/auth" className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-primary text-white hover:bg-primary/90 transition-all shadow-md shadow-primary/20">
+                  <User className="h-4 w-4" /><span className="text-sm font-bold hidden sm:block">{navConfig.row2.authLabel}</span>
+                </Link>
+              )
             )}
             <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden p-2.5 rounded-2xl hover:bg-gray-100 text-gray-600 transition-colors">
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -199,25 +223,56 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* ── ردیف ۳: منوی دسته‌بندی با مگامنو ── */}
-      <div className="bg-white border-b border-gray-100 hidden lg:block relative">
+      {/* ── ردیف ۳: منوی دسته‌بندی با مگامنو (داینامیک) ── */}
+      <div className="hidden lg:block relative" style={{ backgroundColor: navConfig.row3.bgColor, color: navConfig.row3.textColor, borderBottom: "1px solid #f3f4f6" }}>
         <div className="mx-auto max-w-7xl flex items-center gap-1 px-4 overflow-x-auto scrollbar-none" ref={catNavRef}>
-          <Link to="/products" className={`whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl transition-all ${location.pathname === "/products" ? "bg-primary/10 text-primary" : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"}`}>فروشگاه</Link>
+          {/* آیتم‌های سمت راست */}
+          {navConfig.row3.rightItems.filter((i) => i.visible).map((item) => (
+            item.url.startsWith("/") ? (
+              <Link key={item.id} to={item.url} className="whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl transition-all hover:bg-gray-50">
+                <span className="flex items-center gap-1.5">{getIcon(item.icon)} {item.label}</span>
+              </Link>
+            ) : (
+              <a key={item.id} href={item.url} className="whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl transition-all hover:bg-gray-50">
+                <span className="flex items-center gap-1.5">{getIcon(item.icon)} {item.label}</span>
+              </a>
+            )
+          ))}
+          {navConfig.row3.rightItems.filter((i) => i.visible).length > 0 && <div className="w-px h-4 bg-gray-200 mx-1" />}
+
+          {/* آیتم مرکز — فروشگاه */}
+          <Link to={navConfig.row3.centerUrl} className={`whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl transition-all`} style={{ color: location.pathname === navConfig.row3.centerUrl ? navConfig.row3.activeColor : undefined, backgroundColor: location.pathname === navConfig.row3.centerUrl ? navConfig.row3.activeColor + "15" : undefined }}>
+            {navConfig.row3.centerLabel}
+          </Link>
           <div className="w-px h-4 bg-gray-200 mx-1" />
+
+          {/* دسته‌بندی‌های داینامیک از دیتابیس */}
           {categories && categories.filter((c: any) => !c.parentId).slice(0, 10).map((cat: any) => (
             <button
               key={cat._id}
               onMouseEnter={() => handleCatEnter(cat)}
               onMouseLeave={handleCatLeave}
-              className={`whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl transition-all ${megaMenuOpen && hoveredCat?.id === cat._id ? "bg-primary/10 text-primary" : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"}`}
+              className="whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl transition-all"
+              style={{ color: megaMenuOpen && hoveredCat?.id === cat._id ? navConfig.row3.activeColor : undefined, backgroundColor: megaMenuOpen && hoveredCat?.id === cat._id ? navConfig.row3.activeColor + "15" : undefined }}
             >
               {cat.name}
             </button>
           ))}
+
           <div className="w-px h-4 bg-gray-200 mx-1" />
-          <Link to="/about" className="whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all">درباره ما</Link>
-          <Link to="/contact" className="whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all">تماس با ما</Link>
-          <Link to="/blog" className="whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all">بلاگ</Link>
+
+          {/* آیتم‌های سمت چپ */}
+          {navConfig.row3.leftItems.filter((i) => i.visible).map((item) => (
+            item.url.startsWith("/") ? (
+              <Link key={item.id} to={item.url} className="whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl transition-all hover:bg-gray-50">
+                <span className="flex items-center gap-1.5">{getIcon(item.icon)} {item.label}</span>
+              </Link>
+            ) : (
+              <a key={item.id} href={item.url} className="whitespace-nowrap px-3 py-2.5 text-xs font-semibold rounded-xl transition-all hover:bg-gray-50">
+                <span className="flex items-center gap-1.5">{getIcon(item.icon)} {item.label}</span>
+              </a>
+            )
+          ))}
         </div>
 
         {/* مگامنو */}
