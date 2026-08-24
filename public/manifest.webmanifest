@@ -1,11 +1,12 @@
 {
-  "name": "freebuff.com application",
-  "short_name": "freebuff.com",
-  "description": "freebuff.com application",
+  "name": "Clubinex Commerce",
+  "short_name": "Clubinex",
+  "description": "فروشگاه آنلاین Clubinex",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "theme_color": "#6366f1",
   "icons": [
     {
       "src": "/logo.png",

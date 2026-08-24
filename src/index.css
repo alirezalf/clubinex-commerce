@@ -373,3 +373,24 @@
     display: none !important;
   }
 }
+
+/* Safe area for mobile bottom bar (iPhone notch) */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Hide scrollbar for category nav */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Bottom bar spacing for mobile */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: 72px;
+  }
+}

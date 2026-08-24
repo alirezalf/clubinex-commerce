@@ -6,7 +6,6 @@
 import { SEO } from "@/components/SEO";
 import { PageTransition } from "@/components/PageTransition";
 import { HeroSlider } from "@/modules/landing/components/HeroSlider";
-import { CategoryNav } from "@/modules/landing/components/CategoryNav";
 import { CategoryShowcase } from "@/modules/landing/components/CategoryShowcase";
 import { FeaturedProducts } from "@/modules/landing/components/FeaturedProducts";
 import { LandingFooter } from "@/modules/landing/components/Footer";
@@ -113,7 +112,6 @@ export default function Landing() {
         keywords="فروشگاه, خرید آنلاین, تخفیف, ارسال رایگان"
       />
       <Navbar />
-      <CategoryNav />
       <HeroSlider />
       <FeaturesStrip />
 
