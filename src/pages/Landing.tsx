@@ -4,6 +4,7 @@
  * — fallback به حالت پیش‌فرض اگر تنظیمات ذخیره نشده باشد
  */
 import { SEO } from "@/components/SEO";
+import { PageTransition } from "@/components/PageTransition";
 import { HeroSlider } from "@/modules/landing/components/HeroSlider";
 import { CategoryNav } from "@/modules/landing/components/CategoryNav";
 import { CategoryShowcase } from "@/modules/landing/components/CategoryShowcase";
@@ -104,6 +105,7 @@ export default function Landing() {
   }
 
   return (
+    <PageTransition>
     <div className="min-h-screen bg-white">
       <SEO
         title="فروشگاه آنلاین | خرید آنلاین با بهترین قیمت"
@@ -137,5 +139,6 @@ export default function Landing() {
       <LandingFooter />
       <LiveChatWidget />
     </div>
+    </PageTransition>
   );
 }
