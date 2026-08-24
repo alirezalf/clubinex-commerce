@@ -2,7 +2,8 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
-import { formatJalaliDate } from "@/lib/jalali";
+import { formatJalaliDate, isoToJalali, jalaliToIso } from "@/lib/jalali";
+import { JalaliDatePicker } from "@/components/ui/JalaliDatePicker";
 import { ROLES_FA } from "@/config/constants";
 import { LoyaltyPointsSection } from "@/modules/users/components/LoyaltyPointsSection";
 import { OrderHistorySection } from "@/modules/users/components/OrderHistorySection";
@@ -44,13 +45,20 @@ export default function UserProfilePage() {
       setPostalCode(user.postalCode || "");
       setAvatar(user.avatar || "");
       setGender((user as any).gender || "");
-      setBirthDate((user as any).birthDate || "");
+      const raw = (user as any).birthDate || "";
+      // If stored as ISO (YYYY-MM-DD), convert to Jalali for display
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        setBirthDate(isoToJalali(raw));
+      } else {
+        setBirthDate(raw);
+      }
     }
   }, [user]);
 
   const handleSave = async () => {
     try {
-      await updateProfile({ name, lastName, phone, nationalCode, address, postalCode, avatar, gender, birthDate });
+      const birthDateIso = birthDate ? (birthDate.includes("/") ? jalaliToIso(birthDate) : birthDate) : "";
+      await updateProfile({ name, lastName, phone, nationalCode, address, postalCode, avatar, gender, birthDate: birthDateIso });
       toast.success("پروفایل با موفقیت ذخیره شد.");
       setIsEditing(false);
     } catch (e: any) {
@@ -184,7 +192,7 @@ export default function UserProfilePage() {
 
         <div>
           <label className="text-xs text-muted-foreground mb-1.5 block">🎂 تاریخ تولد</label>
-          <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} disabled={!isEditing} className={`clay-input w-full p-3 text-sm outline-none max-w-xs ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`} />
+          <JalaliDatePicker value={birthDate} onChange={setBirthDate} disabled={!isEditing} className={`max-w-xs ${!isEditing ? "opacity-60 cursor-not-allowed" : ""}`} />
         </div>
 
         <div>

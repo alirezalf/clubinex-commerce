@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useState, useMemo, useCallback } from "react";
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "@/config/constants";
-import { formatJalaliDate } from "@/lib/jalali";
+import { formatJalaliDate, parseJalaliString } from "@/lib/jalali";
 import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
 import { DynamicReportBuilder, TABLES } from "@/modules/reports/ui/DynamicReportBuilder";
 import { MetricCard } from "@/modules/reports/ui/MetricCard";
@@ -22,10 +22,9 @@ import { exportToCSV, exportToExcel } from "@/modules/reports/utils/export";
 
 const PAGE_SIZE = 15;
 
-// ── Get today as YYYY-MM-DD ──
-function todayStr(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// ── Get today in Jalali format ──
+function todayJalali(): string {
+  return formatJalaliDate(new Date());
 }
 
 // ── Sortable column indicator ──
@@ -101,17 +100,17 @@ export default function ReportsPage() {
   const [exportType, setExportType] = useState<"csv" | "excel">("excel");
   const [dynamicTable, setDynamicTable] = useState("products");
 
-  // ── Date filters (default = today) ──
-  const [ordersDateFrom, setOrdersDateFrom] = useState(todayStr);
-  const [ordersDateTo, setOrdersDateTo] = useState(todayStr);
-  const [productsDateFrom, setProductsDateFrom] = useState(todayStr);
-  const [productsDateTo, setProductsDateTo] = useState(todayStr);
-  const [usersDateFrom, setUsersDateFrom] = useState(todayStr);
-  const [usersDateTo, setUsersDateTo] = useState(todayStr);
-  const [viewsDateFrom, setViewsDateFrom] = useState(todayStr);
-  const [viewsDateTo, setViewsDateTo] = useState(todayStr);
-  const [invoicesDateFrom, setInvoicesDateFrom] = useState(todayStr);
-  const [invoicesDateTo, setInvoicesDateTo] = useState(todayStr);
+  // ── Date filters (default = today in Jalali) ──
+  const [ordersDateFrom, setOrdersDateFrom] = useState(todayJalali);
+  const [ordersDateTo, setOrdersDateTo] = useState(todayJalali);
+  const [productsDateFrom, setProductsDateFrom] = useState(todayJalali);
+  const [productsDateTo, setProductsDateTo] = useState(todayJalali);
+  const [usersDateFrom, setUsersDateFrom] = useState(todayJalali);
+  const [usersDateTo, setUsersDateTo] = useState(todayJalali);
+  const [viewsDateFrom, setViewsDateFrom] = useState(todayJalali);
+  const [viewsDateTo, setViewsDateTo] = useState(todayJalali);
+  const [invoicesDateFrom, setInvoicesDateFrom] = useState(todayJalali);
+  const [invoicesDateTo, setInvoicesDateTo] = useState(todayJalali);
 
   // ── Search state ──
   const [ordersSearch, setOrdersSearch] = useState("");
@@ -135,8 +134,14 @@ export default function ReportsPage() {
   // ── Helpers ──
   const filterByDate = useCallback((list: any[], from: string, to: string) => {
     let result = list;
-    if (from) result = result.filter((o) => o.createdAt >= new Date(from).getTime());
-    if (to) result = result.filter((o) => o.createdAt <= new Date(to).getTime() + 86400000);
+    if (from) {
+      const d = parseJalaliString(from);
+      if (d) result = result.filter((o) => o.createdAt >= d.getTime());
+    }
+    if (to) {
+      const d = parseJalaliString(to);
+      if (d) result = result.filter((o) => o.createdAt <= d.getTime() + 86400000);
+    }
     return result;
   }, []);
 

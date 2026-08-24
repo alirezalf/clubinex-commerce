@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import { Plus, Calendar, Trash2, ChevronLeft, ChevronRight, ArrowUpDown, ArrowUp, ArrowDown, Clock, Info } from "lucide-react";
 import { toast } from "sonner";
 import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
-import { formatJalaliDate } from "@/lib/jalali";
+import { formatJalaliDate, parseJalaliString } from "@/lib/jalali";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 const PAGE_SIZE = 15;
@@ -52,7 +52,7 @@ export default function BookingListPage() {
   const handleCreate = async () => {
     if (!date || !time) { toast.error("لطفاً تاریخ و ساعت را انتخاب کنید."); return; }
     try {
-      const dateTs = date ? new Date(date).getTime() : Date.now();
+      const dateTs = date ? (parseJalaliString(date)?.getTime() ?? Date.now()) : Date.now();
       await createBooking({ service, date: dateTs, time, description, customerName: name });
       toast.success("نوبت با موفقیت ثبت شد.");
       setShowForm(false);

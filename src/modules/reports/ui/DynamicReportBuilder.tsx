@@ -5,7 +5,7 @@ import {
   ChevronDown, ChevronUp, Search, Calendar,
 } from "lucide-react";
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "@/config/constants";
-import { formatJalaliDate } from "@/lib/jalali";
+import { formatJalaliDate, parseJalaliString } from "@/lib/jalali";
 import { ReportSettings, DEFAULT_SETTINGS, type ReportSettingsData } from "./ReportSettings";
 import { JalaliDatePicker } from "@/modules/shared/ui/JalaliDatePicker";
 
@@ -303,8 +303,8 @@ export function DynamicReportBuilder({ data: allData, tableName, onTableChange }
     // Date range filter
     const hasDateCol = tableDef.columns.some((c) => c.type === "date" && c.key === "createdAt");
     if (hasDateCol && (dateFrom || dateTo)) {
-      const fromTs = dateFrom ? new Date(dateFrom).getTime() : 0;
-      const toTs = dateTo ? new Date(dateTo).getTime() + 86400000 : Infinity;
+      const fromTs = dateFrom ? (parseJalaliString(dateFrom)?.getTime() ?? 0) : 0;
+      const toTs = dateTo ? (parseJalaliString(dateTo)?.getTime() ?? 0) + 86400000 : Infinity;
       result = result.filter((row) => {
         const ts = row.createdAt;
         if (!ts) return false;
