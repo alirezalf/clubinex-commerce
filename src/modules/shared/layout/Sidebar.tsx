@@ -72,6 +72,7 @@ const NAV_GROUPS: SidebarGroup[] = [
     label: "گزارش‌ها",
     items: [
       { to: "/dashboard/reports", icon: "BarChart3", label: "گزارش‌ها و تحلیل" },
+      { to: "/dashboard/logs", icon: "FileText", label: "لاگ فعالیت‌ها" },
       { to: "/dashboard/blog", icon: "Newspaper", label: "بلاگ و اخبار" },
     ],
   },

@@ -8,7 +8,7 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState, useMemo } from "react";
-import { Search, Edit3, Key, Shield, ShieldOff, UserPlus, Users, UserCheck, UserX, Crown, ChevronRight, ChevronLeft } from "lucide-react";
+import { Search, Edit3, Key, Shield, ShieldOff, UserPlus, Users, UserCheck, UserX, Crown, ChevronRight, ChevronLeft, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
@@ -179,7 +179,7 @@ export default function UserListPage() {
                     </td>
                     <td className="p-3 text-center">
                       <div className="flex items-center justify-center gap-1">
-                        <button onClick={() => { setEditUser(u); setEditName(u.name || ""); setEditRole(u.role || "user"); setEditPhone(u.phone || ""); setEditEmail(u.email || ""); }} className="p-1.5 rounded-lg hover:bg-muted transition-colors" title="ویرایش"><Edit3 className="h-3.5 w-3.5 text-muted-foreground" /></button>
+                        <button onClick={() => { setEditUser(u); setEditName(u.name || ""); setEditRole(u.role || "user"); setEditPhone(u.phone || ""); setEditEmail(u.email || ""); }} className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors" title="پروفایل و ویرایش"><Eye className="h-3.5 w-3.5 text-primary" /></button>
                         <button onClick={() => { setResetUserId(u._id); }} className="p-1.5 rounded-lg hover:bg-amber-50 transition-colors" title="تغییر رمز"><Key className="h-3.5 w-3.5 text-amber-600" /></button>
                       </div>
                     </td>
@@ -208,24 +208,56 @@ export default function UserListPage() {
         </div>
       )}
 
-      {/* ── مودال ویرایش ── */}
+      {/* ── مودال جزئیات کاربر ── */}
       {editUser && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setEditUser(null)}>
-          <div className="bg-background rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-bold text-sm">ویرایش کاربر</h3>
-            <div className="space-y-3">
-              <div><label className="text-xs text-muted-foreground mb-1 block">نام</label><input value={editName} onChange={(e) => setEditName(e.target.value)} className="clay-input w-full p-3 text-sm outline-none" /></div>
-              <div><label className="text-xs text-muted-foreground mb-1 block">ایمیل</label><input value={editEmail} disabled className="clay-input w-full p-3 text-sm outline-none opacity-50" dir="ltr" /></div>
-              <div><label className="text-xs text-muted-foreground mb-1 block">تلفن</label><input value={editPhone} disabled className="clay-input w-full p-3 text-sm outline-none opacity-50" dir="ltr" /></div>
-              <div><label className="text-xs text-muted-foreground mb-1 block">نقش</label>
-                <select value={editRole} onChange={(e) => setEditRole(e.target.value)} className="clay-input w-full p-3 text-sm outline-none">
-                  {Object.entries(ROLE_MAP).map(([val, meta]) => <option key={val} value={val}>{meta.label}</option>)}
-                </select>
+          <div className="bg-background rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            {/* هدر پروفایل */}
+            <div className="flex items-center gap-4">
+              {editUser.avatar ? <img src={editUser.avatar} alt="" className="w-16 h-16 rounded-2xl object-cover ring-2 ring-primary/20" /> : <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center text-2xl font-bold text-primary">{(editUser.name || "ک")[0]}</div>}
+              <div>
+                <h3 className="font-bold text-lg">{editUser.name || "بدون نام"}</h3>
+                <p className="text-xs text-muted-foreground" dir="ltr">{editUser.email || "—"}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${editUser.isActive !== false ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>{editUser.isActive !== false ? "فعال" : "بلاک"}</span>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${(ROLE_MAP[editUser.role] || ROLE_MAP.user).color}`}>{(ROLE_MAP[editUser.role] || ROLE_MAP.user).label}</span>
+                </div>
               </div>
             </div>
+
+            {/* اطلاعات شخصی */}
+            <div className="clay-card p-4 space-y-3">
+              <h4 className="text-xs font-semibold text-muted-foreground">اطلاعات شخصی</h4>
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div><span className="text-muted-foreground">نام:</span><p className="font-medium mt-0.5">{editUser.name || "—"}</p></div>
+                <div><span className="text-muted-foreground">ایمیل:</span><p className="font-medium mt-0.5" dir="ltr">{editUser.email || "—"}</p></div>
+                <div><span className="text-muted-foreground">تلفن:</span><p className="font-medium mt-0.5" dir="ltr">{editUser.phone || "—"}</p></div>
+                <div><span className="text-muted-foreground">کد ملی:</span><p className="font-medium mt-0.5" dir="ltr">{editUser.nationalCode || "—"}</p></div>
+                <div><span className="text-muted-foreground">کد پستی:</span><p className="font-medium mt-0.5" dir="ltr">{editUser.postalCode || "—"}</p></div>
+                <div><span className="text-muted-foreground">جنسیت:</span><p className="font-medium mt-0.5">{editUser.gender === "male" ? "مرد" : editUser.gender === "female" ? "زن" : "—"}</p></div>
+                <div className="col-span-2"><span className="text-muted-foreground">آدرس:</span><p className="font-medium mt-0.5">{editUser.address || "—"}</p></div>
+              </div>
+            </div>
+
+            {/* ویرایش سریع */}
+            <div className="clay-card p-4 space-y-3">
+              <h4 className="text-xs font-semibold text-muted-foreground">ویرایش سریع</h4>
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className="text-[11px] text-muted-foreground mb-1 block">نام</label><input value={editName} onChange={(e) => setEditName(e.target.value)} className="clay-input w-full px-3 py-2 text-xs outline-none" /></div>
+                <div><label className="text-[11px] text-muted-foreground mb-1 block">نقش</label>
+                  <select value={editRole} onChange={(e) => setEditRole(e.target.value)} className="clay-input w-full px-3 py-2 text-xs outline-none">
+                    {Object.entries(ROLE_MAP).map(([val, meta]) => <option key={val} value={val}>{meta.label}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* اقدامات */}
             <div className="flex gap-2">
-              <button onClick={handleEditSave} className="clay-button px-4 py-2 text-sm font-semibold">ذخیره</button>
-              <button onClick={() => setEditUser(null)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
+              <button onClick={handleEditSave} className="clay-button px-4 py-2 text-sm font-semibold flex-1">ذخیره تغییرات</button>
+              <button onClick={() => { setResetUserId(editUser._id); setEditUser(null); }} className="clay-button px-4 py-2 text-sm bg-amber-50 text-amber-700">ریست رمز</button>
+              <button onClick={() => handleToggleActive(editUser._id, editUser.isActive)} className={`clay-button px-4 py-2 text-sm ${editUser.isActive !== false ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}>{editUser.isActive !== false ? "بلاک" : "فعال‌سازی"}</button>
+              <button onClick={() => setEditUser(null)} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">بستن</button>
             </div>
           </div>
         </div>

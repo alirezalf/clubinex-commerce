@@ -36,7 +36,7 @@ export default function AdminBlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>(INITIAL_POSTS);
   const confirmDialog = useConfirm();
   const [search, setSearch] = useState("");
-  const [viewMode, setViewMode] = useState<ViewMode>("card");
+  const [viewMode, setViewMode] = useState<ViewMode>("table");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [categoryFilter, setCategoryFilter] = useState("");
 

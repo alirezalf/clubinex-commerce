@@ -13,7 +13,18 @@ export const seedAll = mutation({
     const allUsers = await ctx.db.query("users").collect();
     const hasAdmin = allUsers.some((u) => u.role === "admin");
     if (!hasAdmin) {
-      await ctx.db.patch(userId, { role: "admin", isActive: true, updatedAt: Date.now() });
+      await ctx.db.patch(userId, {
+        role: "admin",
+        isActive: true,
+        name: user.name || "مدیر سیستم",
+        email: user.email || "admin@example.com",
+        phone: "09123456789",
+        nationalCode: "0012345678",
+        postalCode: "1234567890",
+        address: "تهران، خیابان ولیعصر، پلاک ۱۲۳",
+        gender: "male",
+        updatedAt: Date.now(),
+      });
       user.role = "admin";
     }
 
