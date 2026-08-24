@@ -17,7 +17,9 @@ export interface NavItem {
 export interface NavRow1Config {
   bgColor: string;
   textColor: string;
-  items: NavItem[];
+  rightItems: NavItem[];
+  centerItems: NavItem[];
+  leftItems: NavItem[];
 }
 
 export interface NavRow2Config {
@@ -41,6 +43,8 @@ export interface NavRow3Config {
   centerLabel: string;
   centerUrl: string;
   rightItems: NavItem[];
+  /** شناسه دسته‌بندی‌های مخفی (فقط در تنظیمات نشان داده می‌شوند) */
+  hiddenCategoryIds: string[];
 }
 
 export interface LandingNavConfig {
@@ -49,49 +53,55 @@ export interface LandingNavConfig {
   row3: NavRow3Config;
 }
 
-/** پیش‌فرض ردیف ۱ — نوار ابزار بالا */
+const CATEGORY = "landingNav";
+
+/** پیش‌فرضها */
 const DEFAULT_ROW1: NavRow1Config = {
-  bgColor: "#111827",
-  textColor: "#d1d5db",
-  items: [
+  bgColor: "#111827", textColor: "#d1d5db",
+  rightItems: [
     { id: "phone", label: "۰۲۱-۱۲۳۴۵۶۷۸", url: "tel:02112345678", icon: "Phone", visible: true },
     { id: "email", label: "support@clubinex.com", url: "mailto:support@clubinex.com", icon: "Mail", visible: true },
+  ],
+  centerItems: [
+    { id: "track-order", label: "پیگیری سفارش", url: "/track-order", icon: "Package", visible: true },
+  ],
+  leftItems: [
     { id: "instagram", label: "اینستاگرام", url: "https://instagram.com/clubinex", icon: "Instagram", visible: true },
     { id: "telegram", label: "تلگرام", url: "https://t.me/clubinex", icon: "MessageCircle", visible: true },
-    { id: "track-order", label: "پیگیری سفارش", url: "/track-order", icon: "Package", visible: true },
   ],
 };
 
-/** پیش‌فرض ردیف ۲ — لوگو + جستجو + دکمه‌ها */
 const DEFAULT_ROW2: NavRow2Config = {
-  bgColor: "#ffffff",
-  borderColor: "#f3f4f6",
-  showSearch: true,
-  searchPlaceholder: "چی میخوای پیدا کنی؟",
-  showWishlist: true,
-  showCart: true,
-  showAuth: true,
-  authLabel: "ورود / ثبت‌نام",
-  logoLabel: "فروشگاه آنلاین",
-  logoSubLabel: "",
+  bgColor: "#ffffff", borderColor: "#f3f4f6",
+  showSearch: true, searchPlaceholder: "چی میخوای پیدا کنی؟",
+  showWishlist: true, showCart: true, showAuth: true,
+  authLabel: "ورود / ثبت‌نام", logoLabel: "فروشگاه آنلاین", logoSubLabel: "",
 };
 
-/** پیش‌فرض ردیف ۳ — منوی دسته‌بندی */
 const DEFAULT_ROW3: NavRow3Config = {
-  bgColor: "#ffffff",
-  textColor: "#4b5563",
-  activeColor: "#6366f1",
+  bgColor: "#ffffff", textColor: "#4b5563", activeColor: "#6366f1",
   leftItems: [
     { id: "about", label: "درباره ما", url: "/about", icon: "Info", visible: true },
     { id: "contact", label: "تماس با ما", url: "/contact", icon: "Phone", visible: true },
     { id: "blog", label: "بلاگ", url: "/blog", icon: "Newspaper", visible: true },
   ],
-  centerLabel: "فروشگاه",
-  centerUrl: "/products",
+  centerLabel: "فروشگاه", centerUrl: "/products",
   rightItems: [],
+  hiddenCategoryIds: [],
 };
 
-const CATEGORY = "landingNav";
+/** ادغام آیتم‌ها با پیش‌فرض */
+function mergeItems(raw: any, fallback: NavItem[]): NavItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  return raw.map((item: any) => ({
+    id: item.id || Math.random().toString(36).slice(2, 8),
+    label: item.label || "",
+    url: item.url || "#",
+    icon: item.icon || "",
+    visible: item.visible !== false,
+    openInNewTab: item.openInNewTab || false,
+  }));
+}
 
 /**
  * خواندن تنظیمات نوار ناوبری از دیتابیس
@@ -106,75 +116,41 @@ export function useLandingNav(): LandingNavConfig {
 
   const findVal = (key: string) => settings.find((s) => s.key === key)?.value;
 
-  const row1Raw = findVal("navRow1");
-  const row2Raw = findVal("navRow2");
-  const row3Raw = findVal("navRow3");
+  const row1Raw = (() => { try { return JSON.parse(findVal("navRow1") || "null"); } catch { return null; } })();
+  const row2Raw = (() => { try { return JSON.parse(findVal("navRow2") || "null"); } catch { return null; } })();
+  const row3Raw = (() => { try { return JSON.parse(findVal("navRow3") || "null"); } catch { return null; } })();
 
-  /** ادغام با پیش‌فرض — فیلدهای جدید را اضافه می‌کند */
-  const mergeRow1 = (raw: any): NavRow1Config => {
-    if (!raw || typeof raw !== "object") return DEFAULT_ROW1;
-    return {
-      bgColor: raw.bgColor || DEFAULT_ROW1.bgColor,
-      textColor: raw.textColor || DEFAULT_ROW1.textColor,
-      items: Array.isArray(raw.items) && raw.items.length > 0
-        ? raw.items.map((item: any) => ({
-            id: item.id || Math.random().toString(36).slice(2, 8),
-            label: item.label || "",
-            url: item.url || "#",
-            icon: item.icon || "",
-            visible: item.visible !== false,
-            openInNewTab: item.openInNewTab || false,
-          }))
-        : DEFAULT_ROW1.items,
-    };
-  };
+  const row1: NavRow1Config = row1Raw ? {
+    bgColor: row1Raw.bgColor || DEFAULT_ROW1.bgColor,
+    textColor: row1Raw.textColor || DEFAULT_ROW1.textColor,
+    rightItems: mergeItems(row1Raw.rightItems, DEFAULT_ROW1.rightItems),
+    centerItems: mergeItems(row1Raw.centerItems, DEFAULT_ROW1.centerItems),
+    leftItems: mergeItems(row1Raw.leftItems, DEFAULT_ROW1.leftItems),
+  } : DEFAULT_ROW1;
 
-  const mergeRow2 = (raw: any): NavRow2Config => {
-    if (!raw || typeof raw !== "object") return DEFAULT_ROW2;
-    return {
-      bgColor: raw.bgColor || DEFAULT_ROW2.bgColor,
-      borderColor: raw.borderColor || DEFAULT_ROW2.borderColor,
-      showSearch: raw.showSearch !== false,
-      searchPlaceholder: raw.searchPlaceholder || DEFAULT_ROW2.searchPlaceholder,
-      showWishlist: raw.showWishlist !== false,
-      showCart: raw.showCart !== false,
-      showAuth: raw.showAuth !== false,
-      authLabel: raw.authLabel || DEFAULT_ROW2.authLabel,
-      logoLabel: raw.logoLabel || DEFAULT_ROW2.logoLabel,
-      logoSubLabel: raw.logoSubLabel ?? DEFAULT_ROW2.logoSubLabel,
-    };
-  };
+  const row2: NavRow2Config = row2Raw ? {
+    bgColor: row2Raw.bgColor || DEFAULT_ROW2.bgColor,
+    borderColor: row2Raw.borderColor || DEFAULT_ROW2.borderColor,
+    showSearch: row2Raw.showSearch !== false,
+    searchPlaceholder: row2Raw.searchPlaceholder || DEFAULT_ROW2.searchPlaceholder,
+    showWishlist: row2Raw.showWishlist !== false,
+    showCart: row2Raw.showCart !== false,
+    showAuth: row2Raw.showAuth !== false,
+    authLabel: row2Raw.authLabel || DEFAULT_ROW2.authLabel,
+    logoLabel: row2Raw.logoLabel || DEFAULT_ROW2.logoLabel,
+    logoSubLabel: row2Raw.logoSubLabel ?? DEFAULT_ROW2.logoSubLabel,
+  } : DEFAULT_ROW2;
 
-  const mergeRow3 = (raw: any): NavRow3Config => {
-    if (!raw || typeof raw !== "object") return DEFAULT_ROW3;
-    return {
-      bgColor: raw.bgColor || DEFAULT_ROW3.bgColor,
-      textColor: raw.textColor || DEFAULT_ROW3.textColor,
-      activeColor: raw.activeColor || DEFAULT_ROW3.activeColor,
-      leftItems: Array.isArray(raw.leftItems) && raw.leftItems.length > 0
-        ? raw.leftItems.map((item: any) => ({
-            id: item.id || Math.random().toString(36).slice(2, 8),
-            label: item.label || "",
-            url: item.url || "#",
-            icon: item.icon || "",
-            visible: item.visible !== false,
-          }))
-        : DEFAULT_ROW3.leftItems,
-      centerLabel: raw.centerLabel || DEFAULT_ROW3.centerLabel,
-      centerUrl: raw.centerUrl || DEFAULT_ROW3.centerUrl,
-      rightItems: Array.isArray(raw.rightItems) ? raw.rightItems.map((item: any) => ({
-        id: item.id || Math.random().toString(36).slice(2, 8),
-        label: item.label || "",
-        url: item.url || "#",
-        icon: item.icon || "",
-        visible: item.visible !== false,
-      })) : DEFAULT_ROW3.rightItems,
-    };
-  };
+  const row3: NavRow3Config = row3Raw ? {
+    bgColor: row3Raw.bgColor || DEFAULT_ROW3.bgColor,
+    textColor: row3Raw.textColor || DEFAULT_ROW3.textColor,
+    activeColor: row3Raw.activeColor || DEFAULT_ROW3.activeColor,
+    leftItems: mergeItems(row3Raw.leftItems, DEFAULT_ROW3.leftItems),
+    centerLabel: row3Raw.centerLabel || DEFAULT_ROW3.centerLabel,
+    centerUrl: row3Raw.centerUrl || DEFAULT_ROW3.centerUrl,
+    rightItems: mergeItems(row3Raw.rightItems, DEFAULT_ROW3.rightItems),
+    hiddenCategoryIds: Array.isArray(row3Raw.hiddenCategoryIds) ? row3Raw.hiddenCategoryIds : [],
+  } : DEFAULT_ROW3;
 
-  return {
-    row1: mergeRow1(row1Raw),
-    row2: mergeRow2(row2Raw),
-    row3: mergeRow3(row3Raw),
-  };
+  return { row1, row2, row3 };
 }

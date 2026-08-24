@@ -94,31 +94,65 @@ export function Navbar() {
   return (
     <>
     <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "shadow-lg shadow-black/5" : ""}`}>
-      {/* ── ردیف ۱: نوار ابزار بالا (داینامیک) ── */}
-      <div className="hidden md:block" style={{ backgroundColor: navConfig.row1.bgColor, color: navConfig.row1.textColor }}>
-        <div className="mx-auto max-w-7xl flex items-center justify-between px-4 py-1.5 text-[11px]">
-          <div className="flex items-center gap-5">
-            {navConfig.row1.items.filter((i) => i.visible).slice(0, Math.ceil(navConfig.row1.items.filter((i) => i.visible).length / 2)).map((item) => (
-              <a key={item.id} href={item.url} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} className="flex items-center gap-1.5 hover:text-white transition-colors">
-                {getIcon(item.icon)} <span>{item.label}</span>
-              </a>
-            ))}
+      {/* ── ردیف ۱: نوار ابزار بالا (داینامیک — راست / مرکز / چپ) ── */}
+      {(() => {
+        const r1Visible = [
+          ...navConfig.row1.rightItems,
+          ...navConfig.row1.centerItems,
+          ...navConfig.row1.leftItems,
+        ].filter((i) => i.visible);
+        if (r1Visible.length === 0) return null;
+        return (
+          <div className="hidden md:block" style={{ backgroundColor: navConfig.row1.bgColor, color: navConfig.row1.textColor }}>
+            <div className="mx-auto max-w-7xl flex items-center justify-between px-4 py-1.5 text-[11px]">
+              {/* سمت راست */}
+              <div className="flex items-center gap-5">
+                {navConfig.row1.rightItems.filter((i) => i.visible).map((item) => (
+                  item.url.startsWith("/") ? (
+                    <Link key={item.id} to={item.url} className="flex items-center gap-1.5 hover:text-white transition-colors">
+                      {getIcon(item.icon)} <span>{item.label}</span>
+                    </Link>
+                  ) : (
+                    <a key={item.id} href={item.url} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} className="flex items-center gap-1.5 hover:text-white transition-colors">
+                      {getIcon(item.icon)} <span>{item.label}</span>
+                    </a>
+                  )
+                ))}
+              </div>
+
+              {/* مرکز */}
+              <div className="flex items-center gap-4">
+                {navConfig.row1.centerItems.filter((i) => i.visible).map((item) => (
+                  item.url.startsWith("/") ? (
+                    <Link key={item.id} to={item.url} className="flex items-center gap-1.5 hover:text-white transition-colors font-semibold">
+                      {getIcon(item.icon)} <span>{item.label}</span>
+                    </Link>
+                  ) : (
+                    <a key={item.id} href={item.url} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} className="flex items-center gap-1.5 hover:text-white transition-colors font-semibold">
+                      {getIcon(item.icon)} <span>{item.label}</span>
+                    </a>
+                  )
+                ))}
+              </div>
+
+              {/* سمت چپ */}
+              <div className="flex items-center gap-5">
+                {navConfig.row1.leftItems.filter((i) => i.visible).map((item) => (
+                  item.url.startsWith("/") ? (
+                    <Link key={item.id} to={item.url} className="flex items-center gap-1.5 hover:text-white transition-colors">
+                      {getIcon(item.icon)} <span>{item.label}</span>
+                    </Link>
+                  ) : (
+                    <a key={item.id} href={item.url} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} className="flex items-center gap-1.5 hover:text-white transition-colors">
+                      {getIcon(item.icon)} <span>{item.label}</span>
+                    </a>
+                  )
+                ))}
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-4">
-            {navConfig.row1.items.filter((i) => i.visible).slice(Math.ceil(navConfig.row1.items.filter((i) => i.visible).length / 2)).map((item) => (
-              item.url.startsWith("/") ? (
-                <Link key={item.id} to={item.url} className="flex items-center gap-1.5 hover:text-white transition-colors">
-                  {getIcon(item.icon)} <span>{item.label}</span>
-                </Link>
-              ) : (
-                <a key={item.id} href={item.url} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noopener noreferrer" : undefined} className="flex items-center gap-1.5 hover:text-white transition-colors">
-                  {getIcon(item.icon)} <span>{item.label}</span>
-                </a>
-              )
-            ))}
-          </div>
-        </div>
-      </div>
+        );
+      })()}
 
       {/* ── ردیف ۲: لوگو + جستجو + آیکون‌ها (داینامیک) ── */}
       <div style={{ backgroundColor: navConfig.row2.bgColor, borderBottomColor: navConfig.row2.borderColor }} className="border-b">
@@ -246,8 +280,8 @@ export function Navbar() {
           </Link>
           <div className="w-px h-4 bg-gray-200 mx-1" />
 
-          {/* دسته‌بندی‌های داینامیک از دیتابیس */}
-          {categories && categories.filter((c: any) => !c.parentId).slice(0, 10).map((cat: any) => (
+          {/* دسته‌بندی‌های داینامیک از دیتابیس (مخفی‌شده‌ها نمایش داده نمی‌شوند) */}
+          {categories && categories.filter((c: any) => !c.parentId && !navConfig.row3.hiddenCategoryIds.includes(c._id)).slice(0, 10).map((cat: any) => (
             <button
               key={cat._id}
               onMouseEnter={() => handleCatEnter(cat)}
