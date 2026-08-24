@@ -103,6 +103,20 @@ export const seedAll = mutation({
       ["whatsapp", "۰۹۱۲۱۲۳۴۵۶۷", "social"],
       ["captchaEnabled", false, "captcha"],
       ["contactWorkingHours", "شنبه تا پنج‌شنبه ۹ تا ۱۸", "about"],
+      ["aboutStory", "فروشگاه ما از سال ۱۳۹۸ با هدف ارائه بهترین محصولات و خدمات به مشتریان عزیز آغاز به کار کرد. ما با تیمی مجرب و حرفه‌ای، همواره تلاش می‌کنیم تا بهترین تجربه خرید آنلاین را برای شما فراهم کنیم. رضایت مشتریان، سرلوحه کار ماست.", "about"],
+      ["aboutStory2", "با بیش از ۵۰ هزار مشتری راضی و بیش از ۱۰ هزار محصول متنوع، ما یکی از معتبرترین فروشگاه‌های آنلاین کشور هستیم. تیم پشتیبانی ما ۲۴ ساعته آماده پاسخگویی به سوالات شماست.", "about"],
+      ["aboutStats", [
+        { value: "۱۰,۰۰۰+", label: "محصول متنوع" },
+        { value: "۵۰,۰۰۰+", label: "مشتری راضی" },
+        { value: "۹۹.۹٪", label: "رضایت از خدمات" },
+        { value: "۲۴/۷", label: "پشتیبانی" },
+      ], "about"],
+      ["aboutFeatures", [
+        { title: "خرید امن", desc: "پرداخت امن و محافظت از اطلاعات شخصی شما" },
+        { title: "ارسال سریع", desc: "ارسال سریع و مطمئن به سراسر کشور" },
+        { title: "پشتیبانی ۲۴/۷", desc: "تیم پشتیبانی ما همواره آماده کمک است" },
+        { title: "پرداخت آسان", desc: "پرداخت از طریق کلیه کارت‌های بانکی" },
+      ], "about"],
       ["departments", [
         { id: "sales", name: "فروش", icon: "ShoppingCart", color: "#10b981" },
         { id: "supply", name: "تامین", icon: "Package", color: "#3b82f6" },
@@ -193,6 +207,53 @@ export const seedAll = mutation({
     const existingLicense = await ctx.db.query("licenses").first();
     if (!existingLicense) {
       await ctx.db.insert("licenses", { key: "CLUBINEX-PRO-2026", type: "permanent", isActive: true, features: { products: true, orders: true, tickets: true, chat: true, reports: true, emailTemplates: true, bookings: true, brands: true, settings: true, discounts: true, shipping: true, roles: true }, createdAt: now, updatedAt: now });
+    }
+
+    // ── روش‌های ارسال ──
+    const existingShipping = await ctx.db.query("shippingMethods").first();
+    if (!existingShipping) {
+      const shippingMethods = [
+        { name: "in-person", nameFa: "حضوری", type: "pickup" as const, icon: "🏠", cost: 0, isActive: true },
+        { name: "post-pishtaz", nameFa: "پست پیشتاز", type: "post" as const, icon: "📦", cost: 45000, freeShippingMinAmount: 500000, isActive: true },
+        { name: "tipax", nameFa: "تیپاکس", type: "express" as const, icon: "🚚", cost: 65000, isActive: true },
+        { name: "chapar", nameFa: "چاپار", type: "express" as const, icon: "🚚", cost: 55000, isActive: true },
+        { name: "snappbox", nameFa: "اسنپ‌باکس", type: "express" as const, icon: "⚡", cost: 35000, isActive: true },
+        { name: "motor-courier", nameFa: "پیک موتوری", type: "courier" as const, icon: "🏍️", cost: 25000, regions: ["تهران"], isActive: true },
+      ];
+      for (const sm of shippingMethods) {
+        await ctx.db.insert("shippingMethods", { ...sm, createdAt: now });
+      }
+    }
+
+    // ── دپارتمان‌ها ──
+    const existingDepts = await ctx.db.query("settings").filter((q) => q.eq(q.field("key"), "departments")).first();
+    if (!existingDepts) {
+      await ctx.db.insert("settings", {
+        key: "departments",
+        value: [
+          { id: "sales", name: "فروش", color: "#10b981", isActive: true },
+          { id: "support", name: "پشتیبانی", color: "#3b82f6", isActive: true },
+          { id: "finance", name: "مالی", color: "#f59e0b", isActive: true },
+          { id: "technical", name: "فنی", color: "#8b5cf6", isActive: true },
+          { id: "marketing", name: "بازاریابی", color: "#ec4899", isActive: true },
+          { id: "hr", name: "منابع انسانی", color: "#14b8a6", isActive: true },
+        ],
+        category: "general",
+        isPublic: true,
+        updatedAt: now,
+      });
+    }
+
+    // ── آدرس سایت برای SEO ──
+    const existingAddress = await ctx.db.query("settings").filter((q) => q.eq(q.field("key"), "siteAddress")).first();
+    if (!existingAddress) {
+      await ctx.db.insert("settings", {
+        key: "siteAddress",
+        value: "تهران، خیابان ولیعصر، بالاتر از میدان ونک، پلاک ۲۳۴، طبقه سوم",
+        category: "contact",
+        isPublic: true,
+        updatedAt: now,
+      });
     }
 
     // ── کاربران تستی ──

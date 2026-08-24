@@ -265,6 +265,8 @@ const schema = defineSchema(
         v.literal("courier"),
         v.literal("express")
       ),
+      icon: v.optional(v.string()),
+      image: v.optional(v.string()),
       cost: v.number(),
       freeShippingMinAmount: v.optional(v.number()),
       regions: v.optional(v.array(v.string())),

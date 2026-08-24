@@ -1,62 +1,89 @@
+/**
+ * 🚚 صفحه مدیریت روش‌های ارسال — با آیکون و تصویر
+ */
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Truck, Plus, Edit3, Trash2, MapPin, Package } from "lucide-react";
+import { Plus, Edit3, Trash2 } from "lucide-react";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+
+const PRESET_ICONS = [
+  { emoji: "🚗", label: "خودرو/پیک" },
+  { emoji: "📦", label: "بسته‌پستی" },
+  { emoji: "✈️", label: "هوایی" },
+  { emoji: "🚚", label: "کامیون/باربری" },
+  { emoji: "🏍️", label: "موتور" },
+  { emoji: "🏠", label: "حضوری" },
+  { emoji: "⚡", label: "فوری" },
+  { emoji: "🚂", label: "قطار" },
+  { emoji: "🏬", label: "فروشگاه" },
+  { emoji: "🌐", label: "بین‌المللی" },
+];
+
+const SHIPPING_TYPES = [
+  { value: "pickup", label: "حضوری" },
+  { value: "post", label: "پست پیشتاز" },
+  { value: "courier", label: "پیک موتوری" },
+  { value: "express", label: "تیپاکس/چاپار/اسنپ‌باکس" },
+];
 
 export default function ShippingListPage() {
   const methods = useQuery(api.shipping.list);
   const createMethod = useMutation(api.shipping.create);
   const updateMethod = useMutation(api.shipping.update);
   const removeMethod = useMutation(api.shipping.remove);
-
   const confirmDialog = useConfirm();
+
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [nameFa, setNameFa] = useState("");
-  const [type, setType] = useState<string>("post");
+  const [type, setType] = useState("post");
   const [cost, setCost] = useState(0);
   const [freeShippingMin, setFreeShippingMin] = useState(0);
   const [regions, setRegions] = useState("");
   const [weightBased, setWeightBased] = useState(false);
   const [baseWeightCost, setBaseWeightCost] = useState(0);
   const [perKgCost, setPerKgCost] = useState(0);
+  const [icon, setIcon] = useState("📦");
+  const [image, setImage] = useState("");
 
   const resetForm = () => {
     setName(""); setNameFa(""); setType("post"); setCost(0); setFreeShippingMin(0);
     setRegions(""); setWeightBased(false); setBaseWeightCost(0); setPerKgCost(0);
-    setEditId(null); setShowForm(false);
+    setIcon("📦"); setImage(""); setEditId(null); setShowForm(false);
   };
 
-  const shippingTypes = [
-    { value: "pickup", label: "حضوری" },
-    { value: "post", label: "پست پیشتاز" },
-    { value: "courier", label: "پیک موتوری" },
-    { value: "express", label: "تیپاکس/چاپار/اسنپ‌باکس" },
-  ];
+  const handleEdit = (m: any) => {
+    setEditId(m._id);
+    setName(m.name); setNameFa(m.nameFa); setType(m.type); setCost(m.cost);
+    setFreeShippingMin(m.freeShippingMinAmount || 0);
+    setRegions((m.regions || []).join(", "));
+    setIcon(m.icon || "📦"); setImage(m.image || "");
+    setShowForm(true);
+  };
 
   const handleSubmit = async () => {
     if (!name.trim()) { toast.error("نام را وارد کنید."); return; }
     try {
-      const payload = {
-        name,
-        nameFa: nameFa || name,
-        type: type as any,
+      const payload: any = {
+        name, nameFa: nameFa || name, type,
+        icon: icon || undefined, image: image || undefined,
         cost: weightBased ? baseWeightCost : cost,
         freeShippingMinAmount: freeShippingMin || undefined,
-        regions: regions ? regions.split(",").map((r) => r.trim()).filter(Boolean) : undefined,
+        regions: regions ? regions.split(",").map(r => r.trim()).filter(Boolean) : undefined,
       };
-      if (editId) {
-        await updateMethod({ shippingId: editId as any, ...payload });
-        toast.success("ویرایش شد.");
-      } else {
-        await createMethod(payload);
-        toast.success("روش ارسال اضافه شد.");
-      }
+      if (editId) { await updateMethod({ shippingId: editId as any, ...payload }); toast.success("ویرایش شد."); }
+      else { await createMethod(payload); toast.success("روش ارسال اضافه شد."); }
       resetForm();
     } catch { toast.error("خطا."); }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!await confirmDialog({ title: "حذف روش ارسال", message: "آیا مطمئن هستید؟", variant: "danger" })) return;
+    try { await removeMethod({ shippingId: id as any }); toast.success("حذف شد."); }
+    catch { toast.error("خطا."); }
   };
 
   return (
@@ -71,77 +98,82 @@ export default function ShippingListPage() {
       {showForm && (
         <div className="clay-card p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="نام انگلیسی (مثلاً tipax)" className="clay-input p-3 text-sm outline-none" />
-            <input value={nameFa} onChange={(e) => setNameFa(e.target.value)} placeholder="نام فارسی (مثلاً تیپاکس)" className="clay-input p-3 text-sm outline-none" />
-            <select value={type} onChange={(e) => setType(e.target.value)} className="clay-input p-3 text-sm outline-none">
-              {shippingTypes.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            <input value={name} onChange={e => setName(e.target.value)} placeholder="نام انگلیسی" className="clay-input p-3 text-sm outline-none" />
+            <input value={nameFa} onChange={e => setNameFa(e.target.value)} placeholder="نام فارسی" className="clay-input p-3 text-sm outline-none" />
+            <select value={type} onChange={e => setType(e.target.value)} className="clay-input p-3 text-sm outline-none">
+              {SHIPPING_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
-            {!weightBased ? (
-              <input type="number" value={cost || ""} onChange={(e) => setCost(Number(e.target.value))} placeholder="هزینه ثابت (تومان)" className="clay-input p-3 text-sm outline-none" />
-            ) : (
-              <div className="flex gap-2">
-                <input type="number" value={baseWeightCost || ""} onChange={(e) => setBaseWeightCost(Number(e.target.value))} placeholder="هزینه پایه" className="clay-input p-3 text-sm outline-none flex-1" />
-                <input type="number" value={perKgCost || ""} onChange={(e) => setPerKgCost(Number(e.target.value))} placeholder="هزینه هر کیلو" className="clay-input p-3 text-sm outline-none flex-1" />
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground">آیکون ارسال</label>
+              <div className="flex flex-wrap gap-1.5">
+                {PRESET_ICONS.map(ic => (
+                  <button key={ic.emoji} type="button" onClick={() => setIcon(ic.emoji)} title={ic.label}
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg border-2 transition-all ${icon === ic.emoji ? "border-primary bg-primary/10 scale-110" : "border-border hover:border-primary/50 bg-muted/30"}`}>
+                    {ic.emoji}
+                  </button>
+                ))}
               </div>
-            )}
-            <input type="number" value={freeShippingMin || ""} onChange={(e) => setFreeShippingMin(Number(e.target.value))} placeholder="ارسال رایگان از مبلغ (تومان)" className="clay-input p-3 text-sm outline-none" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="flex items-center gap-2 text-xs text-muted-foreground mb-1.5"><MapPin className="h-3 w-3" /> مناطق تحت پوشش</label>
-              <input value={regions} onChange={(e) => setRegions(e.target.value)} placeholder="تهران، اصفهان، شیراز (با کاما)" className="clay-input p-3 text-sm outline-none" />
+              <input value={icon} onChange={e => setIcon(e.target.value)} placeholder="ایموجی سفارشی" className="clay-input p-2 text-sm outline-none w-full" />
             </div>
-            <div className="flex items-center gap-2 mt-6">
-              <input type="checkbox" checked={weightBased} onChange={(e) => setWeightBased(e.target.checked)} className="accent-primary" />
-              <span className="text-xs text-muted-foreground flex items-center gap-1"><Package className="h-3 w-3" /> محاسبه هزینه بر اساس وزن</span>
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-muted-foreground">تصویر اختصاصی (URL)</label>
+              <input value={image} onChange={e => setImage(e.target.value)} placeholder="https://..." className="clay-input p-2 text-sm outline-none w-full" dir="ltr" />
+              {image && <img src={image} alt="" className="h-12 w-12 rounded-lg object-cover border" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />}
+            </div>
+            {!weightBased ? (
+              <input type="number" value={cost || undefined} onChange={e => setCost(Number(e.target.value))} placeholder="هزینه ثابت (تومان)" className="clay-input p-3 text-sm outline-none" />
+            ) : (
+              <>
+                <input type="number" value={baseWeightCost || undefined} onChange={e => setBaseWeightCost(Number(e.target.value))} placeholder="هزینه پایه" className="clay-input p-3 text-sm outline-none" />
+                <input type="number" value={perKgCost || undefined} onChange={e => setPerKgCost(Number(e.target.value))} placeholder="هزینه هر کیلوگرم" className="clay-input p-3 text-sm outline-none" />
+              </>
+            )}
+            <input type="number" value={freeShippingMin || undefined} onChange={e => setFreeShippingMin(Number(e.target.value))} placeholder="ارسال رایگان از (تومان)" className="clay-input p-3 text-sm outline-none" />
+            <input value={regions} onChange={e => setRegions(e.target.value)} placeholder="مناطق (با کاما)" className="clay-input p-3 text-sm outline-none" />
+            <div className="flex items-center gap-2">
+              <input type="checkbox" checked={weightBased} onChange={e => setWeightBased(e.target.checked)} className="rounded" />
+              <span className="text-sm">محاسبه بر اساس وزن</span>
             </div>
           </div>
           <div className="flex gap-2">
-            <button onClick={handleSubmit} className="clay-button px-4 py-2 text-sm font-semibold">{editId ? "ذخیره" : "ایجاد"}</button>
-            <button onClick={resetForm} className="clay-button px-4 py-2 text-sm bg-muted text-foreground">انصراف</button>
+            <button onClick={handleSubmit} className="clay-button px-6 py-2 text-sm font-semibold">{editId ? "ذخیره" : "افزودن"}</button>
+            <button onClick={resetForm} className="clay-button px-6 py-2 text-sm bg-muted text-foreground">لغو</button>
           </div>
         </div>
       )}
 
-      <div className="clay-card overflow-hidden">
-        <table className="w-full text-sm">
-          <thead><tr className="border-b bg-muted/50">
-            <th className="p-3 text-right text-xs font-medium text-muted-foreground">نام</th>
-            <th className="p-3 text-right text-xs font-medium text-muted-foreground">هزینه</th>
-            <th className="p-3 text-center text-xs font-medium text-muted-foreground">وضعیت</th>
-            <th className="p-3 text-center text-xs font-medium text-muted-foreground">عملیات</th>
-          </tr></thead>
-          <tbody>
-            {(!methods || methods.length === 0) ? (
-              <tr><td colSpan={4} className="p-8 text-center text-muted-foreground text-xs">روش ارسالی تعریف نشده.</td></tr>
-            ) : methods.map((m: any) => (
-              <tr key={m._id} className="border-b hover:bg-muted/30 transition-colors">
-                <td className="p-3 font-medium text-xs">
-                  <span>{m.nameFa || m.name}</span>
-                  <span className="text-[10px] text-muted-foreground block">{shippingTypes.find((t) => t.value === m.type)?.label || m.type}</span>
-                </td>
-                <td className="p-3 text-xs">
-                  <div>{m.cost === 0 ? "رایگان" : `${m.cost.toLocaleString("fa-IR")} تومان`}</div>
-                  {m.regions && m.regions.length > 0 && (
-                    <div className="text-[9px] text-muted-foreground mt-0.5">📍 {m.regions.slice(0, 3).join(", ")}{m.regions.length > 3 ? ` +${m.regions.length - 3}` : ""}</div>
-                  )}
-                </td>
-                <td className="p-3 text-center">
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${m.isActive ? "bg-emerald-100 text-emerald-700" : "bg-gray-100 text-gray-500"}`}>
-                    {m.isActive ? "فعال" : "غیرفعال"}
-                  </span>
-                </td>
-                <td className="p-3 text-center">
-                  <div className="flex items-center justify-center gap-1">
-                    <button onClick={() => { setEditId(m._id); setName(m.name); setCost(m.cost); setShowForm(true); }} className="p-1.5 rounded-lg hover:bg-muted"><Edit3 className="h-3.5 w-3.5 text-muted-foreground" /></button>
-                    <button onClick={async () => { if (await confirmDialog({ title: "حذف روش ارسال", message: "آیا از حذف این روش ارسال اطمینان دارید؟", variant: "danger" })) { await removeMethod({ shippingId: m._id }); toast.success("حذف شد."); } }} className="p-1.5 rounded-lg hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5 text-rose-500" /></button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {(methods || []).map((m: any) => (
+          <div key={m._id} className="clay-card p-4 space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-2xl overflow-hidden shrink-0">
+                {m.image ? <img src={m.image} alt="" className="w-full h-full object-cover" /> : (m.icon || "📦")}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-sm">{m.nameFa}</p>
+                <p className="text-xs text-muted-foreground truncate" dir="ltr">{m.name}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>{SHIPPING_TYPES.find(t => t.value === m.type)?.label || m.type}</span>
+              <span className="font-medium">{m.cost.toLocaleString("fa-IR")} تومان</span>
+            </div>
+            {m.freeShippingMinAmount && <p className="text-[10px] text-emerald-600">ارسال رایگان از {m.freeShippingMinAmount.toLocaleString("fa-IR")} تومان</p>}
+            {m.regions && m.regions.length > 0 && <p className="text-[10px] text-muted-foreground truncate">مناطق: {m.regions.join(", ")}</p>}
+            <div className="flex gap-1.5 pt-1 border-t border-border/50">
+              <button onClick={() => handleEdit(m)} className="flex-1 flex items-center justify-center gap-1 p-1.5 rounded-lg hover:bg-primary/10 transition-colors text-xs text-primary">
+                <Edit3 className="h-3.5 w-3.5" /> ویرایش
+              </button>
+              <button onClick={() => handleDelete(m._id)} className="flex-1 flex items-center justify-center gap-1 p-1.5 rounded-lg hover:bg-rose-50 transition-colors text-xs text-rose-500">
+                <Trash2 className="h-3.5 w-3.5" /> حذف
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
+      {(!methods || methods.length === 0) && (
+        <div className="clay-card p-12 text-center text-muted-foreground text-sm">روش ارسالی تعریف نشده است.</div>
+      )}
     </div>
   );
 }

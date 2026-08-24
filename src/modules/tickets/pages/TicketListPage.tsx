@@ -13,11 +13,15 @@ export default function TicketListPage() {
   const addReply = useMutation(api.tickets.addReply);
   const updateStatus = useMutation(api.tickets.updateStatus);
   const rateTicket = useMutation(api.tickets.rateTicket);
+  const forwardDepartment = useMutation(api.tickets.forwardToDepartment);
 
   const [showForm, setShowForm] = useState(false);
   const [expandedTicket, setExpandedTicket] = useState<string | null>(null);
   const [replyMessage, setReplyMessage] = useState("");
   const [replyAttachments, setReplyAttachments] = useState<string[]>([]);
+  const [forwardTicketId, setForwardTicketId] = useState<string | null>(null);
+  const [forwardDept, setForwardDept] = useState("");
+  const [forwardNote, setForwardNote] = useState("");
   const [ticketRating, setTicketRating] = useState(0);
   const [ticketFeedback, setTicketFeedback] = useState("");
 
@@ -207,21 +211,41 @@ export default function TicketListPage() {
 
                     {/* Status Change (Admin Only) */}
                     {isAdmin && (
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs text-muted-foreground">تغییر وضعیت:</span>
-                        {TICKET_STATUSES.map((s) => (
-                          <button
-                            key={s.value}
-                            onClick={() => handleStatusChange(t._id, s.value)}
-                            className={`px-2 py-1 text-[10px] rounded-lg transition-colors ${
-                              t.status === s.value
-                                ? "bg-primary text-primary-foreground font-bold"
-                                : "bg-muted text-muted-foreground hover:bg-accent"
-                            }`}
-                          >
-                            {s.label}
-                          </button>
-                        ))}
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs text-muted-foreground">تغییر وضعیت:</span>
+                          {TICKET_STATUSES.map((s) => (
+                            <button
+                              key={s.value}
+                              onClick={() => handleStatusChange(t._id, s.value)}
+                              className={`px-2 py-1 text-[10px] rounded-lg transition-colors ${
+                                t.status === s.value
+                                  ? "bg-primary text-primary-foreground font-bold"
+                                  : "bg-muted text-muted-foreground hover:bg-accent"
+                              }`}
+                            >
+                              {s.label}
+                            </button>
+                          ))}
+                        </div>
+                        {/* ارجاع به دپارتمان */}
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs text-muted-foreground">ارجاع به:</span>
+                          {deptList.filter((d: any) => d.id !== (t as any).department).map((d: any) => (
+                            <button
+                              key={d.id}
+                              onClick={async () => {
+                                try {
+                                  await forwardDepartment({ ticketId: t._id as any, newDepartment: d.id });
+                                  toast.success(`تیکت به «${d.name}» ارجاع شد.`);
+                                } catch (e: any) { toast.error(e.message || "خطا."); }
+                              }}
+                              className="px-2 py-1 text-[10px] rounded-lg bg-muted text-muted-foreground hover:bg-accent transition-colors"
+                            >
+                              📌 {d.name}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     )}
 

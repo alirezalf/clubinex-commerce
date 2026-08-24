@@ -29,6 +29,8 @@ export const create = mutation({
       v.literal("courier"),
       v.literal("express")
     ),
+    icon: v.optional(v.string()),
+    image: v.optional(v.string()),
     cost: v.number(),
     freeShippingMinAmount: v.optional(v.number()),
     regions: v.optional(v.array(v.string())),
@@ -56,8 +58,11 @@ export const update = mutation({
       v.literal("courier"),
       v.literal("express")
     )),
+    icon: v.optional(v.string()),
+    image: v.optional(v.string()),
     cost: v.optional(v.number()),
     freeShippingMinAmount: v.optional(v.number()),
+    regions: v.optional(v.array(v.string())),
     isActive: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {

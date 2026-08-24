@@ -184,3 +184,38 @@ export const rateTicket = mutation({
     return { success: true };
   },
 });
+
+/**
+ * ارجاع تیکت به دپارتمان دیگر
+ */
+export const forwardToDepartment = mutation({
+  args: {
+    ticketId: v.id("tickets"),
+    newDepartment: v.string(),
+    note: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const user = await ctx.db.get(userId);
+    if (user?.role !== "admin" && user?.role !== "manager" && user?.role !== "operator") {
+      throw new Error("فقط اپراتورها می‌توانند تیکت را ارجاع دهند.");
+    }
+    const ticket = await ctx.db.get(args.ticketId);
+    if (!ticket) throw new Error("تیکت یافت نشد.");
+    // اگر یادداشت وجود دارد، به عنوان پاسخ اضافه کن
+    if (args.note) {
+      await ctx.db.insert("ticketReplies", {
+        ticketId: args.ticketId,
+        userId,
+        message: `📌 ارجاع به دپارتمان «${args.newDepartment}»\n\n${args.note}`,
+        createdAt: Date.now(),
+      });
+    }
+    await ctx.db.patch(args.ticketId, {
+      department: args.newDepartment,
+      updatedAt: Date.now(),
+    });
+    return { success: true };
+  },
+});
