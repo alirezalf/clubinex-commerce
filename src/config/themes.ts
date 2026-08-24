@@ -616,6 +616,9 @@ export function applyTheme(themeId: string) {
   root.setAttribute("data-theme-card", preset.cardStyle);
 
   localStorage.setItem("clubinex-theme", themeId);
+
+  // Update browser theme-color meta tag (for mobile status bar + desktop toolbar)
+  updateBrowserThemeColor(vars["--primary"] || "#6366f1");
 }
 
 /** Apply font to the document */
@@ -648,6 +651,23 @@ export function loadSavedTheme() {
   const savedFont = localStorage.getItem("clubinex-font");
   const savedFontSize = localStorage.getItem("clubinex-fontSize");
   if (savedFont) applyFont(savedFont, savedFontSize || undefined);
+  // Restore browser theme-color
+  const savedThemeColor = localStorage.getItem("clubinex-browser-theme-color");
+  if (savedThemeColor) updateBrowserThemeColor(savedThemeColor);
+}
+
+/** به‌روزرسانی رنگ نوار مرورگر (theme-color) — هم موبایل و هم دسکتاپ */
+export function updateBrowserThemeColor(color: string) {
+  const meta = document.getElementById("theme-color-meta") as HTMLMetaElement | null;
+  if (meta) {
+    meta.content = color;
+  }
+  localStorage.setItem("clubinex-browser-theme-color", color);
+}
+
+/** دریافت رنگ نوار مرورگر ذخیره‌شده */
+export function getBrowserThemeColor(): string {
+  return localStorage.getItem("clubinex-browser-theme-color") || "#6366f1";
 }
 
 /** Get the current theme ID from localStorage */

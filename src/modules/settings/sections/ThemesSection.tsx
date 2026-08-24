@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RotateCcw, Check } from "lucide-react";
 import { toast } from "sonner";
-import { THEME_PRESETS, applyTheme, getCurrentTheme } from "@/config/themes";
+import { THEME_PRESETS, applyTheme, getCurrentTheme, updateBrowserThemeColor, getBrowserThemeColor } from "@/config/themes";
 import { SIDEBAR_THEMES, applySidebarTheme, SIDEBAR_THEME_PREVIEWS, getCurrentSidebarTheme } from "@/config/sidebar-themes";
 import { ThemePreviewCard } from "../components/ThemePreviewCard";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
@@ -13,6 +13,7 @@ import { ColorPicker, SaveButton, SectionHeader } from "../components/SettingsUI
 export default function ThemesSection() {
   const { getVal, setVal, handleSaveAll, isSaving } = useSettings("themes");
   const [activeTheme, setActiveTheme] = useState(getCurrentTheme());
+  const [browserThemeColor, setBrowserThemeColor] = useState(getBrowserThemeColor());
   const [sidebarTheme, setSidebarTheme] = useState(getCurrentSidebarTheme);
   const [syncWithTheme, setSyncWithTheme] = useState(() => true);
   const confirmDialog = useConfirm();
@@ -44,6 +45,8 @@ export default function ThemesSection() {
     ["customPrimary", "customAccent", "customBg", "customCard", "customForeground", "customBorder",
      "customTopbar", "customSubnav", "customSidebar", "customBreadcrumb", "customFooter"
     ].forEach((k) => localStorage.removeItem("clubinex_" + k));
+    updateBrowserThemeColor("#6366f1");
+    setBrowserThemeColor("#6366f1");
     toast.success("تنظیمات به حالت پیش‌فرض بازگشت.");
   };
 
@@ -280,6 +283,35 @@ export default function ThemesSection() {
             </div>
           </div>
           <p className="text-[11px] text-muted-foreground">برای بازگشت به رنگ‌های تم اصلی، دکمه بازگشت به پیش‌فرض را بزنید.</p>
+        </div>
+      </div>
+
+      {/* ── رنگ نوار مرورگر (Theme Color) ── */}
+      <div>
+        <h4 className="text-sm font-semibold mb-3">رنگ نوار مرورگر</h4>
+        <p className="text-xs text-muted-foreground mb-3">رنگ نوار بالای مرورگر در موبایل و نوار تب در دسکتاپ را تغییر دهید (مانند دیجی‌کالا).</p>
+        <div className="grid grid-cols-6 sm:grid-cols-8 gap-2">
+          {["#6366f1", "#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#000000", "#ffffff", "#1e293b", "#f97316", "#14b8a6"].map((color) => (
+            <button
+              key={color}
+              onClick={() => { setBrowserThemeColor(color); updateBrowserThemeColor(color); toast.success("رنگ نوار مرورگر تغییر کرد."); }}
+              className={`w-full aspect-square rounded-xl border-2 transition-all cursor-pointer ${browserThemeColor === color ? "border-primary ring-2 ring-primary/20 scale-110" : "border-border hover:scale-105"}`}
+              style={{ backgroundColor: color }}
+              title={color}
+            />
+          ))}
+        </div>
+        <div className="flex items-center gap-3 mt-3">
+          <span className="text-xs font-medium">رنگ دلخواه:</span>
+          <div className="relative">
+            <input
+              type="color"
+              value={browserThemeColor}
+              onChange={(e) => { setBrowserThemeColor(e.target.value); updateBrowserThemeColor(e.target.value); }}
+              className="w-10 h-10 rounded-xl border border-border cursor-pointer overflow-hidden"
+            />
+          </div>
+          <span className="text-[11px] text-muted-foreground font-mono" dir="ltr">{browserThemeColor}</span>
         </div>
       </div>
 
