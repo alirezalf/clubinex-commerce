@@ -76,6 +76,41 @@ export const list = query({
   },
 });
 
+/** لیست صفحه‌بندی شده کاربران */
+export const listPaginated = query({
+  args: {
+    cursor: v.optional(v.string()),
+    limit: v.optional(v.number()),
+    search: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const limit = Math.min(args.limit ?? 20, 50);
+    let q = ctx.db.query("users").order("desc");
+    if (args.cursor) {
+      q = q.filter((idx) => idx.gt(idx.field("_creationTime"), Number(args.cursor)));
+    }
+    const fetchLimit = args.search ? limit * 3 : limit + 1;
+    const results = await q.take(fetchLimit);
+    let filtered = results;
+    if (args.search) {
+      const sq = args.search.toLowerCase();
+      filtered = results.filter((u) =>
+        (u.name || "").toLowerCase().includes(sq) ||
+        (u.email || "").toLowerCase().includes(sq) ||
+        (u.phone || "").toLowerCase().includes(sq)
+      );
+    }
+    const sliced = filtered.slice(0, limit);
+    const hasMore = filtered.length > limit;
+    return {
+      results: sliced,
+      nextCursor: hasMore && sliced.length > 0 ? String(sliced[sliced.length - 1]._creationTime) : undefined,
+      hasMore,
+      totalEstimate: await ctx.db.query("users").collect().then((all) => all.length),
+    };
+  },
+});
+
 export const listActive = query({
   args: {},
   handler: async (ctx) => {

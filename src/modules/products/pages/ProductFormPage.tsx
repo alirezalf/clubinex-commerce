@@ -83,11 +83,13 @@ export default function ProductFormPage() {
     <div className="flex justify-center">
       <div className="w-full max-w-3xl space-y-5">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Link to="/dashboard" className="hover:text-primary">داشبورد</Link><span>/</span>
-          <Link to="/dashboard/products" className="hover:text-primary">محصولات</Link><span>/</span>
+        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <Link to="/dashboard" className="hover:text-primary transition-colors">داشبورد</Link>
+          <span className="text-muted-foreground/40">/</span>
+          <Link to="/dashboard/products" className="hover:text-primary transition-colors">محصولات</Link>
+          <span className="text-muted-foreground/40">/</span>
           <span className="text-foreground font-medium">محصول جدید</span>
-        </div>
+        </nav>
 
         <h1 className="text-2xl font-bold tracking-tight">افزودن محصول جدید</h1>
 

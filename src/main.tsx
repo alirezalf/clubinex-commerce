@@ -111,7 +111,6 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="products" element={<LazyRoute><ProductListPage /></LazyRoute>} />
                 <Route path="products/new" element={<LazyRoute><ProductFormPage /></LazyRoute>} />
                 <Route path="products/edit/:slug" element={<LazyRoute><ProductEditPage /></LazyRoute>} />
-                <Route path="products/:slug" element={<LazyRoute><ProductDetailPage /></LazyRoute>} />
                 <Route path="categories" element={<LazyRoute><CategoryListPage /></LazyRoute>} />
                 <Route path="features" element={<LazyRoute><FeaturesPage /></LazyRoute>} />
                 <Route path="brands" element={<LazyRoute><BrandListPage /></LazyRoute>} />

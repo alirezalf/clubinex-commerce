@@ -28,6 +28,77 @@ export const listActive = query({
   },
 });
 
+/**
+ * لیست صفحه‌بندی شده محصولات (سرور-ساید)
+ * برای ۱۰,۰۰۰+ محصول بهینه است — فقط هر صفحه را لود می‌کند
+ */
+export const listPaginated = query({
+  args: {
+    cursor: v.optional(v.string()),
+    limit: v.optional(v.number()),
+    search: v.optional(v.string()),
+    sortBy: v.optional(v.string()),
+    activeOnly: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const limit = Math.min(args.limit ?? 20, 50);
+    const q = ctx.db.query("products");
+
+    // مرتب‌سازی و filter به ترتیب صحیح
+    const orderDir = (args.sortBy === "oldest" || args.sortBy === "price_asc") ? "asc" as const : "desc" as const;
+    let ordered = q.order(orderDir);
+
+    // اعمال cursor
+    if (args.cursor) {
+      ordered = ordered.filter((idx) => idx.gt(idx.field("_creationTime"), Number(args.cursor)));
+    }
+
+    // filter فقط برای activeOnly (جستجو سمت کلاینت انجام می‌شود)
+    if (args.activeOnly !== false) {
+      ordered = ordered.filter((idx) => idx.eq(idx.field("isActive"), true));
+    }
+
+    // دریافت بیشتر برای جستجو (فیلتر سمت کلاینت)
+    const fetchLimit = args.search ? limit * 3 : limit + 1;
+    const results = await ordered.take(fetchLimit);
+
+    // جستجوی سمت سرور
+    let filtered = results;
+    if (args.search) {
+      const sq = args.search.toLowerCase();
+      filtered = results.filter(
+        (p) =>
+          p.name.toLowerCase().includes(sq) ||
+          (p.description || "").toLowerCase().includes(sq) ||
+          (p.tags || []).some((t) => t.toLowerCase().includes(sq)) ||
+          (p.brand || "").toLowerCase().includes(sq)
+      );
+    }
+
+    // مرتب‌سازی قیمت (سمت سرور)
+    if (args.sortBy === "price_asc") {
+      filtered.sort((a, b) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price));
+    } else if (args.sortBy === "price_desc") {
+      filtered.sort((a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price));
+    }
+
+    const sliced = filtered.slice(0, limit);
+    const hasMore = filtered.length > limit;
+    const nextCursor = hasMore && sliced.length > 0
+      ? String(sliced[sliced.length - 1]._creationTime)
+      : undefined;
+
+    return {
+      results: sliced,
+      nextCursor,
+      hasMore,
+      totalEstimate: await q.collect().then((all) =>
+        args.activeOnly !== false ? all.filter((p) => p.isActive).length : all.length
+      ),
+    };
+  },
+});
+
 export const getFeatured = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {

@@ -131,11 +131,15 @@ export default function ProductEditPage() {
     <div className="flex justify-center">
       <div className="w-full max-w-3xl space-y-5">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Link to="/dashboard" className="hover:text-primary">داشبورد</Link><span>/</span>
-          <Link to="/dashboard/products" className="hover:text-primary">محصولات</Link><span>/</span>
-          <span className="text-foreground font-medium">ویرایش {product.name}</span>
-        </div>
+        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <Link to="/dashboard" className="hover:text-primary transition-colors">داشبورد</Link>
+          <span className="text-muted-foreground/40">/</span>
+          <Link to="/dashboard/products" className="hover:text-primary transition-colors">محصولات</Link>
+          <span className="text-muted-foreground/40">/</span>
+          <span className="text-muted-foreground/40">ویرایش</span>
+          <span className="text-muted-foreground/40">/</span>
+          <span className="text-foreground font-medium truncate max-w-[200px]" title={product.name}>{product.name}</span>
+        </nav>
 
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold tracking-tight">ویرایش: {product.name}</h1>
