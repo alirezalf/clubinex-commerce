@@ -133,10 +133,10 @@ export default function UserListPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-muted/30">
-                <th className="p-3 text-right text-xs font-medium text-muted-foreground w-8">#</th>
-                <th className="p-3 text-right text-xs font-medium text-muted-foreground">کاربر</th>
-                <th className="p-3 text-right text-xs font-medium text-muted-foreground">ایمیل</th>
-                <th className="p-3 text-right text-xs font-medium text-muted-foreground">تلفن</th>
+                <th className="p-3 text-center text-xs font-medium text-muted-foreground w-8">#</th>
+                <th className="p-3 text-center text-xs font-medium text-muted-foreground">کاربر</th>
+                <th className="p-3 text-center text-xs font-medium text-muted-foreground">ایمیل</th>
+                <th className="p-3 text-center text-xs font-medium text-muted-foreground">تلفن</th>
                 <th className="p-3 text-center text-xs font-medium text-muted-foreground">نقش</th>
                 <th className="p-3 text-center text-xs font-medium text-muted-foreground">وضعیت</th>
                 <th className="p-3 text-center text-xs font-medium text-muted-foreground">عملیات</th>
@@ -149,9 +149,9 @@ export default function UserListPage() {
                 const roleMeta = ROLE_MAP[u.role] || ROLE_MAP.user;
                 return (
                   <tr key={u._id} className="border-b last:border-0 hover:bg-muted/20 transition-colors">
-                    <td className="p-3 text-xs text-muted-foreground">{(page - 1) * PAGE_SIZE + i + 1}</td>
+                    <td className="p-3 text-center text-xs text-muted-foreground">{(page - 1) * PAGE_SIZE + i + 1}</td>
                     <td className="p-3">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2.5 justify-end">
                         {u.avatar ? (
                           <img src={u.avatar} alt="" className="w-8 h-8 rounded-full object-cover ring-2 ring-background" />
                         ) : (
@@ -165,8 +165,8 @@ export default function UserListPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="p-3 text-xs" dir="ltr">{u.email || "—"}</td>
-                    <td className="p-3 text-xs" dir="ltr">{u.phone || "—"}</td>
+                    <td className="p-3 text-right text-xs" dir="ltr">{u.email || "—"}</td>
+                    <td className="p-3 text-right text-xs" dir="ltr">{u.phone || "—"}</td>
                     <td className="p-3 text-center">
                       <select value={u.role || "user"} onChange={(e) => handleRoleChange(u._id, e.target.value)} className="clay-input px-2 py-1 text-[10px] outline-none">
                         {Object.entries(ROLE_MAP).map(([val, meta]) => <option key={val} value={val}>{meta.label}</option>)}

@@ -202,6 +202,11 @@ export const seedAll = mutation({
       { name: "محمد حسینی", email: "mohammad@test.com", phone: "09123333333", role: "user", gender: "male", nationalCode: "3333333333", postalCode: "3333333333", address: "اصفهان، خیابان چهارباغ" },
       { name: "زهرا کریمی", email: "zahra@test.com", phone: "09124444444", role: "user", gender: "female", nationalCode: "4444444444", postalCode: "4444444444", address: "شیراز، خیابان زند" },
       { name: "امیر نوری", email: "amir@test.com", phone: "09125555555", role: "representative", gender: "male", nationalCode: "5555555555", postalCode: "5555555555", address: "تبریز، خیابان ارک" },
+      { name: "مریم محمدی", email: "maryam@test.com", phone: "09126666666", role: "user", gender: "female", nationalCode: "6666666666", postalCode: "6666666666", address: "مشهد، خیابان امام رضا" },
+      { name: "حسن عباسی", email: "hassan@test.com", phone: "09127777777", role: "operator", gender: "male", nationalCode: "7777777777", postalCode: "7777777777", address: "اهواز، خیابان کیانپارس" },
+      { name: "نیلوفر امیری", email: "niloofar@test.com", phone: "09128888888", role: "user", gender: "female", nationalCode: "8888888888", postalCode: "8888888888", address: "کرمان، خیابان آیت الله کاشانی" },
+      { name: "رضا صادقی", email: "reza@test.com", phone: "09129999999", role: "representative", gender: "male", nationalCode: "9999999999", postalCode: "9999999999", address: "قم، خیابان ارم" },
+      { name: "الهام جعفری", email: "elham@test.com", phone: "09120000000", role: "user", gender: "female", nationalCode: "0000000000", postalCode: "0000000000", address: "یزد، خیابان قاسم آباد" },
     ];
 
     // پیدا کردن کاربران موجود و اعمال اطلاعات تستی
