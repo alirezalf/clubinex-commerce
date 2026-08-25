@@ -168,23 +168,25 @@ export default function ShippingListPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {(methods || []).map((m: any) => (
-          <div key={m._id} className="clay-card p-4 flex flex-col">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-2xl overflow-hidden shrink-0">
-                {m.image ? <img src={m.image} alt="" className="w-full h-full object-cover" /> : (m.icon || "📦")}
+          <div key={m._id} className="clay-card p-4 flex flex-col h-full">
+            <div className="flex-1 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-2xl overflow-hidden shrink-0">
+                  {m.image ? <img src={m.image} alt="" className="w-full h-full object-cover" /> : (m.icon || "📦")}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-sm">{m.nameFa}</p>
+                  <p className="text-xs text-muted-foreground truncate" dir="ltr">{m.name}</p>
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-bold text-sm">{m.nameFa}</p>
-                <p className="text-xs text-muted-foreground truncate" dir="ltr">{m.name}</p>
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span>{SHIPPING_TYPES.find(t => t.value === m.type)?.label || m.type}</span>
+                <span className="font-medium">{m.cost.toLocaleString("fa-IR")} تومان</span>
               </div>
+              {m.freeShippingMinAmount && <p className="text-[10px] text-emerald-600">ارسال رایگان از {m.freeShippingMinAmount.toLocaleString("fa-IR")} تومان</p>}
+              {m.regions && m.regions.length > 0 && <p className="text-[10px] text-muted-foreground truncate">مناطق: {m.regions.join(", ")}</p>}
             </div>
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>{SHIPPING_TYPES.find(t => t.value === m.type)?.label || m.type}</span>
-              <span className="font-medium">{m.cost.toLocaleString("fa-IR")} تومان</span>
-            </div>
-            {m.freeShippingMinAmount && <p className="text-[10px] text-emerald-600">ارسال رایگان از {m.freeShippingMinAmount.toLocaleString("fa-IR")} تومان</p>}
-            {m.regions && m.regions.length > 0 && <p className="text-[10px] text-muted-foreground truncate">مناطق: {m.regions.join(", ")}</p>}
-            <div className="flex gap-1.5 pt-3 mt-3 border-t border-border/50">
+            <div className="flex gap-1.5 pt-3 mt-auto border-t border-border/50">
               <button onClick={() => handleEdit(m)} className="flex-1 flex items-center justify-center gap-1 p-1.5 rounded-lg hover:bg-primary/10 transition-colors text-xs text-primary">
                 <Edit3 className="h-3.5 w-3.5" /> ویرایش
               </button>
