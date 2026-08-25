@@ -583,28 +583,30 @@ export function applyTheme(themeId: string) {
     root.style.setProperty(key, value);
   }
 
-  // Only derive sidebar variables if NO sidebar theme is explicitly set.
-  // If a sidebar theme is set, it takes full control of --sb-* variables.
-  const hasSidebarTheme = !!localStorage.getItem("clubinex-sidebar-theme");
-  if (!hasSidebarTheme) {
-    const primary = vars["--primary"] || "oklch(0.50 0.18 270)";
-    const fg = vars["--foreground"] || "oklch(0.15 0.02 270)";
-    const muted = vars["--muted"] || "oklch(0.96 0.01 270)";
-    const border = vars["--border"] || "oklch(0.92 0.01 270)";
-    const cardBg = vars["--card"] || "oklch(1.0 0 0)";
-    root.style.setProperty("--sb-bg", cardBg);
-    root.style.setProperty("--sb-text", fg);
-    root.style.setProperty("--sb-text-muted", vars["--muted-foreground"] || "#6b7280");
-    root.style.setProperty("--sb-border", border);
-    root.style.setProperty("--sb-search-bg", muted);
-    root.style.setProperty("--sb-search-text", vars["--muted-foreground"] || "#6b7280");
-    root.style.setProperty("--sb-group-label", vars["--muted-foreground"] || "#9ca3af");
-    root.style.setProperty("--sb-active-bg", "color-mix(in oklch, " + primary + " 10%, transparent)");
-    root.style.setProperty("--sb-active-text", primary);
-    root.style.setProperty("--sb-hover-bg", muted);
-    root.style.setProperty("--sb-logo-bg", primary);
-    root.style.setProperty("--sb-logo-text", vars["--primary-foreground"] || "#ffffff");
-    root.style.setProperty("--sb-scrollbar", border);
+  // همیشه متغیرهای سایدبار را از تم اصلی مشتق کن
+  // اگر تم سایدبار جداگانه تنظیم شده باشد، sidebar-themes آنها را رونویسی می‌کند
+  const primary = vars["--primary"] || "oklch(0.50 0.18 270)";
+  const fg = vars["--foreground"] || "oklch(0.15 0.02 270)";
+  const muted = vars["--muted"] || "oklch(0.96 0.01 270)";
+  const border = vars["--border"] || "oklch(0.92 0.01 270)";
+  const cardBg = vars["--card"] || "oklch(1.0 0 0)";
+  root.style.setProperty("--sb-bg", cardBg);
+  root.style.setProperty("--sb-text", fg);
+  root.style.setProperty("--sb-text-muted", vars["--muted-foreground"] || "#6b7280");
+  root.style.setProperty("--sb-border", border);
+  root.style.setProperty("--sb-search-bg", muted);
+  root.style.setProperty("--sb-search-text", vars["--muted-foreground"] || "#6b7280");
+  root.style.setProperty("--sb-group-label", vars["--muted-foreground"] || "#9ca3af");
+  root.style.setProperty("--sb-active-bg", "color-mix(in oklch, " + primary + " 10%, transparent)");
+  root.style.setProperty("--sb-active-text", primary);
+  root.style.setProperty("--sb-hover-bg", muted);
+  root.style.setProperty("--sb-logo-bg", primary);
+  root.style.setProperty("--sb-logo-text", vars["--primary-foreground"] || "#ffffff");
+  root.style.setProperty("--sb-scrollbar", border);
+  // اگر تم سایدبار ذخیره شده باشد، آن را اعمال کن تا رنگ‌های مشتق‌شده را رونویسی کند
+  const savedSidebarTheme = localStorage.getItem("clubinex-sidebar-theme");
+  if (savedSidebarTheme && savedSidebarTheme !== "auto") {
+    // applySidebarTheme بعداً توسط Sidebar.tsx اعمال می‌شود
   }
 
   // Apply layout class

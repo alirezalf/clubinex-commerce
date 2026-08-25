@@ -97,6 +97,14 @@ const GRADIENT: SidebarThemeVars = {
 
 export const SIDEBAR_THEMES: SidebarThemeDef[] = [
   {
+    id: "sidebar-auto",
+    label: "هماهنگ با تم",
+    labelEn: "Auto",
+    desc: "رنگ سایدبار از تم اصلی گرفته شود",
+    accent: "#6b7280",
+    vars: LIGHT, // مقدار پیش‌فرض — applySidebarTheme این تم را نادیده می‌گیرد
+  },
+  {
     id: "sidebar-light",
     label: "روشن",
     labelEn: "Light",
@@ -124,7 +132,9 @@ export const SIDEBAR_THEMES: SidebarThemeDef[] = [
 
 /** اعمال متغیرهای تم سایدبار روی document */
 export function applySidebarTheme(themeId: string): void {
-  const theme = SIDEBAR_THEMES.find((t) => t.id === themeId) || SIDEBAR_THEMES[0];
+  if (themeId === "sidebar-auto" || !themeId) return; // هماهنگ با تم اصلی — کاری نکن
+  const theme = SIDEBAR_THEMES.find((t) => t.id === themeId);
+  if (!theme || !theme.vars) return;
   const root = document.documentElement;
   for (const [key, value] of Object.entries(theme.vars)) {
     root.style.setProperty(key, value);
@@ -138,11 +148,12 @@ export function resetSidebarTheme(): void {
 
 /** دریافت تم فعال سایدبار */
 export function getCurrentSidebarTheme(): string {
-  return localStorage.getItem("clubinex-sidebar-theme") || "sidebar-light";
+  return localStorage.getItem("clubinex-sidebar-theme") || "sidebar-auto";
 }
 
 /** پیش‌نمایش رنگ‌ها برای نمایش در settings */
 export const SIDEBAR_THEME_PREVIEWS: Record<string, { bg: string; text: string; search: string; active: string; border: string; group: string; itemRadius: string }> = {
+  "sidebar-auto": { bg: "var(--sb-bg, #ffffff)", text: "var(--sb-text, #374151)", search: "var(--sb-search-bg, #f3f4f6)", active: "var(--sb-active-bg, #eef2ff)", border: "var(--sb-border, #e5e7eb)", group: "var(--sb-group-label, #9ca3af)", itemRadius: "0.5rem" },
   "sidebar-light": { bg: "#ffffff", text: "#374151", search: "#f3f4f6", active: "#eef2ff", border: "#e5e7eb", group: "#9ca3af", itemRadius: "0.5rem" },
   "sidebar-dark": { bg: "#0f172a", text: "#cbd5e1", search: "rgba(255,255,255,0.07)", active: "rgba(99,102,241,0.2)", border: "rgba(255,255,255,0.06)", group: "#475569", itemRadius: "0.5rem" },
   "sidebar-gradient": { bg: "linear-gradient(160deg, #4f46e5, #7c3aed, #9333ea)", text: "rgba(255,255,255,0.9)", search: "rgba(255,255,255,0.12)", active: "rgba(255,255,255,0.18)", border: "rgba(255,255,255,0.1)", group: "rgba(255,255,255,0.35)", itemRadius: "0.75rem" },
