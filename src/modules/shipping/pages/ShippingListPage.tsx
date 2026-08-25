@@ -98,11 +98,20 @@ export default function ShippingListPage() {
       {showForm && (
         <div className="clay-card p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input value={name} onChange={e => setName(e.target.value)} placeholder="نام انگلیسی" className="clay-input p-3 text-sm outline-none" />
-            <input value={nameFa} onChange={e => setNameFa(e.target.value)} placeholder="نام فارسی" className="clay-input p-3 text-sm outline-none" />
-            <select value={type} onChange={e => setType(e.target.value)} className="clay-input p-3 text-sm outline-none">
-              {SHIPPING_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-            </select>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">نام انگلیسی <span className="text-destructive">*</span></label>
+              <input value={name} onChange={e => setName(e.target.value)} placeholder="مثلاً post" className="clay-input w-full p-3 text-sm outline-none" dir="ltr" />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">نام فارسی <span className="text-destructive">*</span></label>
+              <input value={nameFa} onChange={e => setNameFa(e.target.value)} placeholder="مثلاً پست پیشتاز" className="clay-input w-full p-3 text-sm outline-none" />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">نوع ارسال</label>
+              <select value={type} onChange={e => setType(e.target.value)} className="clay-input w-full p-3 text-sm outline-none">
+                {SHIPPING_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+              </select>
+            </div>
             <div className="space-y-2">
               <label className="text-xs font-medium text-muted-foreground">آیکون ارسال</label>
               <div className="flex flex-wrap gap-1.5">
@@ -121,18 +130,33 @@ export default function ShippingListPage() {
               {image && <img src={image} alt="" className="h-12 w-12 rounded-lg object-cover border" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />}
             </div>
             {!weightBased ? (
-              <input type="number" value={cost || undefined} onChange={e => setCost(Number(e.target.value))} placeholder="هزینه ثابت (تومان)" className="clay-input p-3 text-sm outline-none" />
+              <div>
+                <label className="text-xs font-medium text-muted-foreground mb-1.5 block">هزینه ثابت (تومان)</label>
+                <input type="number" value={cost || undefined} onChange={e => setCost(Number(e.target.value))} placeholder="مثلاً ۳۰,۰۰۰" className="clay-input w-full p-3 text-sm outline-none" min={0} />
+              </div>
             ) : (
               <>
-                <input type="number" value={baseWeightCost || undefined} onChange={e => setBaseWeightCost(Number(e.target.value))} placeholder="هزینه پایه" className="clay-input p-3 text-sm outline-none" />
-                <input type="number" value={perKgCost || undefined} onChange={e => setPerKgCost(Number(e.target.value))} placeholder="هزینه هر کیلوگرم" className="clay-input p-3 text-sm outline-none" />
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">هزینه پایه (تومان)</label>
+                  <input type="number" value={baseWeightCost || undefined} onChange={e => setBaseWeightCost(Number(e.target.value))} placeholder="مثلاً ۲۰,۰۰۰" className="clay-input w-full p-3 text-sm outline-none" min={0} />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">هزینه هر کیلوگرم (تومان)</label>
+                  <input type="number" value={perKgCost || undefined} onChange={e => setPerKgCost(Number(e.target.value))} placeholder="مثلاً ۵,۰۰۰" className="clay-input w-full p-3 text-sm outline-none" min={0} />
+                </div>
               </>
             )}
-            <input type="number" value={freeShippingMin || undefined} onChange={e => setFreeShippingMin(Number(e.target.value))} placeholder="ارسال رایگان از (تومان)" className="clay-input p-3 text-sm outline-none" />
-            <input value={regions} onChange={e => setRegions(e.target.value)} placeholder="مناطق (با کاما)" className="clay-input p-3 text-sm outline-none" />
-            <div className="flex items-center gap-2">
-              <input type="checkbox" checked={weightBased} onChange={e => setWeightBased(e.target.checked)} className="rounded" />
-              <span className="text-sm">محاسبه بر اساس وزن</span>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">ارسال رایگان از (تومان)</label>
+              <input type="number" value={freeShippingMin || undefined} onChange={e => setFreeShippingMin(Number(e.target.value))} placeholder="مثلاً ۵۰۰,۰۰۰" className="clay-input w-full p-3 text-sm outline-none" min={0} />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-muted-foreground mb-1.5 block">مناطق تحت پوشش (با کاما)</label>
+              <input value={regions} onChange={e => setRegions(e.target.value)} placeholder="تهران, اصفهان, شیراز" className="clay-input w-full p-3 text-sm outline-none" />
+            </div>
+            <div className="flex items-center gap-3 sm:col-span-2">
+              <input type="checkbox" id="weightBased" checked={weightBased} onChange={e => setWeightBased(e.target.checked)} className="rounded accent-primary" />
+              <label htmlFor="weightBased" className="text-sm font-medium cursor-pointer">محاسبه بر اساس وزن</label>
             </div>
           </div>
           <div className="flex gap-2">
@@ -144,7 +168,7 @@ export default function ShippingListPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {(methods || []).map((m: any) => (
-          <div key={m._id} className="clay-card p-4 space-y-3">
+          <div key={m._id} className="clay-card p-4 flex flex-col">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-2xl overflow-hidden shrink-0">
                 {m.image ? <img src={m.image} alt="" className="w-full h-full object-cover" /> : (m.icon || "📦")}
@@ -160,7 +184,7 @@ export default function ShippingListPage() {
             </div>
             {m.freeShippingMinAmount && <p className="text-[10px] text-emerald-600">ارسال رایگان از {m.freeShippingMinAmount.toLocaleString("fa-IR")} تومان</p>}
             {m.regions && m.regions.length > 0 && <p className="text-[10px] text-muted-foreground truncate">مناطق: {m.regions.join(", ")}</p>}
-            <div className="flex gap-1.5 pt-1 border-t border-border/50">
+            <div className="flex gap-1.5 pt-3 mt-3 border-t border-border/50">
               <button onClick={() => handleEdit(m)} className="flex-1 flex items-center justify-center gap-1 p-1.5 rounded-lg hover:bg-primary/10 transition-colors text-xs text-primary">
                 <Edit3 className="h-3.5 w-3.5" /> ویرایش
               </button>

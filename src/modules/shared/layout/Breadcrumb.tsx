@@ -10,11 +10,11 @@ import {
  * نقشه مسیرها به فارسی و آیکون‌ها
  * تمام مسیرهای /dashboard/* را پشتیبانی می‌کند
  */
-const ROUTE_MAP: Record<string, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
+const ROUTE_MAP: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; noLink?: boolean }> = {
   dashboard: { label: "داشبورد", icon: LayoutDashboard },
   products: { label: "محصولات", icon: Package },
   new: { label: "محصول جدید", icon: Package },
-  edit: { label: "ویرایش محصول", icon: Package },
+  edit: { label: "ویرایش محصول", icon: Package, noLink: true },
   categories: { label: "دسته‌بندی‌ها", icon: Tag },
   features: { label: "ویژگی محصولات", icon: Settings },
   brands: { label: "برندها", icon: Tag },
@@ -62,8 +62,8 @@ export function Breadcrumb() {
     const path = "/dashboard/" + dashboardSegments.slice(0, index + 1).join("/");
     // اطلاعات مسیر از نقشه
     const routeInfo = ROUTE_MAP[segment];
-    // اگر segment در نقشه نبود (مثل slug یا id)، آن را فقط متن نشان بده
-    const isDynamicSegment = !routeInfo && !isLast;
+    // اگر segment در نقشه نبود (مثل slug یا id) یا noLink=true باشد، فقط متن نشان بده
+    const isDynamicSegment = (!routeInfo && !isLast) || (routeInfo?.noLink === true);
     const label = routeInfo?.label || decodeURIComponent(segment);
     const Icon = routeInfo?.icon;
 
@@ -88,7 +88,7 @@ export function Breadcrumb() {
           <ChevronLeft className="h-3 w-3 text-muted-foreground/50" />
 
           {crumb.isLast || crumb.isDynamicSegment ? (
-            /* آیتم فعلی یا سگメント داینامیک (غیرقابل کلیک) */
+            /* آیتم فعلی یا سگмент غیرقابل کلیک (مثل edit) */
             <span className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-primary/10 text-primary font-semibold text-xs">
               {crumb.Icon && <crumb.Icon className="h-3.5 w-3.5" />}
               <span>{crumb.label}</span>
